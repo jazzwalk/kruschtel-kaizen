@@ -415,6 +415,15 @@ html[data-theme=dark] .lantern{opacity:1}
 .schip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 6px 6px 12px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--hair);font-size:14px;font-weight:500}
 .schip button{background:none;border:0;color:var(--soft);cursor:pointer;width:28px;height:28px;font-size:14px}
 .sadd{display:flex;gap:8px;margin-top:10px}
+.panel .sub{font-weight:600;font-size:14px;margin:16px 0 6px}
+.panel h3+.sub{margin-top:6px}
+.stackb{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.linkdanger{display:block;margin:22px auto 6px;background:none;border:0;color:#b5443a;text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:14px;cursor:pointer;padding:8px}
+.howto{margin-top:12px}
+.howto summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}
+.howto .hh{font-family:var(--serif);font-size:16px;margin:10px 0 2px}
+.howto ol{margin:4px 0 6px;padding-left:20px;font-size:14px;line-height:1.45}
+.howto li{margin:3px 0}
 .qrbox{background:#fff;border-radius:16px;padding:8px;margin:10px auto 4px;width:100%;max-width:360px}
 .qrbox svg{display:block;width:100%;height:auto}
 .schip .smag{width:26px;height:26px;padding:4px;margin-left:-6px;color:var(--soft);opacity:.45}
@@ -1516,7 +1525,7 @@ function txDialog(){packState().then(function(p){var url=appUrl()+'#u'+p,M=p.len
 function txCheck(){var p=txPayload(location.hash);if(!p)return;var href=location.href;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
   var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),alone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
   unpackState(p).then(function(o){var w=o.plan[o.week]||{};
-    dialog('<div class="center" style="width:96px;margin:0 auto">'+happs(tines(),'happy')+'</div><h3 class="center">Dein Stand ist da!</h3><p class="soft center">'+(o.finished?'Runde '+(o.round||1)+' ist fertig':esc(w.room||'')+' ist gerade dran')+', '+totalOut(o)+' Dinge sind schon weg.'+(S?' Der Stand auf diesem Gerät wird ersetzt.':'')+'</p><button class="btn" id="txok">Übernehmen</button>'+(ios&&!alone?'<button class="mini" id="txh" style="align-self:center;text-align:center">Kurumi liegt bei dir auf dem Home-Bildschirm? Dann Link kopieren und in der App unter Mehr → Sicherung → Einfügen einfügen.</button>':'')+'<button class="btn text" data-close>Abbrechen</button>',function(){
+    dialog('<div class="center" style="width:96px;margin:0 auto">'+happs(tines(),'happy')+'</div><h3 class="center">Dein Stand ist da!</h3><p class="soft center">'+(o.finished?'Runde '+(o.round||1)+' ist fertig':esc(w.room||'')+' ist gerade dran')+', '+totalOut(o)+' Dinge sind schon weg.'+(S?' Der Stand auf diesem Gerät wird ersetzt.':'')+'</p><button class="btn" id="txok">Übernehmen</button>'+(ios&&!alone?'<button class="mini" id="txh" style="align-self:center;text-align:center">Kurumi liegt bei dir auf dem Home-Bildschirm? Dann Link kopieren und in der App unter Mehr → Geräte und Sicherung → „Einfügen“ einfügen.</button>':'')+'<button class="btn text" data-close>Abbrechen</button>',function(){
       $('txok').onclick=function(){S=migrate(o);draft=null;save();applyTheme();closeDlg();tab='woche';render();toast('Stand übernommen. Weiter geht’s!');};
       if($('txh'))$('txh').onclick=function(){copyText(href,'Link kopiert. Jetzt in der App einfügen.');};});
   },function(){toast('Der Link ist unvollständig. Lass ihn dir nochmal schicken.');});}
@@ -2028,7 +2037,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v22';
+var APP_VERSION='kk-v23';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
@@ -2070,21 +2079,20 @@ function copyFb(){
 function renderMore(){
   var days=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
   var h='<h2>Mehr</h2><div class="stack" style="margin-top:22px">';
-  var cb=S.cb&&CB[S.cb];
-  h+='<section class="panel"><h3>Dein Aufräumstil</h3><p class="soft small">'+(cb?'<b style="color:var(--ink)">'+cb.name+' ('+cb.en+')</b>: '+cb.store+' und '+cb.sys+'. '+cb.desc:'Noch nicht bestimmt. Zwei Fragen, dann passen Kurumis Tipps zu dir.')+'</p><p class="soft small">Nach den Clutterbug-Stilen von Cas Aarssen.</p><button class="btn line" id="cbq">'+(cb?'Test wiederholen':'Aufräumtyp finden')+'</button></section>';
-  var mq=S.mq||[];
-  h+='<section class="panel"><h3>Deine Aufräummethode</h3><p class="soft small">'+(mq.length?'Passt am besten: <b style="color:var(--ink)">'+METHODS[mq[0]].name+'</b>, danach '+mq.slice(1).map(function(k){return METHODS[k].name;}).join(' und ')+'. ':'Fünf kurze Fragen, dann schlägt Kurumi dir die drei passendsten Methoden vor. ')+'Geht auch mitten im Plan: Erledigtes bleibt, wie es ist.</p><p class="soft small">Gerade im Plan: '+S.methods.map(function(k){return METHODS[k].name;}).join(', ')+'.</p><button class="btn line" id="mqb">'+(mq.length?'Test wiederholen':'Methoden-Test machen')+'</button></section>';
-  h+='<section class="panel"><h3>Erscheinungsbild</h3><div class="seg" role="group" aria-label="Erscheinungsbild">'+[['auto','Wie das Handy'],['light','Hell'],['dark','Dunkel']].map(function(t){return '<button data-th="'+t[0]+'" aria-pressed="'+(S.theme===t[0])+'">'+t[1]+'</button>';}).join('')+'</div></section>';
-  h+='<section class="panel"><h3>Klang und Effekte</h3><p class="soft small">Ein Plopp beim Abhaken, Nuss-Konfetti beim Abschließen eines Raums.</p><div class="fxrows">'+[['sound','Ton'],['buzz','Vibration'],['confetti','Konfetti']].map(function(x){var on=fxOn(x[0]);return '<div class="fxr"><span>'+x[1]+'</span><div class="seg" role="group" aria-label="'+x[1]+'"><button data-fx="'+x[0]+'" data-v="1" aria-pressed="'+on+'">An</button><button data-fx="'+x[0]+'" data-v="0" aria-pressed="'+(!on)+'">Aus</button></div></div>';}).join('')+'</div></section>';
-  h+='<section class="panel"><h3>Tempo</h3><p class="soft small">Wie lange bleibt ein Raum dran? Gilt sofort, dein Plan und deine Haken bleiben.</p><div class="seg" role="group" aria-label="Tempo">'+PACE_ORDER.map(function(k){var pc=PACES[k];return '<button data-pc="'+k+'" aria-pressed="'+(S.pace===k)+'">'+(pc.days===1?'1 Tag':pc.days===7?'1 Woche':pc.days+' Tage')+'</button>';}).join('')+'</div><p class="soft small" style="margin-bottom:0">'+U().name+': '+U().desc+'.</p></section>';
-  h+='<section class="panel"><h3>Räume und Methoden</h3><p class="soft small">Eine Änderung erstellt einen neuen Plan. Dein Zähler und die Abgabe-Liste bleiben.</p><div class="row"><button class="btn line" id="edit">Ändern</button><button class="btn line" id="eckm">Eckle verwalten</button></div>'+(S.rooms.some(function(r){return r.id==='kl';})?'<label class="fbinfo"><input type="checkbox" id="mlager"'+(S.lager?' checked':'')+'> Keller als Zwischenlager nutzen und Selteneres dort auslagern</label>':'')+'</section>';
-  h+='<section class="panel"><h3>Auf anderem Gerät weitermachen</h3><p class="soft small">Vom Browser aufs Handy oder zurück: Code scannen oder Link schicken, fertig.</p><button class="btn line" id="txgo">Code und Link zeigen</button></section>';
-  h+='<section class="panel"><h3>Sicherung</h3><p class="soft small">Dein Fortschritt liegt nur auf diesem Gerät. Kopiere die Sicherung ab und zu in eine Notiz. Fotos sind darin nicht enthalten. Letzte Sicherung: '+bkDate()+'. Kurumi erinnert dich alle '+bkDays()+' Tage.</p><div class="seg" role="group" aria-label="Erinnerung">'+[7,14].map(function(n){return '<button data-bkd="'+n+'" aria-pressed="'+(bkDays()===n)+'">Alle '+n+' Tage</button>';}).join('')+'</div><div class="row"><button class="btn line" id="exp">Kopieren</button><button class="btn line" id="imp">Einfügen</button></div></section>';
-  var live=/github\.io$/.test(location.hostname);
-  h+='<section class="panel"><h3>Feedback</h3><p class="soft small">Idee, Fehler oder Lob? Schreib direkt an den Entwickler der App.</p><button class="btn line" id="tofb">Feedback geben</button></section>';
-  h+='<section class="panel"><h3>Als App aufs Handy</h3><p class="soft small">iPhone: Teilen, dann „Zum Home-Bildschirm“. Android: Menü, dann „App installieren“.</p></section>';
-  h+='<section class="panel"><h3>App weiterempfehlen</h3><p class="soft small">'+(live?'Schick den Link an Freunde. Jeder bekommt seinen eigenen Plan, die Daten bleiben auf dem eigenen Handy.':'Das Weiterempfehlen klappt, sobald die App live online ist.')+'</p>'+(live?'<button class="btn line" id="shareapp">Link teilen</button>':'')+'</section>';
-  h+='<section class="panel"><h3>Neustart</h3><p class="soft small">Löscht Plan, Zähler und Abgabe-Liste und beginnt wieder bei der Einrichtung. Wenn du nur andere Räume oder Methoden willst, nimm lieber „Ändern“ oben.</p><button class="btn line danger" id="reset">Neu starten</button></section></div>';
+  var cb=S.cb&&CB[S.cb],mq=S.mq||[],hasKl=S.rooms.some(function(r){return r.id==='kl';});
+  var alone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches),live=/github\.io$/.test(location.hostname);
+  h+='<section class="panel"><h3>Dein Plan</h3><p class="sub">Tempo</p><div class="seg" role="group" aria-label="Tempo">'+PACE_ORDER.map(function(k){var pc=PACES[k];return '<button data-pc="'+k+'" aria-pressed="'+(S.pace===k)+'">'+(pc.days===1?'1 Tag':pc.days===7?'1 Woche':pc.days+' Tage')+'</button>';}).join('')+'</div><p class="soft small">'+U().name+': '+U().desc+'. Gilt sofort, deine Haken bleiben.</p>'+
+    '<p class="sub">Räume, Methoden und Eckle</p><div class="row"><button class="btn line" id="edit">Räume ändern</button><button class="btn line" id="eckm">Eckle verwalten</button></div><p class="soft small">Räume ändern macht einen neuen Plan, Zähler und Abgabe-Liste bleiben. Die Methode einzelner Räume änderst du im Plan.</p>'+
+    (hasKl?'<label class="fbinfo"><input type="checkbox" id="mlager"'+(S.lager?' checked':'')+'> Keller als Zwischenlager nutzen und Selteneres dort auslagern</label>':'')+'</section>';
+  h+='<section class="panel"><h3>Dein Aufräumtyp</h3><p class="soft small">'+(cb?'Stil: <b style="color:var(--ink)">'+cb.name+'</b> ('+cb.en+'), '+cb.store+' und '+cb.sys+'.':'Stil: noch offen. Zwei Fragen, dann passen Kurumis Tipps zu dir.')+'<br>'+(mq.length?'Methode: <b style="color:var(--ink)">'+METHODS[mq[0]].name+'</b>, danach '+mq.slice(1).map(function(k){return METHODS[k].name;}).join(' und ')+'.':'Methode: noch offen. Fünf Fragen, geht auch mitten im Plan.')+'</p><div class="row"><button class="btn line" id="cbq">'+(cb?'Stil neu testen':'Stil finden')+'</button><button class="btn line" id="mqb">'+(mq.length?'Methode neu testen':'Methoden-Test')+'</button></div></section>';
+  h+='<section class="panel"><h3>Aussehen und Klang</h3><div class="seg" role="group" aria-label="Erscheinungsbild">'+[['auto','Wie das Handy'],['light','Hell'],['dark','Dunkel']].map(function(t){return '<button data-th="'+t[0]+'" aria-pressed="'+(S.theme===t[0])+'">'+t[1]+'</button>';}).join('')+'</div><div class="fxrows">'+[['sound','Ton'],['buzz','Vibration'],['confetti','Konfetti']].map(function(x){var on=fxOn(x[0]);return '<div class="fxr"><span>'+x[1]+'</span><div class="seg" role="group" aria-label="'+x[1]+'"><button data-fx="'+x[0]+'" data-v="1" aria-pressed="'+on+'">An</button><button data-fx="'+x[0]+'" data-v="0" aria-pressed="'+(!on)+'">Aus</button></div></div>';}).join('')+'</div></section>';
+  h+='<section class="panel"><h3>Geräte und Sicherung</h3><p class="soft small">Dein Fortschritt liegt nur auf diesem Gerät. Fotos sind nirgends mit drin.</p><button class="btn line" id="txgo">Aufs andere Gerät</button>'+
+    '<details class="howto"><summary>So geht’s</summary><p class="hh">Vom Handy in den Browser</p><ol><li>Auf dem Handy: „Aufs andere Gerät“ → „Teilen“ oder „Link kopieren“.</li><li>Den Link an dich selbst schicken, z. B. per Mail, Messenger oder AirDrop.</li><li>Am Computer den Link im Browser öffnen und „Übernehmen“ tippen.</li></ol>'+
+    '<p class="hh">Vom Browser aufs Handy</p><ol><li>Im Browser: „Aufs andere Gerät“.</li><li>Mit der Handykamera den Code scannen und den Link öffnen.</li><li>„Übernehmen“ tippen.</li></ol>'+
+    '<p class="soft small">Kurumi liegt auf dem iPhone-Home-Bildschirm? Dann den Link kopieren und hier unten bei „Einfügen“ einfügen. Mach danach nur auf einem Gerät weiter, sonst laufen die Stände auseinander.</p></details>'+
+    '<p class="sub">Sicherung</p><div class="row"><button class="btn line" id="exp">Kopieren</button><button class="btn line" id="imp">Einfügen</button></div><p class="soft small">Letzte Sicherung: '+bkDate()+'. Erinnerung:</p><div class="seg" role="group" aria-label="Erinnerung">'+[7,14].map(function(n){return '<button data-bkd="'+n+'" aria-pressed="'+(bkDays()===n)+'">Alle '+n+' Tage</button>';}).join('')+'</div></section>';
+  h+='<section class="panel"><h3>Über Kruschtel-Kaizen</h3><div class="stackb"><button class="btn line" id="tofb">Feedback geben</button>'+(live?'<button class="btn line" id="shareapp">App weiterempfehlen</button>':'')+(alone?'':'<button class="btn line" id="inst">Als App aufs Handy</button>')+'</div></section>';
+  h+='</div><button class="linkdanger" id="reset">Alles löschen und neu starten</button>';
   $('app').innerHTML=h;
   $('app').querySelectorAll('[data-fx]').forEach(function(b){b.onclick=function(){S[b.dataset.fx]=b.dataset.v==='1';save();var y=window.scrollY;renderMore();window.scrollTo(0,y);if(S[b.dataset.fx]){if(b.dataset.fx==='sound')FX.tick();if(b.dataset.fx==='buzz')buzz(30);if(b.dataset.fx==='confetti')confetti(12);}};});
   $('app').querySelectorAll('[data-pc]').forEach(function(b){b.onclick=function(){if(setPace(S,b.dataset.pc)){save();var y=window.scrollY;renderMore();window.scrollTo(0,y);toast(PACES[S.pace].name+': '+PACES[S.pace].desc);}};});
@@ -2100,6 +2108,7 @@ function renderMore(){
   $('reset').onclick=function(){dialog('<div class="center" style="width:96px;margin:0 auto">'+happs(tines(),'sleepy')+'</div><h3>Wirklich neu starten?</h3><p class="soft">Plan, Zähler ('+num(totalOut(S))+' Dinge), Abgabe-Liste und Fotos werden gelöscht. Das lässt sich nicht rückgängig machen. Kopiere vorher die Sicherung, wenn du sie behalten willst.</p><div class="row"><button class="btn line" data-close>Abbrechen</button><button class="btn" id="resetok">Neu starten</button></div>',function(){
     $('resetok').onclick=function(){try{localStorage.removeItem(KEY);}catch(e){}pclear();S=null;draft=null;tab='woche';closeDlg();render();window.scrollTo(0,0);toast('Alles auf Anfang');};});};
   $('edit').onclick=function(){startSetup(S);};
+  if($('inst'))$('inst').onclick=function(){dialog('<h3>Als App aufs Handy</h3><p class="soft"><b>iPhone:</b> In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.</p><p class="soft"><b>Android:</b> In Chrome das Menü öffnen, dann „App installieren“.</p><p class="soft small">Danach startet Kurumi wie eine App, ohne Browserleiste.</p><button class="btn" data-close>Fertig</button>');};
   if($('eckm'))$('eckm').onclick=eckManage;
   if($('mlager'))$('mlager').onchange=function(){S.lager=this.checked;save();toast(S.lager?'Keller ist jetzt Zwischenlager':'Keller-Lager ausgeschaltet');};
   $('txgo').onclick=txDialog;
