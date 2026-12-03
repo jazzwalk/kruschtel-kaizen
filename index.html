@@ -267,6 +267,7 @@ html[data-theme=dark] .lantern{opacity:1}
 .door.done{background:#2f4a3a;color:#faf3ea;box-shadow:none}
 .door.now{background:#b8392c;color:#faf3ea;box-shadow:none}
 .door.miss{outline:1.5px dashed var(--soft);outline-offset:-6px}
+.advent .mini{position:relative;color:#faf3ea;opacity:.9;margin-top:-4px}
 .door.lock{opacity:.4;cursor:default}
 .doorbig{width:84px;height:84px;margin:0 auto;border-radius:16px;display:grid;place-items:center;background:#b8392c;color:#faf3ea;font-family:var(--serif);font-size:38px;animation:dooropen .7s cubic-bezier(.2,1.4,.4,1)}
 @keyframes dooropen{from{transform:perspective(300px) rotateY(-85deg);opacity:.2}}
@@ -1443,8 +1444,15 @@ function advBack(){var y=window.scrollY;render();window.scrollTo(0,y);}
 function advStamp(){var a=adv(),d=kNow();if(a.stamped||advCount()<12||d.getMonth()!==11||d.getDate()<24)return false;a.stamped=true;S.stamps=S.stamps||[];
   S.stamps.push({advent:true,room:'Advent '+a.y,method:'advent',round:S.round,at:d.toISOString(),out:Object.keys(a.done).reduce(function(x,k){return x+(a.done[k]||0);},0)});save();return true;}
 function adventHTML(){var t=advToday();if(!t)return '';var a=adv(),ok=a.done[t]!=null,n=advCount();
-  return '<section class="advent"><div class="advh"><span class="advn'+(ok?' ok':'')+'">'+(ok?'✓':t)+'</span><div><h4>Türchen '+t+(ok?' geschafft':' wartet')+'</h4><p>'+(ok?(t<24?'Morgen geht Türchen '+(t+1)+' auf.':'Frohe Weihnachten!'):'Fünf Minuten Advents-Ausmisten.')+' '+n+' von 24 geschafft.</p></div></div>'+(ok?'':'<button class="btn" id="advgo">Türchen öffnen</button>')+'</section>';}
-function bindAdvent(){if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
+  return '<section class="advent"><div class="advh"><span class="advn'+(ok?' ok':'')+'">'+(ok?'✓':t)+'</span><div><h4>Türchen '+t+(ok?' geschafft':' wartet')+'</h4><p>'+(ok?(t<24?'Morgen geht Türchen '+(t+1)+' auf.':'Frohe Weihnachten!'):'Fünf Minuten Advents-Ausmisten.')+' '+n+' von 24 geschafft.</p></div></div>'+(ok?'':'<button class="btn" id="advgo">Türchen öffnen</button>')+'<button class="mini" id="advall">'+(advMiss()?(advMiss()===1?'1 verpasstes Türchen nachholen':advMiss()+' verpasste Türchen nachholen'):'Alle Türchen ansehen')+'</button></section>';}
+function advMiss(){var t=advToday()||(kNow().getMonth()===11?24:0),a=adv(),m=0;for(var i=1;i<t;i++)if(a.done[i]==null)m++;return m;}
+function doorsGrid(){var d=kNow(),a=adv(),t=d.getMonth()===11?d.getDate():0,h='<div class="doors">';
+  ADV_ORDER.forEach(function(i){var st=a.done[i]!=null?'done':i===t?'now':i<t?'miss':'lock';h+='<button class="door '+st+'" data-door="'+i+'"'+(st==='lock'?' disabled':'')+' aria-label="Türchen '+i+(st==='done'?', geschafft':st==='lock'?', noch zu':st==='miss'?', verpasst':'')+'">'+(st==='done'?'✓':i)+'</button>';});
+  return h+'</div>';}
+function doorsDialog(){var t=kNow().getDate(),m=advMiss();
+  dialog('<h3>Adventskalender</h3><p class="soft small">'+advCount()+' von 24 geschafft.'+(m?' Gestrichelte Türchen hast du verpasst, du kannst sie jederzeit nachholen.':'')+'</p>'+doorsGrid()+'<p class="soft small">Ab 12 Türchen gibt es an Heiligabend den Sonder-Stempel 冬.</p><button class="btn" data-close>Fertig</button>',function(){
+    $('dlgbox').querySelectorAll('[data-door]').forEach(function(c){c.onclick=function(){doorDialog(+c.dataset.door,function(){advBack();});};});},advBack);}
+function bindAdvent(){if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
 function doorDialog(d,back){var a=adv(),ok=a.done[d]!=null;
   dialog('<div class="doorbig">'+d+'</div><p class="soft small center" style="margin-top:10px">Türchen '+d+(d===advToday()?', heute':'')+'</p><p class="mtask">'+esc(ADV[d-1])+'</p>'+(ok?'<p class="center soft">Geschafft'+(a.done[d]?', '+a.done[d]+(a.done[d]===1?' Ding':' Dinge')+' furt':'')+'.</p><button class="btn" data-close>Fertig</button>':'<button class="btn" id="dok">Erledigt</button><button class="btn text" data-close>Später</button>'),function(){
     if($('dok'))$('dok').onclick=function(){
@@ -1452,9 +1460,8 @@ function doorDialog(d,back){var a=adv(),ok=a.done[d]!=null;
         $('dlgbox').querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){var q=+b.dataset.q;a.done[d]=q;bzLeaf(1);if(q)addOut(S,q);FX.small();save();var st=advStamp();onClose=null;closeDlg();if(back)back();toast(st?'Neuer Stempel: 冬 heißt Winter':q?'Furt demit! +'+q:'Türchen '+d+' geschafft');};});},back);};
   },back);}
 function adventBookHTML(){var d=kNow();if(d.getMonth()!==11)return '';var a=adv(),t=d.getDate();
-  var h='<section class="hbook"><div class="hhead"><h3>Adventskalender</h3><span class="soft small">'+advCount()+' von 24</span></div><div class="doors">';
-  ADV_ORDER.forEach(function(i){var st=a.done[i]!=null?'done':i===t?'now':i<t?'miss':'lock';h+='<button class="door '+st+'" data-door="'+i+'"'+(st==='lock'?' disabled':'')+' aria-label="Türchen '+i+(st==='done'?', geschafft':st==='lock'?', noch zu':'')+'">'+(st==='done'?'✓':i)+'</button>';});
-  return h+'</div><p class="soft small">Ab 12 Türchen gibt es an Heiligabend den Sonder-Stempel 冬.'+(t<24?' Verpasste Türchen kannst du nachholen.':'')+'</p></section>';}
+  var h='<section class="hbook"><div class="hhead"><h3>Adventskalender</h3><span class="soft small">'+advCount()+' von 24</span></div>'+doorsGrid();
+  return h+'<p class="soft small">Ab 12 Türchen gibt es an Heiligabend den Sonder-Stempel 冬.'+(t<24?' Verpasste Türchen kannst du nachholen.':'')+'</p></section>';}
 /* ===== Sicherungs-Erinnerung: alle 30 Tage, sobald es Fortschritt gibt ===== */
 function bkDays(){return S&&S.bkDays||14;}
 function bkDue(){if(!S)return false;var now=kNow().getTime(),last=new Date(S.lastBackup||S.started).getTime();
@@ -2037,7 +2044,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v23';
+var APP_VERSION='kk-v24';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
