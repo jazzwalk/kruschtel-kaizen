@@ -268,6 +268,30 @@ html[data-theme=dark] .lantern{opacity:1}
 .door.now{background:#b8392c;color:#faf3ea;box-shadow:none}
 .door.miss{outline:1.5px dashed var(--soft);outline-offset:-6px}
 .advent .mini{position:relative;color:#faf3ea;opacity:.9;margin-top:-4px}
+#xgar{position:absolute;top:0;left:0;right:0;height:40px;overflow:hidden;pointer-events:none;z-index:1}
+#xgar svg{display:block}
+.xmas .app{padding-top:calc(34px + env(safe-area-inset-top,0))}
+.bulb{animation:tw 2.4s ease-in-out infinite}
+[data-theme="light"] .bulb circle:first-child{fill:#f2b84b;fill-opacity:.5}
+.bulb.b1{animation-delay:-.8s}.bulb.b2{animation-delay:-1.6s}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.6}}
+#xsnow{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+#xsnow i{position:absolute;top:-12px;color:#fff;font-style:normal;text-shadow:0 0 2px rgba(110,80,60,.45);animation:xfall linear infinite}
+@keyframes xfall{0%{transform:translate(0,-10px);opacity:0}10%{opacity:.9}60%{opacity:.7}100%{transform:translate(12px,46vh);opacity:0}}
+[data-theme="dark"] #xsnow i{text-shadow:none}
+.wreath{position:absolute;left:clamp(70px,22vw,96px);bottom:2px;width:clamp(70px,20vw,88px);z-index:2;pointer-events:none}
+.wreath svg{display:block;width:100%;height:auto}
+.flm{transform-box:fill-box;transform-origin:50% 100%;animation:flk 1.6s ease-in-out infinite}
+@keyframes flk{0%,100%{transform:scale(1)}40%{transform:scale(.92,1.06)}70%{transform:scale(1.04,.95)}}
+@media (prefers-reduced-motion:reduce){.bulb,.flm{animation:none}}
+.advent.oso{background:#7c2f29}
+.advn.oso{background:#faf3ea;color:#7c2f29;font-size:26px}
+.advent.oso .btn{color:#7c2f29}
+.osorow{display:flex;gap:18px;position:relative}
+.osol{display:flex;flex-wrap:wrap;gap:6px;position:relative}
+.osot{border:0;border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;font-weight:600;background:rgba(250,243,234,.14);color:#faf3ea;box-shadow:inset 0 0 0 1px rgba(250,243,234,.4);cursor:pointer}
+.osot.ok{background:#faf3ea;color:#7c2f29;box-shadow:none}
+.wreath.kado{width:clamp(56px,16vw,70px)}
 .door.lock{opacity:.4;cursor:default}
 .doorbig{width:84px;height:84px;margin:0 auto;border-radius:16px;display:grid;place-items:center;background:#b8392c;color:#faf3ea;font-family:var(--serif);font-size:38px;animation:dooropen .7s cubic-bezier(.2,1.4,.4,1)}
 @keyframes dooropen{from{transform:perspective(300px) rotateY(-85deg);opacity:.2}}
@@ -1208,10 +1232,10 @@ function renderWeek(){
   if(S.finished)return renderFinished();
   var i=S.week,w=S.plan[i],m=METHODS[w.method],f=frac(w);
   var h='<div class="head2"><div><span class="wk">'+U().one+' '+(i+1)+' von '+S.plan.length+(S.round>1?', Runde '+S.round:'')+'</span><h1 class="room">'+esc(w.room)+'</h1></div><span class="mrow"><button class="meth m-'+w.method+' mbtn" id="mhow" aria-label="So geht '+m.name+'">'+m.name+' <span aria-hidden="true">ⓘ</span></button>'+(canSetMethod(S,i)?'<button class="pen2" id="mpen" aria-label="Methode für diesen Raum ändern"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 19.5l1-4.2L16 4.8a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.7 18.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M14 6.8l3.2 3.2\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg></button>':'')+'</span></div>';
-  h+='<div class="scene" id="scene">'+scene(i,f)+visitorsHTML()+bonsaiOverlay()+'</div>';
+  h+='<div class="scene" id="scene">'+scene(i,f)+visitorsHTML()+bonsaiOverlay()+wreathHTML()+'</div>';
   if(S.paused){
-    h+='<div style="margin-top:14px">'+adventHTML()+'</div><section class="today light" style="margin-top:14px">'+buddyHTML(pick(LINES.pause),'sleepy')+'<p class="tt2">Pausiert seit '+fmtDate(S.paused)+(S.pauseUntil?', bis '+fmtDate(S.pauseUntil):'')+'</p><p class="soft small">Der Plan wartet, deine Haken bleiben. Die Pausentage zählen nicht als „hinterher“.</p>'+(S.pauseUntil?'<button class="btn line" id="pzics2">Erinnerung in den Kalender</button>':'')+'<button class="btn" id="resume">Weitermachen</button></section>';
-    $('app').innerHTML=h;bindHow(m);$('resume').onclick=function(){resumePause();renderWeek();toast('Okaeri! Weiter geht\'s.');};if($('pzics2'))$('pzics2').onclick=function(){download('kruschtel-pause-ende.ics',pauseIcs(S.pauseUntil));};bindAdvent();$('deerbtn').onclick=function(){say(pick(LINES.pause));};return;
+    h+='<div style="margin-top:14px">'+adventHTML()+osoHTML()+'</div><section class="today light" style="margin-top:14px">'+buddyHTML(pick(LINES.pause),'sleepy')+'<p class="tt2">Pausiert seit '+fmtDate(S.paused)+(S.pauseUntil?', bis '+fmtDate(S.pauseUntil):'')+'</p><p class="soft small">Der Plan wartet, deine Haken bleiben. Die Pausentage zählen nicht als „hinterher“.</p>'+(S.pauseUntil?'<button class="btn line" id="pzics2">Erinnerung in den Kalender</button>':'')+'<button class="btn" id="resume">Weitermachen</button></section>';
+    $('app').innerHTML=h;bindHow(m);$('resume').onclick=function(){resumePause();renderWeek();toast('Okaeri! Weiter geht\'s.');};bindOso();if($('advgo')||$('advall'))bindAdvent();if($('pzics2'))$('pzics2').onclick=function(){download('kruschtel-pause-ende.ics',pauseIcs(S.pauseUntil));};bindAdvent();$('deerbtn').onclick=function(){say(pick(LINES.pause));};return;
   }
   h+='<div id="todaybox" style="margin-top:14px"></div><div id="tipbox"></div>';
   h+='<section class="strip" aria-label="Zähler"><div class="sn"><b id="tw">'+(w.out||0)+'</b><span>weg '+U().inthis+'<br>insgesamt <span id="tt">'+num(totalOut(S))+'</span></span></div><div class="pm"><button id="mbox" class="lst mbb" aria-label="Vielleicht-Kiste'+(mb().items.length?', '+mb().items.length+' drin':'')+'">'+MBOX+(mb().items.length?'<i>'+mb().items.length+'</i>':'')+'</button><button id="togive" class="lst" aria-label="Auf die Abgabe-Liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M4 12h11M4 17h7M18 14v6M15 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button><button id="minus" aria-label="Eins weniger">−</button><button class="plus" id="plus" aria-label="Eins mehr">+1</button></div></section>';
@@ -1364,7 +1388,7 @@ function todayBox(){
   if(furtToday(S)&&openG.length)h='<section class="furt"><h4>Heute ist Furt-Tag!</h4><p>'+openG.length+(openG.length===1?' Ding wartet':' Dinge warten')+' auf die Abgabe: '+openG.slice(0,3).map(function(g){return esc(g.t);}).join(', ')+(openG.length>3?' …':'')+'</p><button class="btn" id="gofurt">Zur Abgabe-Liste</button></section>'+h;
   var mg=weekDone(w)?null:magDue(S,kNow());
   if(mg){var mr=eckRooms(S).filter(function(r){return r.k===mg.k;})[0];h='<section class="furt magn"><h4><i class="mgi">'+MAGSVG+'</i>Kruschtelmagnet: '+esc(mg.t)+'</h4><p>'+(mr&&mr.k!=='_'?esc(mr.room)+'. ':'')+'Hier sammelt sich gern wieder was an. Zwei Minuten freiräumen?</p><div class="row"><button class="btn" id="maggo">Los</button><button class="btn line" id="magno">Heute nicht</button></div></section>'+h;}
-  h=adventHTML()+h;
+  h=adventHTML()+osoHTML()+h;
   if(bkDue())h='<section class="furt bk"><h4>Zeit für eine Sicherung</h4><p>Dein Fortschritt liegt nur auf diesem Handy. Letzte Sicherung: '+bkDate()+'. Kopier sie in eine Notiz, dann geht bei einem Handywechsel nichts verloren.</p><div class="row"><button class="btn" id="bkgo">Jetzt sichern</button><button class="btn line" id="bklater">Später</button></div></section>'+h;
   if(mbDue())h='<section class="furt mbx"><h4>Die Vielleicht-Kiste ist '+mbAge()+' Tage zu</h4><p>'+mb().items.length+(mb().items.length===1?' Ding wartet':' Dinge warten')+' auf deine Entscheidung. Hast du etwas davon vermisst?</p><button class="btn" id="gomb">Kiste aufmachen</button></section>'+h;
   box.innerHTML=h;
@@ -1437,6 +1461,70 @@ function wordBox(){var b=$('wordbox');if(!b)return;var w=wordOf(0);
 /* ===== Kruschtel-Adventskalender: 1. bis 24. Dezember, unabhängig vom Plan ===== */
 var ADV=['Weihnachtsdeko-Kisten öffnen: Was ist kaputt oder hing letztes Jahr gar nicht?','Geschenkpapier, Bänder, Tüten: nur so viel behalten, wie in eine Kiste passt.','Alte Kerzenstummel und abgebrannte Teelichter weg.','Plätzchenformen und Backzubehör: Doppeltes aussortieren.','Vor dem Nikolaus: Schuhe durchsehen. Welche passen nicht mehr oder drücken?','Nikolaustag: Verschenk ein Teil, das jemand anderem Freude macht.','Lichterketten testen: Was nicht mehr leuchtet, darf zum Wertstoffhof.','Mützen, Schals, Handschuhe: Einzelstücke und Verwaistes klären.','Weihnachtskarten vom letzten Jahr: ein Foto machen, dann ins Altpapier.','Bevor neue Geschenke kommen: drei Spielsachen aussortieren.','Kühlschrank: Platz fürs Festessen schaffen, Abgelaufenes raus.','Dosen und Schüsseln ohne Deckel aussortieren.','Luciatag: eine dunkle Ecke freiräumen und Licht reinlassen.','Bücherregal: drei Bücher für den öffentlichen Bücherschrank.','Gästeecke oder Sofa: alles weg, was dem Besuch im Weg ist.','Geschenktüten und Schleifen: eine Tüte voll reicht.','Handtücher und Gästebettwäsche: Was ist dünn, fleckig, zu viel?','Ungenutzte Geschenksets vom letzten Jahr: weiterschenken.','Flur: Platz für die Jacken der Gäste schaffen.','Backvorräte: altes Backpulver, harte Streusel, Abgelaufenes weg.','Wintersonnenwende: eine Schublade ausmisten. Ab heute werden die Tage länger.','Batterien sammeln und zur Sammelbox bringen.','Couchtisch und Sofa ganz freiräumen für die Feiertage.','Heiligabend: nur noch eins. Ein Ding verabschieden, mit Danke.'];
 var ADV_ORDER=[7,19,3,22,12,1,16,9,24,5,14,20,2,11,18,8,23,4,15,10,21,6,17,13];
+/* Weihnachtszeit: 1. bis 26. Dezember Lichterkette, Schneefall und Adventskranz */
+function isXmas(){var d=kNow();return d.getMonth()===11&&d.getDate()<=26;}
+function advLit(){var d=kNow(),y=d.getFullYear(),c=new Date(y,11,24);c.setDate(24-c.getDay());var n=0;for(var k=3;k>=0;k--){var su=new Date(y,11,c.getDate()-7*k);if(d>=su)n++;}return n;}
+function wreathHTML(){if(osoDeco()&&!isXmas())return kadoHTML();if(!isXmas())return '';var n=advLit(),xs=[22,40,60,78],s='<div class="wreath" aria-label="Adventskranz, '+n+(n===1?' Kerze brennt':' Kerzen brennen')+'" role="img"><svg viewBox="0 0 100 70" aria-hidden="true">';
+  xs.forEach(function(x,i){var lit=i<n,h=i%2?26:30,top=46-h;s+='<rect x="'+(x-4)+'" y="'+top+'" width="8" height="'+h+'" rx="1.5" fill="#c8483c"/><rect x="'+(x-4)+'" y="'+top+'" width="2.5" height="'+h+'" fill="#fff" fill-opacity=".18"/><path d="M'+x+' '+top+'v-4" stroke="#3a2a26" stroke-width="1"/>'+(lit?'<g class="flm"><ellipse cx="'+x+'" cy="'+(top-9)+'" rx="7" ry="9" fill="#ffcf7a" fill-opacity=".25"/><path d="M'+x+' '+(top-15)+'c3 4 4 6 0 10c-4-4-3-6 0-10z" fill="#ffb347"/><path d="M'+x+' '+(top-11)+'c1.4 2 1.6 3 0 5c-1.6-2-1.4-3 0-5z" fill="#fff3c8"/></g>':'');});
+  s+='<ellipse cx="50" cy="56" rx="46" ry="11" fill="#2f5a3c"/><ellipse cx="50" cy="53" rx="40" ry="7" fill="#3f7350"/>';
+  [[12,57],[26,63],[44,65],[62,64],[80,61],[90,55],[34,50],[70,50]].forEach(function(b,i){s+='<circle cx="'+b[0]+'" cy="'+b[1]+'" r="'+(i%3?2.6:3.2)+'" fill="'+(i%2?'#d2523f':'#e9b949')+'"/>';});
+  return s+'</svg></div>';}
+function xmasDeco(){var on=isXmas(),ny=!on&&osoDeco(),g=document.getElementById('xgar'),sn=document.getElementById('xsnow');document.documentElement.classList.toggle('xmas',on||ny);
+  if(g&&g.dataset.k!==(on?'x':ny?'n':'')){g.remove();g=null;}
+  if(!on&&sn){sn.remove();sn=null;}
+  if(ny){if(!g){g=document.createElement('div');g.id='xgar';g.dataset.k='n';g.setAttribute('aria-hidden','true');document.body.insertBefore(g,document.body.firstChild);
+      var w=Math.max(360,window.innerWidth||360),m=Math.ceil(w/90),v='<svg width="'+(m*90)+'" height="40" viewBox="0 0 '+(m*90)+' 40"><path d="M0 6H'+(m*90)+'" stroke="#c9a66b" stroke-width="9"/><path d="M0 6H'+(m*90)+'" stroke="#a5814a" stroke-width="9" stroke-dasharray="4 7"/>';
+      for(var q=0;q<m;q++){var sx=q*90+45;v+='<path d="M'+sx+' 10h7l-5 6h7l-5 6h7l-5 6h6l-4 6" fill="none" stroke="#fffdf6" stroke-width="3.2" stroke-linejoin="round"/><path d="M'+sx+' 10h7l-5 6h7l-5 6h7l-5 6h6l-4 6" fill="none" stroke="#d9cdb8" stroke-width=".8" stroke-linejoin="round"/>';
+        v+='<path d="M'+(q*90+12)+' 10v'+(8+q%3*3)+'M'+(q*90+18)+' 10v'+(11-q%3*2)+'M'+(q*90+74)+' 10v'+(9+q%2*4)+'" stroke="#c9a66b" stroke-width="1.6"/>';}
+      g.innerHTML=v+'</svg>';}return;}
+  if(!on){if(g)g.remove();return;}
+  if(!g){g=document.createElement('div');g.id='xgar';g.dataset.k='x';g.setAttribute('aria-hidden','true');document.body.insertBefore(g,document.body.firstChild);}
+  var w=Math.max(360,window.innerWidth||360),n=Math.ceil(w/80),svg='<svg width="'+(n*80)+'" height="40" viewBox="0 0 '+(n*80)+' 40">';
+  for(var i=0;i<n;i++){var x=i*80,cv='M'+x+' 3Q'+(x+40)+' 24 '+(x+80)+' 3';
+    svg+='<path d="'+cv+'" fill="none" stroke="#2a4a36" stroke-width="7" stroke-linecap="round"/><path d="'+cv+'" fill="none" stroke="#3d6b4c" stroke-width="5" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>';
+    for(var t=0.12;t<1;t+=0.19){var px=x+80*t,py=3+2*(1-t)*t*21,a=(t*97+i*31)%2?1:-1;svg+='<path d="M'+px+' '+py+'l'+(a*3)+' -4M'+px+' '+py+'l'+(-a*2.5)+' 4.5" stroke="#4f8460" stroke-width="1.3" stroke-linecap="round"/>';}
+    svg+='<g transform="translate('+(x+40)+' 13)"><path d="M0 0c-6-1-11 2-13 6c5 1 9-1 13-6zM0 0c6-1 11 2 13 6c-5 1-9-1-13-6zM0 0c-2 4-1 9 2 12c1-5 0-9-2-12z" fill="#4f7d4a"/>'+
+      [[-3,6],[2,7],[-1,10],[4,11],[-5,10],[1,14],[6,8]].map(function(b){return '<circle cx="'+b[0]+'" cy="'+b[1]+'" r="2.4" fill="#c8362b"/><circle cx="'+(b[0]-.7)+'" cy="'+(b[1]-.8)+'" r=".7" fill="#fff" fill-opacity=".5"/>';}).join('')+'</g>';
+    [[14,5.6],[27,9.5],[54,9.5],[67,5.6]].forEach(function(b,j){svg+='<g class="bulb b'+((i+j)%3)+'"><circle cx="'+(x+b[0])+'" cy="'+(b[1]+5)+'" r="6" fill="#ffd98a" fill-opacity=".28"/><circle cx="'+(x+b[0])+'" cy="'+(b[1]+5)+'" r="2.3" fill="#fff4d2"/></g>';});}
+  g.innerHTML=svg+'</svg>';
+  if(!sn&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){sn=document.createElement('div');sn.id='xsnow';sn.setAttribute('aria-hidden','true');var h='';
+    for(var k=0;k<16;k++){h+='<i style="left:'+((k*37+11)%100)+'%;animation-duration:'+(9+(k*7)%9)+'s;animation-delay:-'+((k*5)%17)+'s;font-size:'+(6+(k*3)%7)+'px">●</i>';}sn.innerHTML=h;document.body.appendChild(sn);}}
+window.addEventListener('resize',function(){if(document.getElementById('xgar')){document.getElementById('xgar').remove();xmasDeco();}});
+/* Ōsōji: freiwilliges großes Reinemachen zwischen den Jahren (27.12. bis 6.1.), ohne Druck */
+var OSO=[['Genkan','Eingang und Schuhregal: Was nicht täglich gebraucht wird, darf woandershin oder gehen.'],['Kühlschrank','Einmal auswischen und alles Abgelaufene weg.'],['Papier','Post, Zettel und Quittungen vom Jahr sortieren: ablegen oder weg.'],['Kleiderschrank','Fünf Teile raus, die du dieses Jahr nicht getragen hast.'],['Ein Eckle','Ein Eckle deiner Wahl, dann ist das Jahr sauber.']];
+function osoY(){var d=kNow();return d.getMonth()===11?d.getFullYear():d.getFullYear()-1;}
+function osoTime(){var d=kNow();return d.getMonth()===11&&d.getDate()>=27||d.getMonth()===0&&d.getDate()<=6;}
+function oso(){var y=osoY();if(!S.oso||S.oso.y!==y)S.oso={y:y,done:{}};return S.oso;}
+function osoCount(){return Object.keys(oso().done).length;}
+function osoDeco(){var d=kNow();return !!(S&&S.oso&&S.oso.on&&S.oso.y===osoY()&&(d.getMonth()===11&&d.getDate()>=27||d.getMonth()===0&&d.getDate()<=7));}
+function osoStamp(){var o=oso();if(!o.on||o.stamped||osoCount()<3)return false;o.stamped=true;S.stamps=S.stamps||[];
+  S.stamps.push({advent:true,room:'Ōsōji '+o.y,method:'oso',round:S.round,at:kNow().toISOString(),out:Object.keys(o.done).reduce(function(x,k){return x+(o.done[k]||0);},0)});save();return true;}
+function osoHTML(){if(!S||!osoTime())return '';var o=oso(),day=kNow().toISOString().slice(0,10);if(o.on===false||o.hide===day)return '';
+  if(!o.on)return '<section class="advent oso"><div class="advh"><span class="advn oso">掃</span><div><h4>Ōsōji, das große Reinemachen</h4><p>In Japan räumt man zwischen den Jahren auf, um leicht ins neue Jahr zu starten. Magst du mitmachen? Fünf kleine Aufgaben bis zum 6. Januar, ganz ohne Druck. Silvester geht vor.</p></div></div><button class="btn" id="osoyes">Ja, gern</button><div class="osorow"><button class="mini" id="osolater">Später fragen</button><button class="mini" id="osono">Nein danke</button></div></section>';
+  var n=osoCount();
+  return '<section class="advent oso"><div class="advh"><span class="advn oso">掃</span><div><h4>Ōsōji: '+n+' von 5</h4><p>'+(n>=5?'Alles sauber. Guten Rutsch und ein leichtes neues Jahr!':o.stamped?'Der Stempel 新 ist dir sicher. Der Rest ist Zugabe.':'Such dir aus, was gerade passt. Drei reichen für den Stempel 新.')+'</p></div></div><div class="osol">'+
+    OSO.map(function(t,i){var ok=o.done[i]!=null;return '<button class="osot'+(ok?' ok':'')+'" data-oso="'+i+'">'+(ok?'✓ ':'')+t[0]+'</button>';}).join('')+'</div>'+(n<5?'<button class="mini" id="osohide">Heute nicht</button>':'')+'</section>';}
+function osoTask(i){var o=oso(),t=OSO[i],ok=o.done[i]!=null;
+  dialog('<p class="soft small center">大掃除 Ōsōji</p><h3 class="center">'+t[0]+'</h3><p class="mtask">'+esc(t[1])+'</p>'+(ok?'<p class="center soft">Schon erledigt.</p><button class="btn" data-close>Fertig</button>':'<button class="btn" id="osook">Erledigt</button>'+(i===4?'<button class="btn line" id="osoeck">Eckle aussuchen</button>':'')+'<button class="btn text" data-close>Später</button>'),function(){
+    if($('osoeck'))$('osoeck').onclick=function(){eckDialog();};
+    if($('osook'))$('osook').onclick=function(){
+      dialog('<div class="center" style="width:96px;margin:0 auto">'+happs(tines(),'proud')+'</div><h3 class="center">'+t[0]+' ist sauber!</h3><p class="soft center">Wie viele Dinge sind dabei rausgeflogen?</p><div class="qty"><button data-q="0">Keins</button><button data-q="1">+1</button><button data-q="3">+3</button><button data-q="5">+5</button></div>',function(){hop2();
+        $('dlgbox').querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){var q=+b.dataset.q;o.done[i]=q;bzLeaf(1);if(q)addOut(S,q);FX.small();save();var st=osoStamp();onClose=null;closeDlg();advBack();toast(st?'Neuer Stempel: 新 heißt neu':q?'Furt demit! +'+q:t[0]+' geschafft');};});},advBack);};
+  },advBack);}
+function bindOso(){var o=S&&S.oso;
+  if($('osoyes'))$('osoyes').onclick=function(){oso().on=true;save();advBack();toast('Schön! Mach, was gerade passt.');};
+  if($('osono'))$('osono').onclick=function(){oso().on=false;save();advBack();toast('Alles gut. Guten Rutsch!');};
+  if($('osolater'))$('osolater').onclick=function(){oso().hide=kNow().toISOString().slice(0,10);save();advBack();};
+  if($('osohide'))$('osohide').onclick=function(){oso().hide=kNow().toISOString().slice(0,10);save();advBack();toast('Dann morgen vielleicht, oder auch nicht.');};
+  document.querySelectorAll('[data-oso]').forEach(function(b){b.onclick=function(){osoTask(+b.dataset.oso);};});}
+function kadoHTML(){var s='<div class="wreath kado" role="img" aria-label="Kadomatsu, Neujahrsgesteck"><svg viewBox="0 0 100 90" aria-hidden="true">';
+  [[36,14,8],[50,4,9],[64,20,8]].forEach(function(b){var x=b[0],top=b[1],r=b[2];s+='<path d="M'+(x-r/2)+' '+(top+8)+'L'+(x+r/2)+' '+top+'V70H'+(x-r/2)+'Z" fill="#6f9a4e"/><path d="M'+(x-r/2)+' '+(top+8)+'L'+(x+r/2)+' '+top+'" stroke="#e8f0c8" stroke-width="2"/><ellipse cx="'+x+'" cy="'+(top+4.5)+'" rx="'+(r/2-1)+'" ry="2.2" fill="#e8f0c8" transform="rotate(-38 '+x+' '+(top+4.5)+')"/><path d="M'+(x-r/2)+' 46h'+r+'" stroke="#557a3c" stroke-width="1.4"/>';});
+  [[18,52],[82,52],[28,44],[72,44],[50,48]].forEach(function(p){for(var k=0;k<7;k++){var a=-80+k*27;s+='<path d="M'+p[0]+' '+p[1]+'l'+(9*Math.cos(a*Math.PI/180)).toFixed(1)+' '+(9*Math.sin(a*Math.PI/180)).toFixed(1)+'" stroke="#2f5a3c" stroke-width="2.2" stroke-linecap="round"/>';}});
+  s+='<circle cx="22" cy="58" r="2.6" fill="#c8362b"/><circle cx="26" cy="61" r="2.6" fill="#c8362b"/><circle cx="76" cy="60" r="2.6" fill="#c8362b"/>';
+  s+='<path d="M20 62h60l-5 26H25z" fill="#c9a66b"/><path d="M20 62h60l-5 26H25z" fill="none" stroke="#a5814a"/>';
+  for(var y=66;y<88;y+=5)s+='<path d="M22 '+y+'h56" stroke="#a5814a" stroke-width="1.2" stroke-dasharray="3 2"/>';
+  s+='<path d="M20 72h60" stroke="#3a2a26" stroke-width="2.4"/><path d="M20 78h60" stroke="#3a2a26" stroke-width="2.4"/>';
+  return s+'</svg></div>';}
 function advToday(){var d=kNow();return d.getMonth()===11&&d.getDate()<=24?d.getDate():0;}
 function adv(){var y=kNow().getFullYear();if(!S.adv||S.adv.y!==y)S.adv={y:y,done:{},stamped:false};return S.adv;}
 function advCount(){return Object.keys(adv().done).length;}
@@ -1452,7 +1540,7 @@ function doorsGrid(){var d=kNow(),a=adv(),t=d.getMonth()===11?d.getDate():0,h='<
 function doorsDialog(){var t=kNow().getDate(),m=advMiss();
   dialog('<h3>Adventskalender</h3><p class="soft small">'+advCount()+' von 24 geschafft.'+(m?' Gestrichelte Türchen hast du verpasst, du kannst sie jederzeit nachholen.':'')+'</p>'+doorsGrid()+'<p class="soft small">Ab 12 Türchen gibt es an Heiligabend den Sonder-Stempel 冬.</p><button class="btn" data-close>Fertig</button>',function(){
     $('dlgbox').querySelectorAll('[data-door]').forEach(function(c){c.onclick=function(){doorDialog(+c.dataset.door,function(){advBack();});};});},advBack);}
-function bindAdvent(){if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
+function bindAdvent(){bindOso();if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
 function doorDialog(d,back){var a=adv(),ok=a.done[d]!=null;
   dialog('<div class="doorbig">'+d+'</div><p class="soft small center" style="margin-top:10px">Türchen '+d+(d===advToday()?', heute':'')+'</p><p class="mtask">'+esc(ADV[d-1])+'</p>'+(ok?'<p class="center soft">Geschafft'+(a.done[d]?', '+a.done[d]+(a.done[d]===1?' Ding':' Dinge')+' furt':'')+'.</p><button class="btn" data-close>Fertig</button>':'<button class="btn" id="dok">Erledigt</button><button class="btn text" data-close>Später</button>'),function(){
     if($('dok'))$('dok').onclick=function(){
@@ -1761,7 +1849,7 @@ function checkFriends(){
   if(!f)return;S.friends.push(f.id);save();setTimeout(function(){friendDialog(f,true);},350);
 }
 /* ===== Hanko-Stempelheft ===== */
-var HANKO={km:['喜','Freude','Bei KonMari bleibt nur, was Freude macht.'],vk:['四','Vier','Vier Kisten: behalten, spenden, Müll, woanders hin.'],mg:['減','Weniger','Jeden Tag ein Teil mehr: Es wird weniger.'],tt:['十二','Zwölf','Zwölf zum Wegwerfen, zwölf zum Spenden, zwölf zurück an ihren Platz.'],ds:['終','Abschluss','Döstädning heißt auf Japanisch Shūkatsu: in Ruhe abschließen.'],zz:['二十','Zwanzig','In 20 Minuten für unter 20 Euro ersetzbar? Dann darf es gehen.'],fl:['舞','Tanz','FlyLadys 27-Fling-Boogie: Ausmisten als kleiner Tanz.'],sy:['整','Ordnung','Sort Your Life Out: alles raus, sortieren, ein System für das, was bleibt.'],kaizen:['改善','Kaizen','Stetige kleine Verbesserung. Eine ganze Runde geschafft.'],advent:['冬','Winter','Zwölf Adventstürchen geschafft. Im Winter wird es still, und Stille braucht Platz.']};
+var HANKO={km:['喜','Freude','Bei KonMari bleibt nur, was Freude macht.'],vk:['四','Vier','Vier Kisten: behalten, spenden, Müll, woanders hin.'],mg:['減','Weniger','Jeden Tag ein Teil mehr: Es wird weniger.'],tt:['十二','Zwölf','Zwölf zum Wegwerfen, zwölf zum Spenden, zwölf zurück an ihren Platz.'],ds:['終','Abschluss','Döstädning heißt auf Japanisch Shūkatsu: in Ruhe abschließen.'],zz:['二十','Zwanzig','In 20 Minuten für unter 20 Euro ersetzbar? Dann darf es gehen.'],fl:['舞','Tanz','FlyLadys 27-Fling-Boogie: Ausmisten als kleiner Tanz.'],sy:['整','Ordnung','Sort Your Life Out: alles raus, sortieren, ein System für das, was bleibt.'],kaizen:['改善','Kaizen','Stetige kleine Verbesserung. Eine ganze Runde geschafft.'],oso:['新','Neu','Ōsōji: aufgeräumt und leicht ins neue Jahr.'],advent:['冬','Winter','Zwölf Adventstürchen geschafft. Im Winter wird es still, und Stille braucht Platz.']};
 var HSQ={vk:1,tt:1,zz:1,kaizen:1};
 function hankoSVG(st,uid){
   var k=st.kaizen?'kaizen':st.method,g=HANKO[k]||HANKO.vk,ch=g[0],n=hash(String(st.room||'')+st.at)%997,rot=(n%15)-7,sq=HSQ[k];
@@ -1850,7 +1938,7 @@ function hop2(){var d=$('dlgbox').querySelector('.mascot');if(d)d.classList.add(
 function renderFinished(){
   var h='<span class="wk">Runde '+S.round+' abgeschlossen</span><div class="scene">'+stillLife('fin|'+S.round,1,{label:'Leerer Raum',room:'wz',uid:'f'}).svg+'</div>';
   var kz=stampsOf(S,S.round).filter(function(x){return x.kaizen;})[0];h+='<h1 class="room">Alles hat wieder Luft.</h1>'+(kz?'<div class="hnew" style="width:110px;margin:16px auto 0">'+hankoSVG(kz,'kz')+'</div><p class="soft small center">'+HANKO.kaizen[0]+' heißt Kaizen: stetige kleine Verbesserung.</p>':'')+buddyHTML('Zwölf '+U().many+'! Alles kruschtelfrei, Kaizen wie im Buche. Sogar mein Vorrat ist aufgeräumt.','proud')+'<div class="stack" style="margin-top:20px"><p class="soft">'+num(totalOut(S))+' Dinge haben dein Zuhause verlassen. Mit der Zeit kommt wieder etwas dazu, darum geht die nächste Runde schneller.</p>';
-  h+=adventHTML();
+  h+=adventHTML()+osoHTML();
   h+='<button class="btn" id="again">Runde '+(S.round+1)+' beginnen</button><button class="btn line" id="chg">Räume oder Methoden ändern</button></div>';
   $('app').innerHTML=h;
   $('again').onclick=function(){nextRound(S);save();render();};
@@ -2044,7 +2132,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v24';
+var APP_VERSION='kk-v25';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
@@ -2090,6 +2178,7 @@ function renderMore(){
   var alone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches),live=/github\.io$/.test(location.hostname);
   h+='<section class="panel"><h3>Dein Plan</h3><p class="sub">Tempo</p><div class="seg" role="group" aria-label="Tempo">'+PACE_ORDER.map(function(k){var pc=PACES[k];return '<button data-pc="'+k+'" aria-pressed="'+(S.pace===k)+'">'+(pc.days===1?'1 Tag':pc.days===7?'1 Woche':pc.days+' Tage')+'</button>';}).join('')+'</div><p class="soft small">'+U().name+': '+U().desc+'. Gilt sofort, deine Haken bleiben.</p>'+
     '<p class="sub">Räume, Methoden und Eckle</p><div class="row"><button class="btn line" id="edit">Räume ändern</button><button class="btn line" id="eckm">Eckle verwalten</button></div><p class="soft small">Räume ändern macht einen neuen Plan, Zähler und Abgabe-Liste bleiben. Die Methode einzelner Räume änderst du im Plan.</p>'+
+    (osoTime()?'<label class="fbinfo"><input type="checkbox" id="moso"'+(oso().on?' checked':'')+'> Beim Ōsōji mitmachen (freiwillig, bis 6. Januar)</label>':'')+
     (hasKl?'<label class="fbinfo"><input type="checkbox" id="mlager"'+(S.lager?' checked':'')+'> Keller als Zwischenlager nutzen und Selteneres dort auslagern</label>':'')+'</section>';
   h+='<section class="panel"><h3>Dein Aufräumtyp</h3><p class="soft small">'+(cb?'Stil: <b style="color:var(--ink)">'+cb.name+'</b> ('+cb.en+'), '+cb.store+' und '+cb.sys+'.':'Stil: noch offen. Zwei Fragen, dann passen Kurumis Tipps zu dir.')+'<br>'+(mq.length?'Methode: <b style="color:var(--ink)">'+METHODS[mq[0]].name+'</b>, danach '+mq.slice(1).map(function(k){return METHODS[k].name;}).join(' und ')+'.':'Methode: noch offen. Fünf Fragen, geht auch mitten im Plan.')+'</p><div class="row"><button class="btn line" id="cbq">'+(cb?'Stil neu testen':'Stil finden')+'</button><button class="btn line" id="mqb">'+(mq.length?'Methode neu testen':'Methoden-Test')+'</button></div></section>';
   h+='<section class="panel"><h3>Aussehen und Klang</h3><div class="seg" role="group" aria-label="Erscheinungsbild">'+[['auto','Wie das Handy'],['light','Hell'],['dark','Dunkel']].map(function(t){return '<button data-th="'+t[0]+'" aria-pressed="'+(S.theme===t[0])+'">'+t[1]+'</button>';}).join('')+'</div><div class="fxrows">'+[['sound','Ton'],['buzz','Vibration'],['confetti','Konfetti']].map(function(x){var on=fxOn(x[0]);return '<div class="fxr"><span>'+x[1]+'</span><div class="seg" role="group" aria-label="'+x[1]+'"><button data-fx="'+x[0]+'" data-v="1" aria-pressed="'+on+'">An</button><button data-fx="'+x[0]+'" data-v="0" aria-pressed="'+(!on)+'">Aus</button></div></div>';}).join('')+'</div></section>';
@@ -2117,6 +2206,7 @@ function renderMore(){
   $('edit').onclick=function(){startSetup(S);};
   if($('inst'))$('inst').onclick=function(){dialog('<h3>Als App aufs Handy</h3><p class="soft"><b>iPhone:</b> In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.</p><p class="soft"><b>Android:</b> In Chrome das Menü öffnen, dann „App installieren“.</p><p class="soft small">Danach startet Kurumi wie eine App, ohne Browserleiste.</p><button class="btn" data-close>Fertig</button>');};
   if($('eckm'))$('eckm').onclick=eckManage;
+  if($('moso'))$('moso').onchange=function(){oso().on=this.checked;oso().hide=null;save();toast(this.checked?'Ōsōji ist an. Ohne Druck.':'Ōsōji ist aus.');};
   if($('mlager'))$('mlager').onchange=function(){S.lager=this.checked;save();toast(S.lager?'Keller ist jetzt Zwischenlager':'Keller-Lager ausgeschaltet');};
   $('txgo').onclick=txDialog;
   $('exp').onclick=function(){doBackup(function(){if(tab==='mehr'){var y=window.scrollY;renderMore();window.scrollTo(0,y);}});};
@@ -2132,7 +2222,7 @@ function closeDlg(){$('dlg').hidden=true;var f=onClose;onClose=null;if(f)f();}
 $('dlg').onclick=function(e){if(e.target===$('dlg')&&!onClose)closeDlg();};
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;orderMode=false;window.scrollTo(0,0);render();};});
 function render(){
-  applyTheme();
+  applyTheme();xmasDeco();
   if(!S&&!draft){startSetup();return;}
   $('tabs').hidden=!!draft;
   if(draft)return renderSetup();
