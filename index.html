@@ -294,6 +294,9 @@ html[data-theme=dark] .lantern{opacity:1}
 .wreath.kado{width:clamp(56px,16vw,70px)}
 .upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0));z-index:60;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--ink);color:var(--paper);border-radius:16px;padding:10px 12px 10px 16px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:500px;margin:0 auto}
 .upd button{border:0;border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-weight:600;padding:8px 14px;cursor:pointer}
+.rsl{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}
+.rsr{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-radius:14px;padding:11px 14px;background:var(--paper2);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.rsr span{font-size:13px;color:var(--soft)}
 .door.lock{opacity:.4;cursor:default}
 .doorbig{width:84px;height:84px;margin:0 auto;border-radius:16px;display:grid;place-items:center;background:#b8392c;color:#faf3ea;font-family:var(--serif);font-size:38px;animation:dooropen .7s cubic-bezier(.2,1.4,.4,1)}
 @keyframes dooropen{from{transform:perspective(300px) rotateY(-85deg);opacity:.2}}
@@ -770,13 +773,15 @@ function magDue(s,now){if(!s.mag)return null;now=now||new Date();var day=now.toI
 /* Nur 5 Minuten: Mini-Aufgaben für Tage mit wenig Energie */
 var MINI=['Nur die oberste Schublade: Was darf raus?','Fünf Dinge finden, die eindeutig Müll sind.','Eine einzige Fläche freiräumen, nur eine.','Drei Dinge zurück an ihren Platz bringen.','Ein Teil, das du nie benutzt, in die Spenden-Tüte.','Alles Abgelaufene aus einem einzigen Fach.','Die Kabel-Ecke: Was gehört zu nichts mehr?','Eine Tasche oder ein Korb: komplett ausleeren, nur Gutes zurück.','Stifte und Kleinkram: Was schreibt nicht mehr, was ist kaputt?','Einen Stapel Papier durchgehen, nur einen.'];
 function miniTask(n){return MINI[(Math.floor(Date.now()/86400000)+(n||0))%MINI.length];}
-function advance(s,now){if(!weekDone(s.plan[s.week]))return false;now=(now||new Date()).toISOString();s.plan[s.week].doneAt=now;if(!s.plan[s.week].startAt)s.plan[s.week].startAt=s.week?s.plan[s.week-1].doneAt||s.started:s.started;addStamp(s,s.plan[s.week],now);if(s.week<s.plan.length-1){s.week++;s.plan[s.week].startAt=now;applyCustom(s,s.week);return 'next';}s.finished=true;s.stamps.push({kaizen:true,round:s.round,at:now,out:totalOut(s)-s.outPrev});return 'finish';}
+function advance(s,now,force){if(!force&&!weekDone(s.plan[s.week]))return false;now=(now||new Date()).toISOString();s.plan[s.week].doneAt=now;if(force)s.plan[s.week].left=s.plan[s.week].tasks.filter(function(t){return !t.done;}).length;if(!s.plan[s.week].startAt)s.plan[s.week].startAt=s.week?s.plan[s.week-1].doneAt||s.started:s.started;addStamp(s,s.plan[s.week],now);if(s.week<s.plan.length-1){s.week++;s.plan[s.week].startAt=now;applyCustom(s,s.week);return 'next';}s.finished=true;s.stamps.push({kaizen:true,round:s.round,at:now,out:totalOut(s)-s.outPrev});return 'finish';}
 /* Tempo umstellen: Plan und Haken bleiben, der aktuelle Raum zählt ab heute neu */
 function setPace(s,k,now){if(!PACES[k]||s.pace===k)return false;s.pace=k;var w=s.plan[s.week];if(w&&!s.finished)w.startAt=(now||new Date()).toISOString();return true;}
 /* Hanko-Stempelheft: ein Stempel pro fertigem Raum, einer pro fertiger Runde */
 function addStamp(s,w,at){s.stamps=s.stamps||[];s.stamps.push({room:w.room,method:w.method,round:s.round,at:at,out:w.out||0});}
 function stampsOf(s,round){return (s.stamps||[]).filter(function(x){return x.round===round;});}
 function nextRound(s){s.outPrev=totalOut(s);s.round++;s.seed=newSeed();s.plan=kellerOrder(planWeeks(s.rooms,s.methods,12,s.seed,s.pace),s.kellerPos,s.lager);s.week=0;s.finished=false;s.started=new Date().toISOString();applyCustom(s,0);return s;}
+/* Raum tauschen: ein späterer Raum wird vorgezogen, der aktuelle rückt an dessen Platz; erledigte Haken bleiben */
+function swapRoom(s,j,now){if(s.finished||j<=s.week||j>=s.plan.length)return false;var cur=s.plan[s.week];s.plan[s.week]=s.plan[j];s.plan[j]=cur;s.plan[s.week].startAt=(now||new Date()).toISOString();applyCustom(s,s.week);return true;}
 function moveWeek(s,i,dir){var j=i+dir;if(i<=s.week||j<=s.week||j>=s.plan.length)return false;var t=s.plan[i];s.plan[i]=s.plan[j];s.plan[j]=t;return true;}
 /* Kalender: erledigte Wochen mit echten Daten, die aktuelle läuft bis mindestens heute, kommende schließen an */
 var DAY=86400000;
@@ -1382,9 +1387,9 @@ function todayBox(){
   if(weekDone(w)){
     h='<section class="today light">'+bud+'<p class="tt2">'+esc(w.room)+' ist geschafft.</p><button class="btn" id="fin">'+esc(w.room)+' abschließen</button></section>';
   }else if(t.task!=null){
-    h='<section class="today">'+bud+'<div class="tl"><span>Heute dran</span>'+dots(t)+'</div><p class="tt2">'+esc(w.tasks[t.task].t)+'</p>'+(t.late?'<p class="tsub">Etwas hinterher. Kein Problem, einfach weiter.</p>':t.dueLeft>1?'<p class="tsub">Danach noch '+(t.dueLeft-1)+' für heute.</p>':'')+'<button class="btn" id="tdone">Erledigt</button><button class="mini" id="mini5">Wenig Energie? Nur 5 Minuten</button><button class="mini" id="eck1">Heute nur ein Eckle</button><button class="mini" id="pz">Ein paar Tage Pause einlegen</button>'+bar+'</section>';
+    h='<section class="today">'+bud+'<div class="tl"><span>Heute dran</span>'+dots(t)+'</div><p class="tt2">'+esc(w.tasks[t.task].t)+'</p>'+(t.late?'<p class="tsub">Etwas hinterher. Kein Problem, einfach weiter.</p>':t.dueLeft>1?'<p class="tsub">Danach noch '+(t.dueLeft-1)+' für heute.</p>':'')+'<button class="btn" id="tdone">Erledigt</button><button class="btn line" id="rskip">Raum abschließen oder wechseln</button><button class="mini" id="mini5">Wenig Energie? Nur 5 Minuten</button><button class="mini" id="eck1">Heute nur ein Eckle</button><button class="mini" id="pz">Ein paar Tage Pause einlegen</button>'+bar+'</section>';
   }else{
-    h='<section class="today light">'+bud+'<div class="tl"><span>Für heute geschafft</span>'+dots(t)+'</div><p class="tt2 sm">Morgen: '+esc(w.tasks[t.next].t)+'</p><button class="btn line" id="tmore">Schon jetzt erledigen</button><button class="mini" id="mini5">Noch Lust? 5-Minuten-Einsatz</button><button class="mini" id="eck1">Noch ein Eckle</button><button class="mini" id="pz">Ein paar Tage Pause einlegen</button>'+bar+'</section>';
+    h='<section class="today light">'+bud+'<div class="tl"><span>Für heute geschafft</span>'+dots(t)+'</div><p class="tt2 sm">Morgen: '+esc(w.tasks[t.next].t)+'</p><button class="btn line" id="tmore">Schon jetzt erledigen</button><button class="btn line" id="rskip">Raum abschließen oder wechseln</button><button class="mini" id="mini5">Noch Lust? 5-Minuten-Einsatz</button><button class="mini" id="eck1">Noch ein Eckle</button><button class="mini" id="pz">Ein paar Tage Pause einlegen</button>'+bar+'</section>';
   }
   var openG=S.give.filter(function(g){return !g.done;});
   if(furtToday(S)&&openG.length)h='<section class="furt"><h4>Heute ist Furt-Tag!</h4><p>'+openG.length+(openG.length===1?' Ding wartet':' Dinge warten')+' auf die Abgabe: '+openG.slice(0,3).map(function(g){return esc(g.t);}).join(', ')+(openG.length>3?' …':'')+'</p><button class="btn" id="gofurt">Zur Abgabe-Liste</button></section>'+h;
@@ -1402,7 +1407,8 @@ function todayBox(){
   $('deerbtn').onclick=function(){say(buddyLine(w),buddyMood(w));};
   if($('tdone'))$('tdone').onclick=function(){WK.toggle(t.task);};
   if($('tmore'))$('tmore').onclick=function(){WK.toggle(t.next);};
-  if($('fin'))$('fin').onclick=finishWeek;
+  if($('fin'))$('fin').onclick=function(){finishWeek();};
+  if($('rskip'))$('rskip').onclick=roomDialog;
   if($('mini5'))$('mini5').onclick=function(){fiveMin();};
   if($('pz'))$('pz').onclick=pauseDialog;
   if($('eck1'))$('eck1').onclick=function(){eckDialog();};
@@ -1899,8 +1905,17 @@ function confetti(n){
     e.style.left=(Math.random()*100)+'%';e.style.animationDelay=(Math.random()*.5)+'s';e.style.animationDuration=(1.6+Math.random()*1.2)+'s';e.style.setProperty('--dx',(Math.random()*120-60)+'px');e.style.setProperty('--r',(Math.random()*720-360)+'deg');var sz=18+Math.random()*16;e.style.width=e.style.height=sz+'px';box.appendChild(e);}
   document.body.appendChild(box);setTimeout(function(){box.remove();},3400);
 }
-function finishWeek(){
-    var w=S.plan[S.week],room=w.room,out=w.out,pa=w.fid?albumOf(S,w.fid):null,r=advance(S);bz().b++;if(r==='finish')bz().f++;save();
+function roomDialog(){var w=S.plan[S.week],d=w.tasks.filter(function(x){return x.done;}).length,n=w.tasks.length,up=[];
+  var seen={};seen[w.room]=1;for(var j=S.week+1;j<S.plan.length;j++)if(!seen[S.plan[j].room]){seen[S.plan[j].room]=1;up.push(j);}
+  dialog('<h3>'+esc(w.room)+': wie weiter?</h3><p class="soft small">'+d+' von '+n+' Aufgaben erledigt. Beides ist völlig in Ordnung.</p>'+
+    '<p class="sub">Fertig für jetzt</p><button class="btn" id="rsdone">Als erledigt abschließen</button><p class="soft small">Offene Aufgaben bleiben offen. Stempel und Bonsai-Ast gibt es trotzdem.</p>'+
+    (up.length?'<p class="sub">Lieber einen anderen Raum?</p><div class="rsl">'+up.map(function(j){var x=S.plan[j];return '<button class="rsr" data-rs="'+j+'"><b>'+esc(x.room)+'</b><span>'+METHODS[x.method].name+'</span></button>';}).join('')+'</div><p class="soft small">'+esc(w.room)+' rückt dafür an dessen Platz im Plan. Erledigte Haken bleiben.</p>':'')+
+    '<button class="btn text" data-close>Doch weitermachen</button>',function(){
+    $('rsdone').onclick=function(){onClose=null;closeDlg();finishWeek(true);};
+    $('dlgbox').querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var x=S.plan[+b.dataset.rs].room;swapRoom(S,+b.dataset.rs,kNow());save();onClose=null;closeDlg();render();window.scrollTo(0,0);toast(x+' ist jetzt dran. '+w.room+' kommt später.');};});
+  });}
+function finishWeek(force){
+    var w=S.plan[S.week],room=w.room,out=w.out,pa=w.fid?albumOf(S,w.fid):null,r=advance(S,kNow(),force===true);bz().b++;if(r==='finish')bz().f++;save();
     var grew=tines()>Math.min(5,1+Math.floor((weeksDone()-1)/3)+(S.round-1));
     var lst=S.stamps[S.stamps.length-1];if(lst&&lst.kaizen)lst=S.stamps[S.stamps.length-2];
     dialog('<div class="fhead"><div style="width:120px">'+happs(tines(),'proud')+'</div>'+(lst?'<div class="hnew">'+hankoSVG(lst,'fin')+'</div>':'')+'</div><h2>'+esc(room)+' hat wieder Luft.</h2>'+(lst?'<p class="soft small" style="margin-top:6px">Neuer Stempel: '+HANKO[lst.method][0]+' heißt '+HANKO[lst.method][1]+'.</p>':'')+(grew?'<p><b>Vorrat aufgeräumt!</b> Kurumis Kruschtel-Stapel ist eine Kiste kleiner.</p>':'')+'<p><b>Neuer Ast!</b> Kurumis Bonsai ist gewachsen'+(r==='finish'?' und trägt jetzt ein Blütenkleid.':'.')+'</p>'+'<p class="soft">'+(out?out+(out===1?' Ding hat':' Dinge haben')+' das Haus verlassen. ':'')+(r==='next'?'Als Nächstes: '+esc(S.plan[S.week].room)+' mit '+METHODS[S.plan[S.week].method].name+'.':'Das war der letzte Raum.')+'</p><button class="btn" data-close>'+(r==='next'?U().one+' '+(S.week+1)+' öffnen':'Weiter')+'</button>'+(pa&&pa.v&&!pa.n?'<button class="btn line" id="nph">Jetzt Nachher-Foto machen</button>':'')+'<button class="btn line" id="shr">Als Bild teilen</button>',function(){hop2();FX.done();var idx=S.finished?S.plan.length-1:S.week-1;$('shr').onclick=function(){shareCard(idx);};if($('nph'))$('nph').onclick=function(){pickPhoto(idx,'n',function(fid){compareDialog(fid);});};},function(){render();window.scrollTo(0,0);});
@@ -2134,7 +2149,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v26';
+var APP_VERSION='kk-v27';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
