@@ -294,9 +294,10 @@ html[data-theme=dark] .lantern{opacity:1}
 .wreath.kado{width:clamp(56px,16vw,70px)}
 .upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0));z-index:60;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--ink);color:var(--paper);border-radius:16px;padding:10px 12px 10px 16px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:500px;margin:0 auto}
 .upd button{border:0;border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-weight:600;padding:8px 14px;cursor:pointer}
-.rsl{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}
+.rsl{display:flex;flex-direction:column;gap:6px}
 .rsr{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-radius:14px;padding:11px 14px;background:var(--paper2);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:left}
 .rsr span{font-size:13px;color:var(--soft)}
+.rsr.done{background:transparent;box-shadow:inset 0 0 0 1.5px var(--paper2)}
 .door.lock{opacity:.4;cursor:default}
 .doorbig{width:84px;height:84px;margin:0 auto;border-radius:16px;display:grid;place-items:center;background:#b8392c;color:#faf3ea;font-family:var(--serif);font-size:38px;animation:dooropen .7s cubic-bezier(.2,1.4,.4,1)}
 @keyframes dooropen{from{transform:perspective(300px) rotateY(-85deg);opacity:.2}}
@@ -782,6 +783,9 @@ function stampsOf(s,round){return (s.stamps||[]).filter(function(x){return x.rou
 function nextRound(s){s.outPrev=totalOut(s);s.round++;s.seed=newSeed();s.plan=kellerOrder(planWeeks(s.rooms,s.methods,12,s.seed,s.pace),s.kellerPos,s.lager);s.week=0;s.finished=false;s.started=new Date().toISOString();applyCustom(s,0);return s;}
 /* Raum tauschen: ein späterer Raum wird vorgezogen, der aktuelle rückt an dessen Platz; erledigte Haken bleiben */
 function swapRoom(s,j,now){if(s.finished||j<=s.week||j>=s.plan.length)return false;var cur=s.plan[s.week];s.plan[s.week]=s.plan[j];s.plan[j]=cur;s.plan[s.week].startAt=(now||new Date()).toISOString();applyCustom(s,s.week);return true;}
+/* Erledigten Raum nochmal: frische Kopie wird eingeschoben, der aktuelle Raum kommt direkt danach */
+function redoRoom(s,i,now){if(s.finished||i<0||i>=s.week)return false;var w=JSON.parse(JSON.stringify(s.plan[i]));delete w.doneAt;delete w.left;delete w.fid;w.out=0;w.redo=true;
+  w.tasks.forEach(function(t){t.done=false;t.n=0;});w.startAt=(now||new Date()).toISOString();s.plan.splice(s.week,0,w);applyCustom(s,s.week);return true;}
 function moveWeek(s,i,dir){var j=i+dir;if(i<=s.week||j<=s.week||j>=s.plan.length)return false;var t=s.plan[i];s.plan[i]=s.plan[j];s.plan[j]=t;return true;}
 /* Kalender: erledigte Wochen mit echten Daten, die aktuelle läuft bis mindestens heute, kommende schließen an */
 var DAY=86400000;
@@ -1907,11 +1911,14 @@ function confetti(n){
 }
 function roomDialog(){var w=S.plan[S.week],d=w.tasks.filter(function(x){return x.done;}).length,n=w.tasks.length,up=[];
   var seen={};seen[w.room]=1;for(var j=S.week+1;j<S.plan.length;j++)if(!seen[S.plan[j].room]){seen[S.plan[j].room]=1;up.push(j);}
+  var dn=[],sd={};for(var k=S.week-1;k>=0;k--)if(!sd[S.plan[k].room]&&S.plan[k].room!==w.room){sd[S.plan[k].room]=1;dn.push(k);}
   dialog('<h3>'+esc(w.room)+': wie weiter?</h3><p class="soft small">'+d+' von '+n+' Aufgaben erledigt. Beides ist völlig in Ordnung.</p>'+
     '<p class="sub">Fertig für jetzt</p><button class="btn" id="rsdone">Als erledigt abschließen</button><p class="soft small">Offene Aufgaben bleiben offen. Stempel und Bonsai-Ast gibt es trotzdem.</p>'+
     (up.length?'<p class="sub">Lieber einen anderen Raum?</p><div class="rsl">'+up.map(function(j){var x=S.plan[j];return '<button class="rsr" data-rs="'+j+'"><b>'+esc(x.room)+'</b><span>'+METHODS[x.method].name+'</span></button>';}).join('')+'</div><p class="soft small">'+esc(w.room)+' rückt dafür an dessen Platz im Plan. Erledigte Haken bleiben.</p>':'')+
+    (dn.length?'<p class="sub">Einen erledigten Raum nochmal?</p><div class="rsl">'+dn.map(function(k){var x=S.plan[k];return '<button class="rsr done" data-rd="'+k+'"><b>✓ '+esc(x.room)+'</b><span>'+METHODS[x.method].name+'</span></button>';}).join('')+'</div><p class="soft small">Er kommt mit frischen Aufgaben jetzt dran, danach geht es mit '+esc(w.room)+' weiter. Deine Haken dort bleiben.</p>':'')+
     '<button class="btn text" data-close>Doch weitermachen</button>',function(){
     $('rsdone').onclick=function(){onClose=null;closeDlg();finishWeek(true);};
+    $('dlgbox').querySelectorAll('[data-rd]').forEach(function(b){b.onclick=function(){var x=S.plan[+b.dataset.rd].room;redoRoom(S,+b.dataset.rd,kNow());save();onClose=null;closeDlg();render();window.scrollTo(0,0);toast(x+' bekommt eine zweite Runde. '+w.room+' kommt danach.');};});
     $('dlgbox').querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var x=S.plan[+b.dataset.rs].room;swapRoom(S,+b.dataset.rs,kNow());save();onClose=null;closeDlg();render();window.scrollTo(0,0);toast(x+' ist jetzt dran. '+w.room+' kommt später.');};});
   });}
 function finishWeek(force){
@@ -2149,7 +2156,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v27';
+var APP_VERSION='kk-v28';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
