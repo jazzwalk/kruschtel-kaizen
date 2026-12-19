@@ -311,6 +311,16 @@ html[data-theme=dark] .lantern{opacity:1}
 .coachb p{margin:0;font-size:15px;line-height:1.4}
 .coachb .row{display:flex;gap:8px;margin-top:12px}
 .coachb .row .btn{flex:1;margin:0}
+.door.later{background:#efe0c8;color:#6b4a2f;box-shadow:none}
+.dnut{display:inline-block;width:22px;height:22px}.dnut svg{width:100%;height:100%}
+.nutrow{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:12px;border:0;border-radius:18px;padding:12px 14px;background:var(--sheet);color:var(--ink);box-shadow:inset 0 0 0 1.5px #b5793f;font:inherit;text-align:left;cursor:pointer}
+.nutrow.quiet{box-shadow:inset 0 0 0 1px var(--hair);opacity:.9}
+.nutrow i{flex:0 0 34px;width:34px;height:34px}.nutrow i svg{width:100%;height:100%;display:block}
+.nutrow span{flex:1;display:flex;flex-direction:column;gap:2px}.nutrow b{font-size:15px}.nutrow small{font-size:13px;color:var(--soft)}
+.nutrow .arr{flex:0 0 auto;font-size:22px;color:var(--soft)}
+.nutl{display:flex;gap:6px;align-items:stretch}.nutl .rsr{flex:1}.nutl .del{border:0;background:none;color:var(--soft);font-size:16px;padding:0 8px;cursor:pointer}
+.rsr.later{opacity:.75}
+#nutn{width:100%}
 .door.lock{opacity:.4;cursor:default}
 .doorbig{width:84px;height:84px;margin:0 auto;border-radius:16px;display:grid;place-items:center;background:#b8392c;color:#faf3ea;font-family:var(--serif);font-size:38px;animation:dooropen .7s cubic-bezier(.2,1.4,.4,1)}
 @keyframes dooropen{from{transform:perspective(300px) rotateY(-85deg);opacity:.2}}
@@ -1111,6 +1121,34 @@ function coachRun(){var steps=[{q:'#tdone,#tmore',t:'Hier hakst du die Aufgabe v
     setTimeout(function(){var r=el.getBoundingClientRect(),h=bub.offsetHeight;if(r.bottom+h+20<window.innerHeight){bub.style.top=(r.bottom+12)+'px';bub.style.bottom='';}else{bub.style.top=Math.max(10,r.top-h-12)+'px';bub.style.bottom='';}var b=$('cbnext');if(b)b.focus();},260);
     $('cbskip').onclick=end;$('cbnext').onclick=function(){i++;show();};};
   document.addEventListener('keydown',kd);setTimeout(function(){document.addEventListener('click',out,true);},50);show();}
+function nutWhenDialog(text,pick){dialog('<div class="center" style="width:72px;margin:0 auto">'+NUTSVG+'</div><h3 class="center">Wann holst du sie raus?</h3><p class="mtask">'+esc(text)+'</p><div class="rsl">'+NUT_WHEN.map(function(w){return '<button class="rsr" data-nw="'+w[0]+'"><b>'+w[1]+'</b></button>';}).join('')+'</div><button class="btn text" data-close>Doch nicht</button>',function(){
+  $('dlgbox').querySelectorAll('[data-nw]').forEach(function(b){b.onclick=function(){pick(b.dataset.nw);};});});}
+function nutHTML(){var ns=S.nuts||[];if(!ns.length)return '';var r=ns.filter(nutReady).length,hd=ns.length-r,d=kNow(),jan=d.getMonth()===0&&ns.some(function(n){return n.when==='jan'&&nutReady(n);});
+  var t=r?(jan?'Du hast '+r+(r===1?' Nuss':' Nüsse')+' für Januar vergraben':(r===1?'1 Nuss':r+' Nüsse')+' im Vorrat'):(hd===1?'1 Nuss vergraben':hd+' Nüsse vergraben');
+  var sub=r?(jan?'Lust, eine zu knacken? Ganz ohne Frist.':(d.getDay()===6||d.getDay()===0)?'Wochenende! Lust, eine zu knacken?':'Antippen, wenn du Zeit und Lust hast.'):'Sie kommen '+nutWhenText(ns.slice().sort(function(a,b){return nutFrom(a)-nutFrom(b);})[0])+' wieder raus.';
+  return '<button class="nutrow'+(r?'':' quiet')+'" id="nutgo"><i>'+NUTSVG+'</i><span><b>'+t+'</b><small>'+sub+'</small></span><span class="arr" aria-hidden="true">›</span></button>';}
+function nutBack(){var y=window.scrollY;render();window.scrollTo(0,y);}
+function nutsDialog(){var draw=function(){var ns=S.nuts||[],h='<div class="center" style="width:72px;margin:0 auto">'+NUTSVG+'</div><h3 class="center">Nussvorrat</h3><p class="soft small center">Hier liegt, was gerade zu groß war. Nichts davon ist verpasst.</p>';
+    var rd=[],hd=[];ns.forEach(function(n,i){(nutReady(n)?rd:hd).push(i);});
+    if(rd.length)h+='<p class="sub">Bereit zum Knacken</p><div class="rsl">'+rd.map(function(i){var n=ns[i];return '<div class="nutl"><button class="rsr ho" data-nc="'+i+'"><b>'+esc(n.t)+'</b><span>'+(n.adv?'Türchen '+n.adv:n.room?esc(n.room):'Eigene Nuss')+'</span></button><button class="del" data-nx="'+i+'" aria-label="Nuss wegwerfen">✕</button></div>';}).join('')+'</div>';
+    if(hd.length)h+='<p class="sub">Noch vergraben</p><div class="rsl">'+hd.map(function(i){var n=ns[i];return '<div class="nutl"><button class="rsr ho later" data-nc="'+i+'"><b>'+esc(n.t)+'</b><span>Kommt '+nutWhenText(n)+' raus</span></button><button class="del" data-nx="'+i+'" aria-label="Nuss wegwerfen">✕</button></div>';}).join('')+'</div>';
+    if(!ns.length)h+='<p class="soft center">Noch leer.</p>';
+    h+='<p class="sub">Selbst etwas vergraben</p><div class="sadd"><input type="text" id="nutn" maxlength="140" placeholder="z. B. Keller-Regal, wenn es wärmer ist" aria-label="Was willst du dir merken?"></div><select id="nutw" class="eksel" aria-label="Wann">'+NUT_WHEN.map(function(w){return '<option value="'+w[0]+'">'+w[1]+'</option>';}).join('')+'</select><button class="btn line" id="nutadd" style="margin-top:8px">Vergraben</button><button class="btn text" data-close>Fertig</button>';
+    dialog(h,function(){
+      $('dlgbox').querySelectorAll('[data-nc]').forEach(function(b){b.onclick=function(){nutCrack(+b.dataset.nc,draw);};});
+      $('dlgbox').querySelectorAll('[data-nx]').forEach(function(b){b.onclick=function(){var n=S.nuts[+b.dataset.nx];S.nuts.splice(+b.dataset.nx,1);if(n&&n.adv&&S.adv&&S.adv.y===n.y&&S.adv.later)delete S.adv.later[n.adv];save();draw();};});
+      $('nutadd').onclick=function(){var v=$('nutn').value.trim();if(!v){$('nutn').focus();return;}addNut(S,v,$('nutw').value);save();draw();toast('Vergraben');};
+      $('nutn').onkeydown=function(e){if(e.key==='Enter')$('nutadd').click();};
+    },nutBack);};draw();}
+function nutCrack(i,back){var n=S.nuts[i];if(!n)return;
+  dialog('<div class="center" style="width:72px;margin:0 auto">'+NUTSVG+'</div><p class="soft small center">'+(n.adv?'Türchen '+n.adv:n.room?esc(n.room):'Aus dem Nussvorrat')+'</p><p class="mtask">'+esc(n.t)+'</p><button class="btn" id="ncok">Geknackt!</button><button class="btn text" id="ncback">Zurück in den Vorrat</button>',function(){
+    $('ncback').onclick=back;
+    $('ncok').onclick=function(){
+      dialog('<div class="center" style="width:96px;margin:0 auto">'+happs(tines(),'proud')+'</div><h3 class="center">Nuss geknackt!</h3><p class="soft center">Wie viele Dinge sind dabei rausgeflogen?</p><div class="qty"><button data-q="0">Keins</button><button data-q="1">+1</button><button data-q="3">+3</button><button data-q="5">+5</button></div>',function(){hop2();
+        $('dlgbox').querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){var q=+b.dataset.q,k=S.nuts.indexOf(n);if(k>=0)S.nuts.splice(k,1);
+          if(n.adv&&S.adv&&S.adv.y===n.y){S.adv.done[n.adv]=q;if(S.adv.later)delete S.adv.later[n.adv];}
+          bzLeaf(1);if(q)addOut(S,q);FX.small();save();onClose=null;closeDlg();nutBack();toast(q?'Nuss geknackt! +'+q:'Nuss geknackt!');};});},nutBack);};
+  },nutBack);}
 function undoToast(msg,snap){document.querySelectorAll('.toast.undo').forEach(function(x){x.remove();});var d=document.createElement('div');d.className='toast undo';d.setAttribute('role','status');
   d.innerHTML='<span>'+esc(msg)+'</span><button type="button">Rückgängig</button>';document.body.appendChild(d);var tm=setTimeout(function(){d.remove();},6000);
   d.querySelector('button').onclick=function(){clearTimeout(tm);d.remove();S=migrate(JSON.parse(snap));save();var y=window.scrollY;render();window.scrollTo(0,y);toast('Rückgängig gemacht');};}
@@ -1272,7 +1310,7 @@ function renderWeek(){
   var h='<div class="head2"><div><span class="wk">'+U().one+' '+(i+1)+' von '+S.plan.length+(S.round>1?', Runde '+S.round:'')+'</span><h1 class="room">'+esc(w.room)+'</h1></div><span class="mrow"><button class="meth m-'+w.method+' mbtn" id="mhow" aria-label="So geht '+m.name+'">'+m.name+' <span aria-hidden="true">ⓘ</span></button>'+(canSetMethod(S,i)?'<button class="pen2" id="mpen" aria-label="Methode für diesen Raum ändern"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 19.5l1-4.2L16 4.8a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.7 18.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M14 6.8l3.2 3.2\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg></button>':'')+'</span></div>';
   h+='<div class="scene" id="scene">'+scene(i,f)+visitorsHTML()+bonsaiOverlay()+wreathHTML()+'</div>';
   if(S.paused){
-    h+='<div style="margin-top:14px">'+adventHTML()+osoHTML()+'</div><section class="today light" style="margin-top:14px">'+buddyHTML(pick(LINES.pause),'sleepy')+'<p class="tt2">Pausiert seit '+fmtDate(S.paused)+(S.pauseUntil?', bis '+fmtDate(S.pauseUntil):'')+'</p><p class="soft small">Der Plan wartet, deine Haken bleiben. Die Pausentage zählen nicht als „hinterher“.</p>'+(S.pauseUntil?'<button class="btn line" id="pzics2">Erinnerung in den Kalender</button>':'')+'<button class="btn" id="resume">Weitermachen</button></section>';
+    h+='<div style="margin-top:14px">'+adventHTML()+osoHTML()+nutHTML()+'</div><section class="today light" style="margin-top:14px">'+buddyHTML(pick(LINES.pause),'sleepy')+'<p class="tt2">Pausiert seit '+fmtDate(S.paused)+(S.pauseUntil?', bis '+fmtDate(S.pauseUntil):'')+'</p><p class="soft small">Der Plan wartet, deine Haken bleiben. Die Pausentage zählen nicht als „hinterher“.</p>'+(S.pauseUntil?'<button class="btn line" id="pzics2">Erinnerung in den Kalender</button>':'')+'<button class="btn" id="resume">Weitermachen</button></section>';
     $('app').innerHTML=h;bindHow(m);$('resume').onclick=function(){resumePause();renderWeek();toast('Okaeri! Weiter geht\'s.');};bindOso();if($('advgo')||$('advall'))bindAdvent();if($('pzics2'))$('pzics2').onclick=function(){download('kruschtel-pause-ende.ics',pauseIcs(S.pauseUntil));};bindAdvent();$('deerbtn').onclick=function(){say(pick(LINES.pause));};return;
   }
   h+='<div id="todaybox" style="margin-top:14px"></div><div id="tipbox"></div>';
@@ -1427,7 +1465,7 @@ function todayBox(){
   if(furtToday(S)&&openG.length)h='<section class="furt"><h4>Heute ist Furt-Tag!</h4><p>'+openG.length+(openG.length===1?' Ding wartet':' Dinge warten')+' auf die Abgabe: '+openG.slice(0,3).map(function(g){return esc(g.t);}).join(', ')+(openG.length>3?' …':'')+'</p><button class="btn" id="gofurt">Zur Abgabe-Liste</button></section>'+h;
   var mg=weekDone(w)?null:magDue(S,kNow());
   if(mg){var mr=eckRooms(S).filter(function(r){return r.k===mg.k;})[0];h='<section class="furt magn"><h4><i class="mgi">'+MAGSVG+'</i>Kruschtelmagnet: '+esc(mg.t)+'</h4><p>'+(mr&&mr.k!=='_'?esc(mr.room)+'. ':'')+'Hier sammelt sich gern wieder was an. Zwei Minuten freiräumen?</p><div class="row"><button class="btn" id="maggo">Los</button><button class="btn line" id="magno">Heute nicht</button></div></section>'+h;}
-  h=adventHTML()+osoHTML()+h;
+  h=adventHTML()+osoHTML()+nutHTML()+h;
   if(bkDue())h='<section class="furt bk"><h4>Zeit für eine Sicherung</h4><p>Dein Fortschritt liegt nur auf diesem Handy. Letzte Sicherung: '+bkDate()+'. Kopier sie in eine Notiz, dann geht bei einem Handywechsel nichts verloren.</p><div class="row"><button class="btn" id="bkgo">Jetzt sichern</button><button class="btn line" id="bklater">Später</button></div></section>'+h;
   if(mbDue())h='<section class="furt mbx"><h4>Die Vielleicht-Kiste ist '+mbAge()+' Tage zu</h4><p>'+mb().items.length+(mb().items.length===1?' Ding wartet':' Dinge warten')+' auf deine Entscheidung. Hast du etwas davon vermisst?</p><button class="btn" id="gomb">Kiste aufmachen</button></section>'+h;
   box.innerHTML=h;
@@ -1445,8 +1483,10 @@ function todayBox(){
     dialog('<h3>'+(more?'Noch Lust auf mehr?':'Heute anders?')+'</h3><p class="soft small">'+(more?'Die Aufgabe für heute ist geschafft. Alles hier ist Zugabe.':'Kein Problem. Was passt heute?')+'</p><div class="rsl">'+
       '<button class="rsr ho" id="ha5"><b>Nur 5 Minuten</b><span>Eine Mini-Aufgabe mit Timer</span></button>'+
       '<button class="rsr ho" id="hae"><b>Nur ein Eckle</b><span>Eine Stelle statt des ganzen Raums</span></button>'+
-      '<button class="rsr ho" id="hap"><b>Ein paar Tage Pause</b><span>Der Plan wartet, nichts gilt als verpasst</span></button></div><button class="btn text" data-close>Doch nicht</button>',function(){
-      $('ha5').onclick=function(){fiveMin();};$('hae').onclick=function(){eckDialog();};$('hap').onclick=function(){pauseDialog();};});};
+      '<button class="rsr ho" id="hap"><b>Ein paar Tage Pause</b><span>Der Plan wartet, nichts gilt als verpasst</span></button>'+
+      (!more&&t.task!=null?'<button class="rsr ho" id="hal"><b>Für später merken</b><span>Zu groß für heute? Die Aufgabe kommt in den Nussvorrat, der Tag zählt trotzdem</span></button>':'')+'</div><button class="btn text" data-close>Doch nicht</button>',function(){
+      $('ha5').onclick=function(){fiveMin();};$('hae').onclick=function(){eckDialog();};$('hap').onclick=function(){pauseDialog();};
+      if($('hal'))$('hal').onclick=function(){var w=S.plan[S.week],tk=w.tasks[t.task];nutWhenDialog(tk.t,function(when){var snap=JSON.stringify(S);tk.done=true;tk.later=true;addNut(S,tk.t,when,{room:w.room});save();onClose=null;closeDlg();var y=window.scrollY;renderWeek();window.scrollTo(0,y);undoToast('In den Nussvorrat',snap);});};});};
   if($('mini5'))$('mini5').onclick=function(){fiveMin();};
   if($('pz'))$('pz').onclick=pauseDialog;
   if($('eck1'))$('eck1').onclick=function(){eckDialog();};
@@ -1572,23 +1612,39 @@ function kadoHTML(){var s='<div class="wreath kado" role="img" aria-label="Kadom
   s+='<path d="M20 72h60" stroke="#3a2a26" stroke-width="2.4"/><path d="M20 78h60" stroke="#3a2a26" stroke-width="2.4"/>';
   return s+'</svg></div>';}
 function advToday(){var d=kNow();return d.getMonth()===11&&d.getDate()<=24?d.getDate():0;}
+/* Nussvorrat: Aufgaben für später vergraben, optional mit Zeitpunkt (Wochenende, nächste Woche, ab Januar, Frühling) */
+var NUT_WHEN=[['any','Irgendwann'],['we','Am Wochenende'],['nw','Nächste Woche'],['jan','Ab Januar'],['spring','Im Frühling']];
+var NUTSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 10.5c0-3 3-5.5 6.5-5.5s6.5 2.5 6.5 5.5z" fill="#6b4a2f"/><path d="M12 5V2.8" stroke="#6b4a2f" stroke-width="1.6" stroke-linecap="round"/><path d="M6.2 10.5h11.6c.2 5-2.6 9.5-5.8 10.7-3.2-1.2-6-5.7-5.8-10.7z" fill="#b5793f"/><path d="M9.5 12.5c.2 2.6 1 4.8 2.5 6.4" stroke="#fff" stroke-opacity=".35" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>';
+function nutFrom(n){var d=new Date(n.at);d.setHours(0,0,0,0);var m=d.getMonth(),y=d.getFullYear();
+  if(n.when==='we'){d.setDate(d.getDate()+(6-d.getDay()+7)%7);return d;}
+  if(n.when==='nw'){d.setDate(d.getDate()+((8-d.getDay())%7||7));return d;}
+  if(n.when==='jan')return m===0?d:new Date(y+1,0,2);
+  if(n.when==='spring')return m>=2&&m<=4?d:new Date(m>4?y+1:y,2,1);
+  return d;}
+function nutReady(n){return kNow()>=nutFrom(n);}
+function nutWhenText(n){var d=nutFrom(n);return n.when==='jan'?'ab Januar':n.when==='spring'?'im Frühling':n.when==='we'?'am Wochenende':'ab '+d.getDate()+'.'+(d.getMonth()+1)+'.';}
+function addNut(s,t,when,extra){s.nuts=s.nuts||[];var n={t:String(t).trim().slice(0,140),when:when||'any',at:kNow().toISOString()};if(extra)for(var k in extra)n[k]=extra[k];s.nuts.push(n);return n;}
 function adv(){var y=kNow().getFullYear();if(!S.adv||S.adv.y!==y)S.adv={y:y,done:{},stamped:false};return S.adv;}
-function advCount(){return Object.keys(adv().done).length;}
+function advCount(){var a=adv(),n=Object.keys(a.done).length;Object.keys(a.later||{}).forEach(function(k){if(a.done[k]==null)n++;});return n;}
 function advBack(){var y=window.scrollY;render();window.scrollTo(0,y);}
 function advStamp(){var a=adv(),d=kNow();if(a.stamped||advCount()<12||d.getMonth()!==11||d.getDate()<24)return false;a.stamped=true;S.stamps=S.stamps||[];
   S.stamps.push({advent:true,room:'Advent '+a.y,method:'advent',round:S.round,at:d.toISOString(),out:Object.keys(a.done).reduce(function(x,k){return x+(a.done[k]||0);},0)});save();return true;}
-function adventHTML(){var t=advToday();if(!t)return '';var a=adv(),ok=a.done[t]!=null,n=advCount();
-  return '<section class="advent"><div class="advh"><span class="advn'+(ok?' ok':'')+'">'+(ok?'✓':t)+'</span><div><h4>Türchen '+t+(ok?' geschafft':' wartet')+'</h4><p>'+(ok?(t<24?'Morgen geht Türchen '+(t+1)+' auf.':'Frohe Weihnachten!'):'Fünf Minuten Advents-Ausmisten.')+' '+n+' von 24 geschafft.</p></div></div>'+(ok?'':'<button class="btn" id="advgo">Türchen öffnen</button>')+'<button class="mini" id="advall">'+(advMiss()?(advMiss()===1?'1 verpasstes Türchen nachholen':advMiss()+' verpasste Türchen nachholen'):'Alle Türchen ansehen')+'</button></section>';}
-function advMiss(){var t=advToday()||(kNow().getMonth()===11?24:0),a=adv(),m=0;for(var i=1;i<t;i++)if(a.done[i]==null)m++;return m;}
+function adventHTML(){var t=advToday();if(!t)return '';var a=adv(),ok=a.done[t]!=null||!!(a.later||{})[t],n=advCount();
+  return '<section class="advent"><div class="advh"><span class="advn'+(ok?' ok':'')+'">'+(ok?'✓':t)+'</span><div><h4>Türchen '+t+(a.done[t]!=null?' geschafft':ok?' für Januar vergraben':' wartet')+'</h4><p>'+(ok?(t<24?'Morgen geht Türchen '+(t+1)+' auf.':'Frohe Weihnachten!'):'Fünf Minuten Advents-Ausmisten.')+' '+n+' von 24 geschafft.</p></div></div>'+(ok?'':'<button class="btn" id="advgo">Türchen öffnen</button>')+'<button class="mini" id="advall">'+(advMiss()?(advMiss()===1?'1 verpasstes Türchen nachholen':advMiss()+' verpasste Türchen nachholen'):'Alle Türchen ansehen')+'</button></section>';}
+function advMiss(){var t=advToday()||(kNow().getMonth()===11?24:0),a=adv(),m=0;for(var i=1;i<t;i++)if(a.done[i]==null&&!(a.later||{})[i])m++;return m;}
 function doorsGrid(){var d=kNow(),a=adv(),t=d.getMonth()===11?d.getDate():0,h='<div class="doors">';
-  ADV_ORDER.forEach(function(i){var st=a.done[i]!=null?'done':i===t?'now':i<t?'miss':'lock';h+='<button class="door '+st+'" data-door="'+i+'"'+(st==='lock'?' disabled':'')+' aria-label="Türchen '+i+(st==='done'?', geschafft':st==='lock'?', noch zu':st==='miss'?', verpasst':'')+'">'+(st==='done'?'✓':i)+'</button>';});
+  ADV_ORDER.forEach(function(i){var st=a.done[i]!=null?'done':(a.later||{})[i]?'later':i===t?'now':i<t?'miss':'lock';h+='<button class="door '+st+'" data-door="'+i+'"'+(st==='lock'?' disabled':'')+' aria-label="Türchen '+i+(st==='done'?', geschafft':st==='lock'?', noch zu':st==='miss'?', verpasst':st==='later'?', für Januar vergraben':'')+'">'+(st==='done'?'✓':st==='later'?'<i class="dnut">'+NUTSVG+'</i>':i)+'</button>';});
   return h+'</div>';}
 function doorsDialog(){var t=kNow().getDate(),m=advMiss();
   dialog('<h3>Adventskalender</h3><p class="soft small">'+advCount()+' von 24 geschafft.'+(m?' Gestrichelte Türchen hast du verpasst, du kannst sie jederzeit nachholen.':'')+'</p>'+doorsGrid()+'<p class="soft small">Ab 12 Türchen gibt es an Heiligabend den Sonder-Stempel 冬.</p><button class="btn" data-close>Fertig</button>',function(){
     $('dlgbox').querySelectorAll('[data-door]').forEach(function(c){c.onclick=function(){doorDialog(+c.dataset.door,function(){advBack();});};});},advBack);}
-function bindAdvent(){bindOso();if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
-function doorDialog(d,back){var a=adv(),ok=a.done[d]!=null;
-  dialog('<div class="doorbig">'+d+'</div><p class="soft small center" style="margin-top:10px">Türchen '+d+(d===advToday()?', heute':'')+'</p><p class="mtask">'+esc(ADV[d-1])+'</p>'+(ok?'<p class="center soft">Geschafft'+(a.done[d]?', '+a.done[d]+(a.done[d]===1?' Ding':' Dinge')+' furt':'')+'.</p><button class="btn" data-close>Fertig</button>':'<button class="btn" id="dok">Erledigt</button><button class="btn text" data-close>Später</button>'),function(){
+function bindAdvent(){bindOso();if($('nutgo'))$('nutgo').onclick=nutsDialog;if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
+function doorDialog(d,back){var a=adv(),ok=a.done[d]!=null,lat=!ok&&(a.later||{})[d];
+  dialog('<div class="doorbig">'+d+'</div><p class="soft small center" style="margin-top:10px">Türchen '+d+(d===advToday()?', heute':'')+'</p><p class="mtask">'+esc(ADV[d-1])+'</p>'+(ok?'<p class="center soft">Geschafft'+(a.done[d]?', '+a.done[d]+(a.done[d]===1?' Ding':' Dinge')+' furt':'')+'.</p><button class="btn" data-close>Fertig</button>':
+    lat?'<p class="center soft">Für Januar im Nussvorrat vergraben. Für den Winter-Stempel zählt es schon.</p><button class="btn" data-close>Fertig</button><button class="btn line" id="dnow">Doch jetzt machen</button>':
+    '<button class="btn" id="dok">Erledigt</button><button class="btn line" id="dlater">Zu groß für heute? Ab Januar merken</button><button class="btn text" data-close>Später</button>'),function(){
+    if($('dlater'))$('dlater').onclick=function(){a.later=a.later||{};a.later[d]=1;addNut(S,ADV[d-1],'jan',{adv:d,y:a.y});var st=advStamp();save();onClose=null;closeDlg();if(back)back();toast(st?'Neuer Stempel: 冬 heißt Winter':'Für Januar vergraben');};
+    if($('dnow'))$('dnow').onclick=function(){delete a.later[d];S.nuts=(S.nuts||[]).filter(function(n){return !(n.adv===d&&n.y===a.y);});save();doorDialog(d,back);};
     if($('dok'))$('dok').onclick=function(){
       dialog('<div class="center" style="width:96px;margin:0 auto">'+happs(tines(),'proud')+'</div><h3 class="center">Türchen '+d+' geschafft!</h3><p class="soft center">Wie viele Dinge sind dabei rausgeflogen?</p><div class="qty"><button data-q="0">Keins</button><button data-q="1">+1</button><button data-q="3">+3</button><button data-q="5">+5</button></div>',function(){hop2();
         $('dlgbox').querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){var q=+b.dataset.q;a.done[d]=q;bzLeaf(1);if(q)addOut(S,q);FX.small();save();var st=advStamp();onClose=null;closeDlg();if(back)back();toast(st?'Neuer Stempel: 冬 heißt Winter':q?'Furt demit! +'+q:'Türchen '+d+' geschafft');};});},back);};
@@ -2094,10 +2150,11 @@ function renderGive(){
     });
     h+='</div><button class="btn line" id="allp" style="margin-top:12px">Alle Portale zeigen</button></div></details>';
   }
+  h+='<section class="panel"><h3>Nussvorrat</h3><p class="soft small">'+((S.nuts||[]).length?(S.nuts.length===1?'1 Nuss':S.nuts.length+' Nüsse')+' vergraben. ':'')+'Aufgaben, die gerade zu groß sind, für später merken. Auf Wunsch fürs Wochenende, die nächste Woche, ab Januar oder den Frühling.</p><button class="btn line" id="nutopen">Nussvorrat öffnen</button></section>';
   h+=kellerHTML()+placesHTML()+furtHTML();
   h+='<p class="soft small">Für Sperrmüll, Elektroschrott und Sondermüll ist der Wertstoffhof deiner Stadt zuständig.</p></div>';
   $('app').innerHTML=h;
-  bindGiveForm(renderGive);bindPlaces();bindKeller();
+  bindGiveForm(renderGive);if($('nutopen'))$('nutopen').onclick=function(){nutsDialog();onClose=function(){var y=window.scrollY;renderGive();window.scrollTo(0,y);};};bindPlaces();bindKeller();
   [['woacc','openWo'],['placc','openPl'],['fuacc','openFu']].forEach(function(x){var d=$(x[0]);if(d)d.ontoggle=function(){window.__acc[x[1]]=d.open;if(x[1]==='openWo')openWo=d.open;if(x[1]==='openPl')openPl=d.open;if(x[1]==='openFu')openFu=d.open;};});
   if($('allp'))$('allp').onclick=function(){allPortals=!allPortals;renderGive();};
   $('app').querySelectorAll('[data-gd]').forEach(function(b){b.onclick=function(){var g=S.give[+b.dataset.gd];g.done=!g.done;save();if(g.done)toast('Abgegeben');renderGive();};});
@@ -2192,7 +2249,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v30';
+var APP_VERSION='kk-v31';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
