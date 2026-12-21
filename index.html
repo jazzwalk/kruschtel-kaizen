@@ -337,6 +337,16 @@ html[data-theme=dark] .lantern{opacity:1}
 .tpin{flex:0 0 auto;width:34px;border:0;border-radius:10px;background:transparent;color:var(--soft);font-size:17px;cursor:pointer}
 .tpin:hover{background:var(--paper2)}
 .task[aria-pressed="true"]+.tpin{visibility:hidden}
+.tswipe{display:flex;align-items:center;gap:10px;margin:2px 0 14px}
+.tswipe button{flex:0 0 48px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(127,110,100,.16);box-shadow:inset 0 0 0 2px currentColor;color:inherit;cursor:pointer;display:grid;place-items:center;padding:0}
+.tswipe button svg{width:24px;height:24px}
+.tswipe button:active{transform:scale(.94)}
+.tsw{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px}.tsw b{font-size:15px}.tsw small{font-size:13px;opacity:.8}
+.tt2.peek{animation:peek 1.8s ease-in-out 1s 2}
+@keyframes peek{0%,100%{transform:none}30%{transform:translateX(-14px)}60%{transform:translateX(8px)}}
+.tt2.inr{animation:inr .25s ease-out}.tt2.inl{animation:inl .25s ease-out}
+@keyframes inr{from{transform:translateX(30px);opacity:0}}@keyframes inl{from{transform:translateX(-30px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tt2.peek,.tt2.inr,.tt2.inl{animation:none}}
 .tnav{display:flex;align-items:center;gap:4px}
 .tnav button{width:34px;height:34px;border:0;border-radius:50%;background:rgba(250,243,234,.14);color:inherit;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
 .today.light .tnav button{background:var(--paper2)}
@@ -1505,15 +1515,15 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 function todayBox(){
   var w=S.plan[S.week],t=today(S),box=$('todaybox'),h,d=w.tasks.filter(function(x){return x.done;}).length,n=w.tasks.length;if(!box)return;
   var open=w.tasks.map(function(x,i){return i;}).filter(function(i){return !w.tasks[i].done;}),def=t.task!=null?t.task:t.next,cur=tPick!=null&&open.indexOf(tPick)>=0?tPick:def,picked=cur!==def;
-  var nav=open.length>1?'<span class="tnav"><button id="tprev" aria-label="Vorherige offene Aufgabe">‹</button><small>'+(open.indexOf(cur)+1)+'/'+open.length+'</small><button id="tnext" aria-label="Nächste offene Aufgabe">›</button></span>':'';
+  var nav=open.length>1?'<div class="tswipe"><button id="tprev" aria-label="Vorherige offene Aufgabe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="tsw"><b>'+(open.indexOf(cur)+1)+' von '+open.length+'</b><small>'+(S.navUsed?'offene Aufgaben':'Wischen oder Pfeile: andere Aufgabe wählen')+'</small></span><button id="tnext" aria-label="Nächste offene Aufgabe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>':'';
   var bar='<div class="tbar"><i style="width:'+(d/n*100)+'%"></i></div><p class="tsub">'+d+' von '+n+' Aufgaben '+U().ofthis+'</p>';
   var bud=buddyHTML(buddyLine(w),buddyMood(w));
   if(weekDone(w)){
     h='<section class="today light">'+bud+'<p class="tt2">'+esc(w.room)+' ist geschafft.</p><button class="btn" id="fin">'+esc(w.room)+' abschließen</button></section>';
   }else if(t.task!=null){
-    h='<section class="today">'+bud+'<div class="tl"><span>'+(picked?'Lieber diese?':'Heute dran')+'</span>'+(nav||dots(t))+'</div><p class="tt2">'+esc(w.tasks[cur].t)+'</p>'+(picked?'<p class="tsub">Die Reihenfolge ist egal, mach, worauf du Lust hast.</p>':t.late?'<p class="tsub">Etwas hinterher. Kein Problem, einfach weiter.</p>':t.dueLeft>1?'<p class="tsub">Danach noch '+(t.dueLeft-1)+' für heute.</p>':'')+'<button class="btn" id="tdone">Erledigt</button><button class="btn line" id="rskip">Raum abschließen oder wechseln</button><button class="mini" id="hand">Heute anders?</button>'+bar+'</section>';
+    h='<section class="today">'+bud+'<div class="tl"><span>'+(picked?'Lieber diese?':'Heute dran')+'</span>'+dots(t)+'</div><p class="tt2'+(S.navUsed||!nav?'':' peek')+'">'+esc(w.tasks[cur].t)+'</p>'+nav+''+(picked?'<p class="tsub">Die Reihenfolge ist egal, mach, worauf du Lust hast.</p>':t.late?'<p class="tsub">Etwas hinterher. Kein Problem, einfach weiter.</p>':t.dueLeft>1?'<p class="tsub">Danach noch '+(t.dueLeft-1)+' für heute.</p>':'')+'<button class="btn" id="tdone">Erledigt</button><button class="btn line" id="rskip">Raum abschließen oder wechseln</button><button class="mini" id="hand">Heute anders?</button>'+bar+'</section>';
   }else{
-    h='<section class="today light">'+bud+'<div class="tl"><span>Für heute geschafft</span>'+(nav||dots(t))+'</div><p class="tt2 sm">'+(picked?'':'Morgen: ')+esc(w.tasks[cur].t)+'</p><button class="btn line" id="tmore">Schon jetzt erledigen</button><button class="btn line" id="rskip">Raum abschließen oder wechseln</button><button class="mini" id="hand" data-more="1">Noch Lust auf mehr?</button>'+bar+'</section>';
+    h='<section class="today light">'+bud+'<div class="tl"><span>Für heute geschafft</span>'+dots(t)+'</div><p class="tt2 sm">'+(picked?'':'Morgen: ')+esc(w.tasks[cur].t)+'</p>'+nav+'<button class="btn line" id="tmore">Schon jetzt erledigen</button><button class="btn line" id="rskip">Raum abschließen oder wechseln</button><button class="mini" id="hand" data-more="1">Noch Lust auf mehr?</button>'+bar+'</section>';
   }
   var openG=S.give.filter(function(g){return !g.done;});
   if(furtToday(S)&&openG.length)h='<section class="furt"><h4>Heute ist Furt-Tag!</h4><p>'+openG.length+(openG.length===1?' Ding wartet':' Dinge warten')+' auf die Abgabe: '+openG.slice(0,3).map(function(g){return esc(g.t);}).join(', ')+(openG.length>3?' …':'')+'</p><button class="btn" id="gofurt">Zur Abgabe-Liste</button></section>'+h;
@@ -1531,7 +1541,7 @@ function todayBox(){
   $('deerbtn').onclick=function(){say(buddyLine(w),buddyMood(w));};
   if($('tdone'))if($('tdone'))$('tdone').onclick=function(){tPick=null;WK.toggle(cur);};
   if($('tmore'))$('tmore').onclick=function(){tPick=null;WK.toggle(cur);};
-  var step=function(k){var i=open.indexOf(cur);tPick=open[(i+k+open.length)%open.length];var y=window.scrollY;todayBox();window.scrollTo(0,y);var b=$(k<0?'tprev':'tnext');if(b)b.focus();};
+  var step=function(k){var i=open.indexOf(cur);tPick=open[(i+k+open.length)%open.length];if(!S.navUsed){S.navUsed=true;save();}var y=window.scrollY;todayBox();window.scrollTo(0,y);var tt=box.querySelector('.tt2');if(tt){tt.classList.add(k<0?'inl':'inr');}var b=$(k<0?'tprev':'tnext');if(b)try{b.focus({preventScroll:true});}catch(e){}};
   if($('tprev'))$('tprev').onclick=function(){step(-1);};if($('tnext'))$('tnext').onclick=function(){step(1);};
   var sec=box.querySelector('.today');if(sec&&open.length>1){var x0=null;sec.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});sec.addEventListener('touchend',function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60)step(dx<0?1:-1);},{passive:true});}
   if($('fin'))$('fin').onclick=function(){finishWeek(false,JSON.stringify(S));};
@@ -2349,7 +2359,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v33';
+var APP_VERSION='kk-v34';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
