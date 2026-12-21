@@ -321,6 +321,19 @@ html[data-theme=dark] .lantern{opacity:1}
 .nutl{display:flex;gap:6px;align-items:stretch}.nutl .rsr{flex:1}.nutl .del{border:0;background:none;color:var(--soft);font-size:16px;padding:0 8px;cursor:pointer}
 .rsr.later{opacity:.75}
 #nutn{width:100%}
+.nutrow.pro{box-shadow:inset 0 0 0 1.5px #6f9a4e}
+.prmi{display:inline-block;width:20px;height:20px;vertical-align:-4px;margin-right:8px}.prmi svg{width:100%;height:100%}
+.kq{display:flex;gap:10px;align-items:center;background:var(--paper2);border-radius:16px;padding:10px 12px;margin-top:10px}.kq p{margin:0;font-size:14px;line-height:1.4}.kqk{flex:0 0 44px;width:44px}
+.prl{display:flex;flex-direction:column;gap:6px}
+.pri{display:flex;align-items:stretch;gap:8px}
+.prrow{display:flex;gap:6px;justify-content:center}.prrow .btn{flex:1;font-size:14px}
+.prc{flex:0 0 34px;width:34px;border:0;border-radius:10px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--hair);color:#faf3ea;font-weight:700;cursor:pointer}
+.pri.on .prc{background:#6f9a4e;box-shadow:none}
+.prt{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;border-radius:12px;padding:9px 12px;background:var(--paper2);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.prt:disabled{opacity:.6;cursor:default;background:transparent;box-shadow:inset 0 0 0 1px var(--hair)}
+.prt span{font-size:13px;color:var(--soft)}.prt em{font-style:normal;color:#6f9a4e;font-weight:700}
+.pri .del{border:0;background:none;color:var(--soft);font-size:16px;padding:0 6px;cursor:pointer}
+.newsfrog{position:absolute;right:-6px;bottom:0;width:40px;height:40px}.newsfrog svg{width:100%;height:100%}
 .door.lock{opacity:.4;cursor:default}
 .doorbig{width:84px;height:84px;margin:0 auto;border-radius:16px;display:grid;place-items:center;background:#b8392c;color:#faf3ea;font-family:var(--serif);font-size:38px;animation:dooropen .7s cubic-bezier(.2,1.4,.4,1)}
 @keyframes dooropen{from{transform:perspective(300px) rotateY(-85deg);opacity:.2}}
@@ -1121,6 +1134,35 @@ function coachRun(){var steps=[{q:'#tdone,#tmore',t:'Hier hakst du die Aufgabe v
     setTimeout(function(){var r=el.getBoundingClientRect(),h=bub.offsetHeight;if(r.bottom+h+20<window.innerHeight){bub.style.top=(r.bottom+12)+'px';bub.style.bottom='';}else{bub.style.top=Math.max(10,r.top-h-12)+'px';bub.style.bottom='';}var b=$('cbnext');if(b)b.focus();},260);
     $('cbskip').onclick=end;$('cbnext').onclick=function(){i++;show();};};
   document.addEventListener('keydown',kd);setTimeout(function(){document.addEventListener('click',out,true);},50);show();}
+var FROGSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15" rx="9" ry="6.5" fill="#6f9a4e"/><circle cx="7.5" cy="8.5" r="3.4" fill="#6f9a4e"/><circle cx="16.5" cy="8.5" r="3.4" fill="#6f9a4e"/><circle cx="7.5" cy="8.3" r="1.8" fill="#fff"/><circle cx="16.5" cy="8.3" r="1.8" fill="#fff"/><circle cx="7.8" cy="8.6" r="1" fill="#2a201d"/><circle cx="16.8" cy="8.6" r="1" fill="#2a201d"/><path d="M8.5 16.5q3.5 2.4 7 0" stroke="#2a201d" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="6.5" cy="15.2" r="1.1" fill="#e48a8a" fill-opacity=".6"/><circle cx="17.5" cy="15.2" r="1.1" fill="#e48a8a" fill-opacity=".6"/></svg>';
+function proHTML(){if(!S.pro)return '';var p=S.pro,day=kNow().toISOString().slice(0,10);if(p.hide===day)return '';var id=proToday();if(!id)return '';var t=proById(id);
+  return '<button class="nutrow pro" id="progo"><i>'+FROGSVG+'</i><span><b>Aufschieberle des Tages</b><small>'+esc(t.t)+'</small></span><span class="arr" aria-hidden="true">›</span></button>';}
+function proBack(){var y=window.scrollY;render();window.scrollTo(0,y);}
+function proTask(id,back){var t=proById(id),e=pro().sel[id];if(!t)return;back=back||proBack;var say=PRO_SAY[(Math.floor(d0(kNow())/DAY)+id.length)%PRO_SAY.length];
+  dialog('<div class="center" style="width:64px;margin:0 auto">'+FROGSVG+'</div><p class="soft small center">後回し Aufschieberle, '+proMonths(t.m)+'</p><h3 class="center">'+esc(t.t)+'</h3><div class="kq"><span class="kqk">'+happs(tines(),'happy')+'</span><p>'+say+'</p></div>'+
+    '<p class="sub">Nur der erste Schritt</p><p class="mtask" style="margin-top:0;font-size:19px">'+esc(t.s||'Fang einfach an, fünf Minuten reichen.')+'</p>'+
+    '<button class="btn" id="prdone">Ganz erledigt</button><button class="btn line" id="prstep">Erster Schritt geschafft</button><div class="prrow"><button class="btn text" id="prmon">In einem Monat nochmal</button><button class="btn text" id="prno">Heute nicht</button></div>'+
+    (e&&e.last?'<p class="soft small center">Zuletzt erledigt am '+proDate(new Date(e.last))+'.</p>':''),function(){
+    $('prno').onclick=function(){pro().hide=kNow().toISOString().slice(0,10);save();onClose=null;closeDlg();back();toast('Morge isch au no en Dag.');};
+    $('prmon').onclick=function(){pro().sel[id].snz=addMonths(kNow(),1).toISOString();save();onClose=null;closeDlg();back();toast('Kommt in einem Monat wieder.');};
+    $('prstep').onclick=function(){var snap=JSON.stringify(S);if(back===proBack)pro().hide=kNow().toISOString().slice(0,10);pro().sel[id].snz=new Date(d0(kNow()).getTime()+3*DAY).toISOString();bzLeaf(1);FX.small();save();onClose=null;closeDlg();back();undoToast('Erster Schritt! Der Rest kommt in 3 Tagen wieder.',snap);};
+    $('prdone').onclick=function(){var snap=JSON.stringify(S),p=pro();p.sel[id]={last:kNow().toISOString()};if(back===proBack)p.hide=kNow().toISOString().slice(0,10);p.n=(p.n||0)+1;bzLeaf(1);FX.done();var st=proStamp();save();onClose=null;closeDlg();back();
+      if(st)toast('Neuer Stempel: 蛙 heißt Frosch');else undoToast('Frosch gegessen! Nächstes Mal am '+proDate(proNext(id)),snap);};
+  },back);}
+function proDialog(){var draw=function(){var p=pro(),h='<div class="center" style="width:64px;margin:0 auto">'+FROGSVG+'</div><h3 class="center">Aufschieberle</h3><p class="soft small center">後回し atomawashi: das, was man ewig vor sich herschiebt. Hak an, was bei dir dazugehört. Kurumi schlägt dir an manchen Tagen eins davon vor, immer mit einem winzigen ersten Schritt.</p>';
+    PRO_CATS.concat([['own','Eigene']]).forEach(function(c){var items=proAll().filter(function(t){return (t.c||'own')===c[0];});if(!items.length)return;
+      h+='<p class="sub">'+c[1]+'</p><div class="prl">'+items.map(function(t){var on=!!p.sel[t.id],n=on?proNext(t.id):null,due=on&&n<=kNow();
+        return '<div class="pri'+(on?' on':'')+'"><button class="prc" data-pt="'+t.id+'" aria-pressed="'+on+'" aria-label="'+esc(t.t)+' gehört dazu">'+(on?'✓':'')+'</button><button class="prt" data-po="'+t.id+'"'+(on?'':' disabled')+'><b>'+esc(t.t)+'</b><span>'+proMonths(t.m)+(on?(due?', <em>dran</em>':', wieder am '+proDate(n)):'')+'</span></button>'+(t.own?'<button class="del" data-px="'+t.id+'" aria-label="Löschen">✕</button>':'')+'</div>';}).join('')+'</div>';});
+    h+='<p class="sub">Eigenes Aufschieberle</p><div class="sadd"><input type="text" id="prn" maxlength="80" placeholder="z. B. Dachboden-Ecke" aria-label="Eigenes Aufschieberle"></div><select id="prm" class="eksel" aria-label="Wie oft"><option value="1">Jeden Monat</option><option value="3">Alle 3 Monate</option><option value="6" selected>Alle 6 Monate</option><option value="12">Einmal im Jahr</option></select><button class="btn line" id="pradd" style="margin-top:8px">Dazu</button><button class="btn text" data-close>Fertig</button>';
+    dialog(h,function(){
+      $('dlgbox').querySelectorAll('[data-pt]').forEach(function(b){b.onclick=function(){var id=b.dataset.pt;if(p.sel[id])delete p.sel[id];else p.sel[id]={last:null};save();draw();};});
+      $('dlgbox').querySelectorAll('[data-po]').forEach(function(b){b.onclick=function(){proTask(b.dataset.po,draw);};});
+      $('dlgbox').querySelectorAll('[data-px]').forEach(function(b){b.onclick=function(){var id=b.dataset.px;p.own=p.own.filter(function(x){return x.id!==id;});delete p.sel[id];save();draw();};});
+      $('pradd').onclick=function(){var v=$('prn').value.trim();if(!v){$('prn').focus();return;}var id='o'+Date.now().toString(36);p.own.push({id:id,c:'own',own:true,t:v.slice(0,80),s:'',m:+$('prm').value});p.sel[id]={last:null};save();draw();toast('Dazu');};
+    },proBack);};draw();}
+function newsCheck(){if(!S||S.finished||!S.coach||(S.news||[]).indexOf('pro')>=0||!$('dlg').hidden||document.querySelector('.coachb'))return;
+  S.news=(S.news||[]).concat(['pro']);save();
+  dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto;position:relative">'+happs(tines(),'happy')+'<i class="newsfrog">'+FROGSVG+'</i></div><h3 class="center">Aufschieberle 後回し</h3><p class="center">Rauchmelder testen, Abos kündigen, Handyfotos aussortieren: Sachen, die man ewig vor sich herschiebt, weil sie selten dran sind.</p><p class="soft small center">Kurumi merkt sich, wie oft sie fällig sind, und schlägt dir ab und zu eins vor, immer mit einem winzigen ersten Schritt. Nach fünf erledigten gibt es den Stempel 蛙 (Frosch).</p><button class="btn" id="newsgo">Anschauen</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){proDialog();};});}
 function nutWhenDialog(text,pick){dialog('<div class="center" style="width:72px;margin:0 auto">'+NUTSVG+'</div><h3 class="center">Wann holst du sie raus?</h3><p class="mtask">'+esc(text)+'</p><div class="rsl">'+NUT_WHEN.map(function(w){return '<button class="rsr" data-nw="'+w[0]+'"><b>'+w[1]+'</b></button>';}).join('')+'</div><button class="btn text" data-close>Doch nicht</button>',function(){
   $('dlgbox').querySelectorAll('[data-nw]').forEach(function(b){b.onclick=function(){pick(b.dataset.nw);};});});}
 function nutHTML(){var ns=S.nuts||[];if(!ns.length)return '';var r=ns.filter(nutReady).length,hd=ns.length-r,d=kNow(),jan=d.getMonth()===0&&ns.some(function(n){return n.when==='jan'&&nutReady(n);});
@@ -1292,7 +1334,7 @@ function renderSetup(){
   if($('go'))$('go').onclick=function(){
     var rooms=d.rooms.filter(function(r){return r.on;}).map(function(r){return {id:r.id,name:r.name,big:r.big,custom:!!r.custom};});
     var old=S;S=newState(rooms,d.methods.slice(),d.seed,d.pace);var hasKl=rooms.some(function(r){return r.id==='kl';});S.kellerPos=d.kellerPos;S.lager=hasKl&&d.lager;S.plan=kellerOrder(S.plan,S.kellerPos,S.lager);if(old&&old.klist)S.klist=old.klist;
-    if(old){S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;}
+    S.news=['pro'];if(old){S.news=old.news||['pro'];S.pro=old.pro;S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;}
     if(d.mq)S.mq=d.mq;else if(old&&old.mq)S.mq=old.mq;draft=null;save();tab='woche';render();
   };
 }
@@ -1310,7 +1352,7 @@ function renderWeek(){
   var h='<div class="head2"><div><span class="wk">'+U().one+' '+(i+1)+' von '+S.plan.length+(S.round>1?', Runde '+S.round:'')+'</span><h1 class="room">'+esc(w.room)+'</h1></div><span class="mrow"><button class="meth m-'+w.method+' mbtn" id="mhow" aria-label="So geht '+m.name+'">'+m.name+' <span aria-hidden="true">ⓘ</span></button>'+(canSetMethod(S,i)?'<button class="pen2" id="mpen" aria-label="Methode für diesen Raum ändern"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 19.5l1-4.2L16 4.8a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.7 18.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M14 6.8l3.2 3.2\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg></button>':'')+'</span></div>';
   h+='<div class="scene" id="scene">'+scene(i,f)+visitorsHTML()+bonsaiOverlay()+wreathHTML()+'</div>';
   if(S.paused){
-    h+='<div style="margin-top:14px">'+adventHTML()+osoHTML()+nutHTML()+'</div><section class="today light" style="margin-top:14px">'+buddyHTML(pick(LINES.pause),'sleepy')+'<p class="tt2">Pausiert seit '+fmtDate(S.paused)+(S.pauseUntil?', bis '+fmtDate(S.pauseUntil):'')+'</p><p class="soft small">Der Plan wartet, deine Haken bleiben. Die Pausentage zählen nicht als „hinterher“.</p>'+(S.pauseUntil?'<button class="btn line" id="pzics2">Erinnerung in den Kalender</button>':'')+'<button class="btn" id="resume">Weitermachen</button></section>';
+    h+='<div style="margin-top:14px">'+adventHTML()+osoHTML()+nutHTML()+proHTML()+'</div><section class="today light" style="margin-top:14px">'+buddyHTML(pick(LINES.pause),'sleepy')+'<p class="tt2">Pausiert seit '+fmtDate(S.paused)+(S.pauseUntil?', bis '+fmtDate(S.pauseUntil):'')+'</p><p class="soft small">Der Plan wartet, deine Haken bleiben. Die Pausentage zählen nicht als „hinterher“.</p>'+(S.pauseUntil?'<button class="btn line" id="pzics2">Erinnerung in den Kalender</button>':'')+'<button class="btn" id="resume">Weitermachen</button></section>';
     $('app').innerHTML=h;bindHow(m);$('resume').onclick=function(){resumePause();renderWeek();toast('Okaeri! Weiter geht\'s.');};bindOso();if($('advgo')||$('advall'))bindAdvent();if($('pzics2'))$('pzics2').onclick=function(){download('kruschtel-pause-ende.ics',pauseIcs(S.pauseUntil));};bindAdvent();$('deerbtn').onclick=function(){say(pick(LINES.pause));};return;
   }
   h+='<div id="todaybox" style="margin-top:14px"></div><div id="tipbox"></div>';
@@ -1349,6 +1391,7 @@ function renderWeek(){
   $('app').querySelectorAll('[data-vis]').forEach(function(b){b.onclick=function(){friendDialog(FRIENDS.filter(function(x){return x.id===b.dataset.vis;})[0],false);};});
   checkFriends();
   if(!S.coach)setTimeout(function(){if(tab==='woche'&&!S.coach&&$('dlg').hidden&&!document.querySelector('.coachb'))coachRun();},700);
+  else setTimeout(newsCheck,900);
 }
 var MAGSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h4.5v8.2a2.5 2.5 0 0 0 5 0V3.5H19v8.2a7 7 0 0 1-14 0z" fill="currentColor"/><path d="M5 3.5h4.5v3H5zM14.5 3.5H19v3h-4.5z" fill="#faf3ea" fill-opacity=".55"/></svg>';
 function chipsHTML(key,sp,attr){return sp.length?'<div class="schips">'+sp.map(function(s,i){var m=isMag(S,key,s),d=eckDoneNow(S,key,s);return '<span class="schip'+(d?' ed':'')+'"><button class="smag" data-'+attr+'m="'+i+'" aria-pressed="'+m+'" aria-label="Kruschtelmagnet" title="Kruschtelmagnet: kommt immer wieder">'+MAGSVG+'</button>'+(d?'✓ ':'')+esc(s)+'<button data-'+attr+'x="'+i+'" aria-label="Eckle entfernen">✕</button></span>';}).join('')+'</div>':'';}
@@ -1465,7 +1508,7 @@ function todayBox(){
   if(furtToday(S)&&openG.length)h='<section class="furt"><h4>Heute ist Furt-Tag!</h4><p>'+openG.length+(openG.length===1?' Ding wartet':' Dinge warten')+' auf die Abgabe: '+openG.slice(0,3).map(function(g){return esc(g.t);}).join(', ')+(openG.length>3?' …':'')+'</p><button class="btn" id="gofurt">Zur Abgabe-Liste</button></section>'+h;
   var mg=weekDone(w)?null:magDue(S,kNow());
   if(mg){var mr=eckRooms(S).filter(function(r){return r.k===mg.k;})[0];h='<section class="furt magn"><h4><i class="mgi">'+MAGSVG+'</i>Kruschtelmagnet: '+esc(mg.t)+'</h4><p>'+(mr&&mr.k!=='_'?esc(mr.room)+'. ':'')+'Hier sammelt sich gern wieder was an. Zwei Minuten freiräumen?</p><div class="row"><button class="btn" id="maggo">Los</button><button class="btn line" id="magno">Heute nicht</button></div></section>'+h;}
-  h=adventHTML()+osoHTML()+nutHTML()+h;
+  h=adventHTML()+osoHTML()+nutHTML()+proHTML()+h;
   if(bkDue())h='<section class="furt bk"><h4>Zeit für eine Sicherung</h4><p>Dein Fortschritt liegt nur auf diesem Handy. Letzte Sicherung: '+bkDate()+'. Kopier sie in eine Notiz, dann geht bei einem Handywechsel nichts verloren.</p><div class="row"><button class="btn" id="bkgo">Jetzt sichern</button><button class="btn line" id="bklater">Später</button></div></section>'+h;
   if(mbDue())h='<section class="furt mbx"><h4>Die Vielleicht-Kiste ist '+mbAge()+' Tage zu</h4><p>'+mb().items.length+(mb().items.length===1?' Ding wartet':' Dinge warten')+' auf deine Entscheidung. Hast du etwas davon vermisst?</p><button class="btn" id="gomb">Kiste aufmachen</button></section>'+h;
   box.innerHTML=h;
@@ -1624,6 +1667,49 @@ function nutFrom(n){var d=new Date(n.at);d.setHours(0,0,0,0);var m=d.getMonth(),
 function nutReady(n){return kNow()>=nutFrom(n);}
 function nutWhenText(n){var d=nutFrom(n);return n.when==='jan'?'ab Januar':n.when==='spring'?'im Frühling':n.when==='we'?'am Wochenende':'ab '+d.getDate()+'.'+(d.getMonth()+1)+'.';}
 function addNut(s,t,when,extra){s.nuts=s.nuts||[];var n={t:String(t).trim().slice(0,140),when:when||'any',at:kNow().toISOString()};if(extra)for(var k in extra)n[k]=extra[k];s.nuts.push(n);return n;}
+/* Aufschieberle (後回し atomawashi): seltene Aufgaben, die man ewig vor sich herschiebt. Jede hat einen Takt in Monaten und einen ersten Mini-Schritt */
+var PRO_CATS=[['pa','Papierkram'],['te','Technik'],['ha','Haus und Küche'],['dr','Draußen und unterwegs']];
+var PRO=[
+ {id:'steuer',c:'pa',t:'Steuerunterlagen fürs Jahr sammeln',s:'Leg einen Ordner oder eine Kiste „Steuer“ an.',m:12},
+ {id:'vertr',c:'pa',t:'Verträge prüfen: Handy, Strom, Versicherungen',s:'Such nur den teuersten Vertrag raus.',m:12},
+ {id:'abos',c:'pa',t:'Abos kündigen, die du nicht mehr nutzt',s:'Geh einen Kontoauszug nach Abos durch.',m:6},
+ {id:'anl',c:'pa',t:'Anleitungen und Garantiebelege ausmisten',s:'Schlag den Ordner nur auf und nimm drei raus.',m:12},
+ {id:'ausw',c:'pa',t:'Ausweis und Reisepass: Ablaufdatum prüfen',s:'Schau nur aufs Datum und trag es in den Kalender ein.',m:12},
+ {id:'post',c:'pa',t:'Den Post-Stapel komplett abarbeiten',s:'Sortier nur in drei Häufchen: weg, ablegen, erledigen.',m:3},
+ {id:'fotos',c:'te',t:'Handyfotos aussortieren',s:'Geh nur die Fotos der letzten Woche durch.',m:3},
+ {id:'news',c:'te',t:'Newsletter abbestellen',s:'Bestell nur drei ab.',m:3},
+ {id:'backup',c:'te',t:'Backup von Handy und Computer machen',s:'Schau nur nach, wann das letzte war.',m:3},
+ {id:'apps',c:'te',t:'Apps löschen, die du nicht mehr nutzt',s:'Lösch nur die erste, die dir ins Auge fällt.',m:6},
+ {id:'kabel',c:'te',t:'Kabelkiste sortieren',s:'Zieh nur ein Kabel raus und finde sein Gerät.',m:12},
+ {id:'pw',c:'te',t:'Alte Passwörter ändern',s:'Ändere nur das vom Mail-Postfach.',m:12},
+ {id:'rauch',c:'ha',t:'Rauchmelder testen',s:'Drück bei einem den Testknopf.',m:12},
+ {id:'ofen',c:'ha',t:'Backofen reinigen',s:'Nimm nur die Bleche raus und weich sie ein.',m:6},
+ {id:'gefr',c:'ha',t:'Gefrierfach abtauen und sichten',s:'Schau nur, was ganz hinten liegt.',m:6},
+ {id:'wasch',c:'ha',t:'Waschmaschine reinigen: Flusensieb und Schublade',s:'Zieh nur die Waschmittelschublade raus.',m:3},
+ {id:'abfl',c:'ha',t:'Abflüsse reinigen',s:'Fang mit dem Waschbecken im Bad an.',m:3},
+ {id:'matr',c:'ha',t:'Matratze wenden',s:'Zieh nur das Laken ab.',m:6},
+ {id:'fenst',c:'ha',t:'Fenster putzen',s:'Nur ein Fenster, das schmutzigste.',m:6},
+ {id:'medi',c:'ha',t:'Hausapotheke: Abgelaufenes zur Apotheke',s:'Schau bei drei Packungen aufs Datum.',m:12},
+ {id:'vorr',c:'ha',t:'Vorratsschrank: Ablaufdaten checken',s:'Nur das unterste Fach.',m:6},
+ {id:'gew',c:'ha',t:'Gewürze checken: riechen sie noch?',s:'Schnupper an fünf Gläsern.',m:12},
+ {id:'schl',c:'ha',t:'Schlüssel ohne Schloss klären',s:'Leg alle Schlüssel auf einen Haufen.',m:12},
+ {id:'heiz',c:'ha',t:'Heizkörper entlüften',s:'Such nur den Entlüftungsschlüssel.',m:12},
+ {id:'koff',c:'dr',t:'Auto: Kofferraum und Handschuhfach ausräumen',s:'Nimm nur drei Dinge mit rein.',m:6},
+ {id:'autok',c:'dr',t:'Auto: Verbandskasten und Warndreieck prüfen',s:'Schau nur aufs Datum vom Verbandskasten.',m:12},
+ {id:'rad',c:'dr',t:'Fahrrad fit machen: Reifen, Licht, Bremsen',s:'Pump nur die Reifen auf.',m:6},
+ {id:'taschen',c:'dr',t:'Taschen und Rucksäcke leeren',s:'Leer nur die Tasche, die du am meisten nutzt.',m:3}];
+var PRO_START=['fotos','news','abos','rauch','medi','vorr','kabel','post'];
+var PRO_SAY=['Des schiebsch scho ewig vor dir her, gell? Heut isch Kaeru-Tag.','Kaeru heißt Frosch, und auch zurückkehren. Wer den Frosch zuerst isst, hat danach Ruhe.','Nur der erste Schritt. Der Rest kommt oft von selber.','Atomawashi, des Aufschieberle. Heut wird’s klein gmacht.','Ganz ehrlich: Fünf Minuten, dann isch’s weg aus em Kopf.'];
+function addMonths(d,m){var x=new Date(d);x.setMonth(x.getMonth()+m);return x;}
+function pro(){if(!S.pro){S.pro={sel:{},own:[],n:0};PRO_START.forEach(function(id){S.pro.sel[id]={last:null};});}return S.pro;}
+function proAll(){return PRO.concat(pro().own);}
+function proById(id){return proAll().filter(function(x){return x.id===id;})[0];}
+function proNext(id){var e=pro().sel[id],t=proById(id);if(!e||!t)return null;var n=e.last?addMonths(e.last,t.m):new Date(0);if(e.snz&&Date.parse(e.snz)>n)n=new Date(e.snz);return n;}
+function proDue(){var now=kNow();return Object.keys(pro().sel).filter(function(id){var n=proNext(id);return n&&n<=now;});}
+function proToday(){var d=proDue();if(!d.length)return null;d.sort();var k=Math.floor(d0(kNow())/DAY);return d[k%d.length];}
+function proMonths(m){return m===1?'jeden Monat':m===12?'einmal im Jahr':'alle '+m+' Monate';}
+function proDate(d){return d.getDate()+'.'+(d.getMonth()+1)+'.'+(d.getFullYear()!==kNow().getFullYear()?d.getFullYear():'');}
+function proStamp(){var p=pro();if(p.stamped||p.n<5)return false;p.stamped=true;S.stamps=S.stamps||[];S.stamps.push({advent:true,room:'Aufschieberle',method:'kaeru',round:S.round,at:kNow().toISOString(),out:0});save();return true;}
 function adv(){var y=kNow().getFullYear();if(!S.adv||S.adv.y!==y)S.adv={y:y,done:{},stamped:false};return S.adv;}
 function advCount(){var a=adv(),n=Object.keys(a.done).length;Object.keys(a.later||{}).forEach(function(k){if(a.done[k]==null)n++;});return n;}
 function advBack(){var y=window.scrollY;render();window.scrollTo(0,y);}
@@ -1638,7 +1724,7 @@ function doorsGrid(){var d=kNow(),a=adv(),t=d.getMonth()===11?d.getDate():0,h='<
 function doorsDialog(){var t=kNow().getDate(),m=advMiss();
   dialog('<h3>Adventskalender</h3><p class="soft small">'+advCount()+' von 24 geschafft.'+(m?' Gestrichelte Türchen hast du verpasst, du kannst sie jederzeit nachholen.':'')+'</p>'+doorsGrid()+'<p class="soft small">Ab 12 Türchen gibt es an Heiligabend den Sonder-Stempel 冬.</p><button class="btn" data-close>Fertig</button>',function(){
     $('dlgbox').querySelectorAll('[data-door]').forEach(function(c){c.onclick=function(){doorDialog(+c.dataset.door,function(){advBack();});};});},advBack);}
-function bindAdvent(){bindOso();if($('nutgo'))$('nutgo').onclick=nutsDialog;if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
+function bindAdvent(){bindOso();if($('nutgo'))$('nutgo').onclick=nutsDialog;if($('progo'))$('progo').onclick=function(){proTask(proToday());};if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
 function doorDialog(d,back){var a=adv(),ok=a.done[d]!=null,lat=!ok&&(a.later||{})[d];
   dialog('<div class="doorbig">'+d+'</div><p class="soft small center" style="margin-top:10px">Türchen '+d+(d===advToday()?', heute':'')+'</p><p class="mtask">'+esc(ADV[d-1])+'</p>'+(ok?'<p class="center soft">Geschafft'+(a.done[d]?', '+a.done[d]+(a.done[d]===1?' Ding':' Dinge')+' furt':'')+'.</p><button class="btn" data-close>Fertig</button>':
     lat?'<p class="center soft">Für Januar im Nussvorrat vergraben. Für den Winter-Stempel zählt es schon.</p><button class="btn" data-close>Fertig</button><button class="btn line" id="dnow">Doch jetzt machen</button>':
@@ -1951,7 +2037,7 @@ function checkFriends(){
   if(!f)return;S.friends.push(f.id);save();setTimeout(function(){friendDialog(f,true);},350);
 }
 /* ===== Hanko-Stempelheft ===== */
-var HANKO={km:['喜','Freude','Bei KonMari bleibt nur, was Freude macht.'],vk:['四','Vier','Vier Kisten: behalten, spenden, Müll, woanders hin.'],mg:['減','Weniger','Jeden Tag ein Teil mehr: Es wird weniger.'],tt:['十二','Zwölf','Zwölf zum Wegwerfen, zwölf zum Spenden, zwölf zurück an ihren Platz.'],ds:['終','Abschluss','Döstädning heißt auf Japanisch Shūkatsu: in Ruhe abschließen.'],zz:['二十','Zwanzig','In 20 Minuten für unter 20 Euro ersetzbar? Dann darf es gehen.'],fl:['舞','Tanz','FlyLadys 27-Fling-Boogie: Ausmisten als kleiner Tanz.'],sy:['整','Ordnung','Sort Your Life Out: alles raus, sortieren, ein System für das, was bleibt.'],kaizen:['改善','Kaizen','Stetige kleine Verbesserung. Eine ganze Runde geschafft.'],oso:['新','Neu','Ōsōji: aufgeräumt und leicht ins neue Jahr.'],advent:['冬','Winter','Zwölf Adventstürchen geschafft. Im Winter wird es still, und Stille braucht Platz.']};
+var HANKO={km:['喜','Freude','Bei KonMari bleibt nur, was Freude macht.'],vk:['四','Vier','Vier Kisten: behalten, spenden, Müll, woanders hin.'],mg:['減','Weniger','Jeden Tag ein Teil mehr: Es wird weniger.'],tt:['十二','Zwölf','Zwölf zum Wegwerfen, zwölf zum Spenden, zwölf zurück an ihren Platz.'],ds:['終','Abschluss','Döstädning heißt auf Japanisch Shūkatsu: in Ruhe abschließen.'],zz:['二十','Zwanzig','In 20 Minuten für unter 20 Euro ersetzbar? Dann darf es gehen.'],fl:['舞','Tanz','FlyLadys 27-Fling-Boogie: Ausmisten als kleiner Tanz.'],sy:['整','Ordnung','Sort Your Life Out: alles raus, sortieren, ein System für das, was bleibt.'],kaizen:['改善','Kaizen','Stetige kleine Verbesserung. Eine ganze Runde geschafft.'],oso:['新','Neu','Ōsōji: aufgeräumt und leicht ins neue Jahr.'],kaeru:['蛙','Frosch','Fünf Aufschieberle erledigt: den Frosch gegessen.'],advent:['冬','Winter','Zwölf Adventstürchen geschafft. Im Winter wird es still, und Stille braucht Platz.']};
 var HSQ={vk:1,tt:1,zz:1,kaizen:1};
 function hankoSVG(st,uid){
   var k=st.kaizen?'kaizen':st.method,g=HANKO[k]||HANKO.vk,ch=g[0],n=hash(String(st.room||'')+st.at)%997,rot=(n%15)-7,sq=HSQ[k];
@@ -2249,7 +2335,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v31';
+var APP_VERSION='kk-v32';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
@@ -2294,7 +2380,7 @@ function renderMore(){
   var cb=S.cb&&CB[S.cb],mq=S.mq||[],hasKl=S.rooms.some(function(r){return r.id==='kl';});
   var alone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches),live=/github\.io$/.test(location.hostname);
   h+='<section class="panel"><h3>Dein Plan</h3><p class="sub">Tempo</p><div class="seg" role="group" aria-label="Tempo">'+PACE_ORDER.map(function(k){var pc=PACES[k];return '<button data-pc="'+k+'" aria-pressed="'+(S.pace===k)+'">'+(pc.days===1?'1 Tag':pc.days===7?'1 Woche':pc.days+' Tage')+'</button>';}).join('')+'</div><p class="soft small">'+U().name+': '+U().desc+'. Gilt sofort, deine Haken bleiben.</p>'+
-    '<p class="sub">Räume, Methoden und Eckle</p><div class="row"><button class="btn line" id="edit">Räume ändern</button><button class="btn line" id="eckm">Eckle verwalten</button></div><p class="soft small">Räume ändern macht einen neuen Plan, Zähler und Abgabe-Liste bleiben. Die Methode einzelner Räume änderst du im Plan.</p>'+
+    '<p class="sub">Räume, Methoden und Eckle</p><div class="row"><button class="btn line" id="edit">Räume ändern</button><button class="btn line" id="eckm">Eckle verwalten</button></div><button class="btn line" id="prom" style="margin-top:8px"><i class="prmi">'+FROGSVG+'</i>Aufschieberle 後回し</button><p class="soft small">Räume ändern macht einen neuen Plan, Zähler und Abgabe-Liste bleiben. Die Methode einzelner Räume änderst du im Plan.</p>'+
     (osoTime()?'<label class="fbinfo"><input type="checkbox" id="moso"'+(oso().on?' checked':'')+'> Beim Ōsōji mitmachen (freiwillig, bis 6. Januar)</label>':'')+
     (hasKl?'<label class="fbinfo"><input type="checkbox" id="mlager"'+(S.lager?' checked':'')+'> Keller als Zwischenlager nutzen und Selteneres dort auslagern</label>':'')+'</section>';
   h+='<section class="panel"><h3>Dein Aufräumtyp</h3><p class="soft small">'+(cb?'Stil: <b style="color:var(--ink)">'+cb.name+'</b> ('+cb.en+'), '+cb.store+' und '+cb.sys+'.':'Stil: noch offen. Zwei Fragen, dann passen Kurumis Tipps zu dir.')+'<br>'+(mq.length?'Methode: <b style="color:var(--ink)">'+METHODS[mq[0]].name+'</b>, danach '+mq.slice(1).map(function(k){return METHODS[k].name;}).join(' und ')+'.':'Methode: noch offen. Fünf Fragen, geht auch mitten im Plan.')+'</p><div class="row"><button class="btn line" id="cbq">'+(cb?'Stil neu testen':'Stil finden')+'</button><button class="btn line" id="mqb">'+(mq.length?'Methode neu testen':'Methoden-Test')+'</button></div></section>';
@@ -2323,6 +2409,7 @@ function renderMore(){
   $('edit').onclick=function(){startSetup(S);};
   if($('inst'))$('inst').onclick=function(){dialog('<h3>Als App aufs Handy</h3><p class="soft"><b>iPhone:</b> In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.</p><p class="soft"><b>Android:</b> In Chrome das Menü öffnen, dann „App installieren“.</p><p class="soft small">Danach startet Kurumi wie eine App, ohne Browserleiste.</p><button class="btn" data-close>Fertig</button>');};
   if($('eckm'))$('eckm').onclick=eckManage;
+  if($('prom'))$('prom').onclick=proDialog;
   if($('coachre'))$('coachre').onclick=function(){S.coach=false;save();tab='woche';render();window.scrollTo(0,0);};
   if($('moso'))$('moso').onchange=function(){oso().on=this.checked;oso().hide=null;save();toast(this.checked?'Ōsōji ist an. Ohne Druck.':'Ōsōji ist aus.');};
   if($('mlager'))$('mlager').onchange=function(){S.lager=this.checked;save();toast(S.lager?'Keller ist jetzt Zwischenlager':'Keller-Lager ausgeschaltet');};
