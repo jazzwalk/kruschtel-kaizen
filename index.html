@@ -334,6 +334,13 @@ html[data-theme=dark] .lantern{opacity:1}
 .prt span{font-size:13px;color:var(--soft)}.prt em{font-style:normal;color:#6f9a4e;font-weight:700}
 .pri .del{border:0;background:none;color:var(--soft);font-size:16px;padding:0 6px;cursor:pointer}
 .newsfrog{position:absolute;right:-6px;bottom:0;width:40px;height:40px}.newsfrog svg{width:100%;height:100%}
+.tpin{flex:0 0 auto;width:34px;border:0;border-radius:10px;background:transparent;color:var(--soft);font-size:17px;cursor:pointer}
+.tpin:hover{background:var(--paper2)}
+.task[aria-pressed="true"]+.tpin{visibility:hidden}
+.tnav{display:flex;align-items:center;gap:4px}
+.tnav button{width:34px;height:34px;border:0;border-radius:50%;background:rgba(250,243,234,.14);color:inherit;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+.today.light .tnav button{background:var(--paper2)}
+.tnav small{font-size:13px;min-width:30px;text-align:center;opacity:.85}
 .door.lock{opacity:.4;cursor:default}
 .doorbig{width:84px;height:84px;margin:0 auto;border-radius:16px;display:grid;place-items:center;background:#b8392c;color:#faf3ea;font-family:var(--serif);font-size:38px;animation:dooropen .7s cubic-bezier(.2,1.4,.4,1)}
 @keyframes dooropen{from{transform:perspective(300px) rotateY(-85deg);opacity:.2}}
@@ -1359,7 +1366,7 @@ function renderWeek(){
   h+='<section class="strip" aria-label="Zähler"><div class="sn"><b id="tw">'+(w.out||0)+'</b><span>weg '+U().inthis+'<br>insgesamt <span id="tt">'+num(totalOut(S))+'</span></span></div><div class="pm"><button id="mbox" class="lst mbb" aria-label="Vielleicht-Kiste'+(mb().items.length?', '+mb().items.length+' drin':'')+'">'+MBOX+(mb().items.length?'<i>'+mb().items.length+'</i>':'')+'</button><button id="togive" class="lst" aria-label="Auf die Abgabe-Liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M4 12h11M4 17h7M18 14v6M15 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button><button id="minus" aria-label="Eins weniger">−</button><button class="plus" id="plus" aria-label="Eins mehr">+1</button></div></section>';
   h+='<div class="accs"><div id="spotbox"></div><div id="photobox"></div><div id="wordbox"></div>';
   h+='<details class="acc" id="all"><summary>Alle Aufgaben <span class="soft" id="cnt"></span></summary><div class="accb"><ul class="tasks">';
-  w.tasks.forEach(function(t,k){h+='<li'+(t.own?' class="own"':'')+'><button class="task" data-t="'+k+'" aria-pressed="'+t.done+'"><span class="c">'+TICK+'</span><span class="t">'+esc(t.t)+(t.own?'<span class="ownb">eigene</span>':'')+'</span>'+(t.n?'<span class="n">+'+t.n+'</span>':'<span></span>')+'</button>'+(t.own?'<button class="tdel" data-del="'+k+'" aria-label="Eigene Aufgabe löschen">✕</button>':'')+'</li>';});
+  w.tasks.forEach(function(t,k){h+='<li'+(t.own?' class="own"':'')+'><button class="task" data-t="'+k+'" aria-pressed="'+t.done+'"><span class="c">'+TICK+'</span><span class="t">'+esc(t.t)+(t.own?'<span class="ownb">eigene</span>':'')+'</span>'+(t.n?'<span class="n">+'+t.n+'</span>':'<span></span>')+'</button><button class="tpin" data-pin="'+k+'" aria-label="Als Heute-Aufgabe nach oben holen" title="Nach oben holen">↑</button>'+(t.own?'<button class="tdel" data-del="'+k+'" aria-label="Eigene Aufgabe löschen">✕</button>':'')+'</li>';});
   h+='</ul><div class="addt"><div class="row2"><input type="text" id="nt" maxlength="120" placeholder="Eigene Aufgabe, z. B. Kartons von Opa durchsehen" aria-label="Eigene Aufgabe"><button class="btn" id="ntadd">Hinzufügen</button></div><label><input type="checkbox" id="ntrem" checked> Auch beim nächsten Mal in diesem Raum</label></div><p class="gate">Der nächste Raum öffnet sich, sobald alle Aufgaben abgehakt sind.</p><button class="btn text" id="pause">'+U().one+' pausieren</button></div></details></div>';
   if(photoWeek!==S.plan[i]){photoWeek=S.plan[i];openPh=null;}
   $('app').innerHTML=h;bindHow(m);
@@ -1493,16 +1500,20 @@ function methodQuiz(ctx){
 }
 function bindHow(m){if($('mpen'))$('mpen').onclick=function(){spotsDialog(S.week);};$('mhow').onclick=function(){var ch=canSetMethod(S,S.week);dialog('<h3>So geht '+m.name+'</h3><p>'+m.text+'</p><p class="rule">'+m.rule+'</p><button class="btn" data-close>Alles klar</button>'+(ch?'<button class="btn text" id="mchg">Andere Methode für diesen Raum</button>':''),function(){if($('mchg'))$('mchg').onclick=function(){spotsDialog(S.week);};});};}
 function dots(t){var s='<span class="dots" aria-label="Tag '+Math.min(t.day+1,t.days)+' von '+t.days+'">';for(var d=0;d<t.days;d++)s+='<i class="'+(d<t.day?'past':d===t.day?'cur':'')+'"></i>';if(t.late)s+='<em>+'+(t.day-t.days+1)+'</em>';return s+'</span>';}
+var tPick=null;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pin]');if(!b)return;tPick=+b.dataset.pin;todayBox();var tb=$('todaybox');if(tb){tb.scrollIntoView({behavior:'smooth',block:'start'});var f=$('tdone')||$('tmore');if(f)setTimeout(function(){try{f.focus({preventScroll:true});}catch(x){}},400);}});
 function todayBox(){
   var w=S.plan[S.week],t=today(S),box=$('todaybox'),h,d=w.tasks.filter(function(x){return x.done;}).length,n=w.tasks.length;if(!box)return;
+  var open=w.tasks.map(function(x,i){return i;}).filter(function(i){return !w.tasks[i].done;}),def=t.task!=null?t.task:t.next,cur=tPick!=null&&open.indexOf(tPick)>=0?tPick:def,picked=cur!==def;
+  var nav=open.length>1?'<span class="tnav"><button id="tprev" aria-label="Vorherige offene Aufgabe">‹</button><small>'+(open.indexOf(cur)+1)+'/'+open.length+'</small><button id="tnext" aria-label="Nächste offene Aufgabe">›</button></span>':'';
   var bar='<div class="tbar"><i style="width:'+(d/n*100)+'%"></i></div><p class="tsub">'+d+' von '+n+' Aufgaben '+U().ofthis+'</p>';
   var bud=buddyHTML(buddyLine(w),buddyMood(w));
   if(weekDone(w)){
     h='<section class="today light">'+bud+'<p class="tt2">'+esc(w.room)+' ist geschafft.</p><button class="btn" id="fin">'+esc(w.room)+' abschließen</button></section>';
   }else if(t.task!=null){
-    h='<section class="today">'+bud+'<div class="tl"><span>Heute dran</span>'+dots(t)+'</div><p class="tt2">'+esc(w.tasks[t.task].t)+'</p>'+(t.late?'<p class="tsub">Etwas hinterher. Kein Problem, einfach weiter.</p>':t.dueLeft>1?'<p class="tsub">Danach noch '+(t.dueLeft-1)+' für heute.</p>':'')+'<button class="btn" id="tdone">Erledigt</button><button class="btn line" id="rskip">Raum abschließen oder wechseln</button><button class="mini" id="hand">Heute anders?</button>'+bar+'</section>';
+    h='<section class="today">'+bud+'<div class="tl"><span>'+(picked?'Lieber diese?':'Heute dran')+'</span>'+(nav||dots(t))+'</div><p class="tt2">'+esc(w.tasks[cur].t)+'</p>'+(picked?'<p class="tsub">Die Reihenfolge ist egal, mach, worauf du Lust hast.</p>':t.late?'<p class="tsub">Etwas hinterher. Kein Problem, einfach weiter.</p>':t.dueLeft>1?'<p class="tsub">Danach noch '+(t.dueLeft-1)+' für heute.</p>':'')+'<button class="btn" id="tdone">Erledigt</button><button class="btn line" id="rskip">Raum abschließen oder wechseln</button><button class="mini" id="hand">Heute anders?</button>'+bar+'</section>';
   }else{
-    h='<section class="today light">'+bud+'<div class="tl"><span>Für heute geschafft</span>'+dots(t)+'</div><p class="tt2 sm">Morgen: '+esc(w.tasks[t.next].t)+'</p><button class="btn line" id="tmore">Schon jetzt erledigen</button><button class="btn line" id="rskip">Raum abschließen oder wechseln</button><button class="mini" id="hand" data-more="1">Noch Lust auf mehr?</button>'+bar+'</section>';
+    h='<section class="today light">'+bud+'<div class="tl"><span>Für heute geschafft</span>'+(nav||dots(t))+'</div><p class="tt2 sm">'+(picked?'':'Morgen: ')+esc(w.tasks[cur].t)+'</p><button class="btn line" id="tmore">Schon jetzt erledigen</button><button class="btn line" id="rskip">Raum abschließen oder wechseln</button><button class="mini" id="hand" data-more="1">Noch Lust auf mehr?</button>'+bar+'</section>';
   }
   var openG=S.give.filter(function(g){return !g.done;});
   if(furtToday(S)&&openG.length)h='<section class="furt"><h4>Heute ist Furt-Tag!</h4><p>'+openG.length+(openG.length===1?' Ding wartet':' Dinge warten')+' auf die Abgabe: '+openG.slice(0,3).map(function(g){return esc(g.t);}).join(', ')+(openG.length>3?' …':'')+'</p><button class="btn" id="gofurt">Zur Abgabe-Liste</button></section>'+h;
@@ -1518,8 +1529,11 @@ function todayBox(){
   if($('bklater'))$('bklater').onclick=function(){S.bkSnooze=new Date(kNow().getTime()+7*DAY).toISOString();save();mbBack();toast('Ich erinnere dich in einer Woche.');};
   if($('gofurt'))$('gofurt').onclick=function(){tab='abgabe';window.scrollTo(0,0);render();};
   $('deerbtn').onclick=function(){say(buddyLine(w),buddyMood(w));};
-  if($('tdone'))$('tdone').onclick=function(){WK.toggle(t.task);};
-  if($('tmore'))$('tmore').onclick=function(){WK.toggle(t.next);};
+  if($('tdone'))if($('tdone'))$('tdone').onclick=function(){tPick=null;WK.toggle(cur);};
+  if($('tmore'))$('tmore').onclick=function(){tPick=null;WK.toggle(cur);};
+  var step=function(k){var i=open.indexOf(cur);tPick=open[(i+k+open.length)%open.length];var y=window.scrollY;todayBox();window.scrollTo(0,y);var b=$(k<0?'tprev':'tnext');if(b)b.focus();};
+  if($('tprev'))$('tprev').onclick=function(){step(-1);};if($('tnext'))$('tnext').onclick=function(){step(1);};
+  var sec=box.querySelector('.today');if(sec&&open.length>1){var x0=null;sec.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});sec.addEventListener('touchend',function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60)step(dx<0?1:-1);},{passive:true});}
   if($('fin'))$('fin').onclick=function(){finishWeek(false,JSON.stringify(S));};
   if($('rskip'))$('rskip').onclick=roomDialog;
   if($('hand'))$('hand').onclick=function(){var more=!!this.dataset.more;
@@ -1529,7 +1543,7 @@ function todayBox(){
       '<button class="rsr ho" id="hap"><b>Ein paar Tage Pause</b><span>Der Plan wartet, nichts gilt als verpasst</span></button>'+
       (!more&&t.task!=null?'<button class="rsr ho" id="hal"><b>Für später merken</b><span>Zu groß für heute? Die Aufgabe kommt in den Nussvorrat, der Tag zählt trotzdem</span></button>':'')+'</div><button class="btn text" data-close>Doch nicht</button>',function(){
       $('ha5').onclick=function(){fiveMin();};$('hae').onclick=function(){eckDialog();};$('hap').onclick=function(){pauseDialog();};
-      if($('hal'))$('hal').onclick=function(){var w=S.plan[S.week],tk=w.tasks[t.task];nutWhenDialog(tk.t,function(when){var snap=JSON.stringify(S);tk.done=true;tk.later=true;addNut(S,tk.t,when,{room:w.room});save();onClose=null;closeDlg();var y=window.scrollY;renderWeek();window.scrollTo(0,y);undoToast('In den Nussvorrat',snap);});};});};
+      if($('hal'))$('hal').onclick=function(){var w=S.plan[S.week],tk=w.tasks[cur];nutWhenDialog(tk.t,function(when){var snap=JSON.stringify(S);tk.done=true;tk.later=true;addNut(S,tk.t,when,{room:w.room});save();onClose=null;closeDlg();var y=window.scrollY;renderWeek();window.scrollTo(0,y);undoToast('In den Nussvorrat',snap);});};});};
   if($('mini5'))$('mini5').onclick=function(){fiveMin();};
   if($('pz'))$('pz').onclick=pauseDialog;
   if($('eck1'))$('eck1').onclick=function(){eckDialog();};
@@ -2335,7 +2349,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v32';
+var APP_VERSION='kk-v33';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
