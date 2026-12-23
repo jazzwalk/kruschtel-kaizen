@@ -359,6 +359,14 @@ html[data-theme=dark] .lantern{opacity:1}
 .wpd button[aria-pressed="true"]{background:var(--ink);color:var(--paper);box-shadow:none}
 .wpd button:disabled{opacity:.35;cursor:default;text-decoration:line-through}
 .wdb{color:var(--ink)}
+.wkp{margin:18px 0 22px}
+.wkl{list-style:none;margin:10px 0 14px;padding:0}
+.wkl li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--hair);font-size:15px;line-height:1.35}
+.wkl li>b{flex:0 0 52px;font-size:14px}
+.wkl li>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.wkl i{font-style:normal;color:var(--soft)}
+.wkl em{font-style:normal;font-size:13px;font-weight:600;color:var(--soft);border:1px solid var(--hair);border-radius:999px;padding:0 7px}
+.wkl li.now>b{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .door.lock{opacity:.4;cursor:default}
 .doorbig{width:84px;height:84px;margin:0 auto;border-radius:16px;display:grid;place-items:center;background:#b8392c;color:#faf3ea;font-family:var(--serif);font-size:38px;animation:dooropen .7s cubic-bezier(.2,1.4,.4,1)}
 @keyframes dooropen{from{transform:perspective(300px) rotateY(-85deg);opacity:.2}}
@@ -880,7 +888,7 @@ function today(s,now){
   var mineT=idx.filter(function(i){return w.tasks[i].wd===wd;}),mineL=idx.filter(function(i){var d=w.tasks[i].wd;return d!=null&&d!==wd&&seen[d];});
   var due=free?[]:mineT.concat(mineL,auto).filter(undone);
   var next=mineT.filter(undone).concat(ai.filter(undone),idx.filter(undone))[0];
-  return {day:k,days:D,late:k>=D,task:due.length?due[0]:null,dueLeft:due.length,next:next==null?null:next,free:free,planned:due.length&&w.tasks[due[0]].wd===wd};
+  return {day:k,days:D,late:k>=D,task:due.length?due[0]:null,dueLeft:due.length,due:due,next:next==null?null:next,free:free,planned:due.length&&w.tasks[due[0]].wd===wd};
 }
 function icsText(day,time,freq){
   var codes=['SU','MO','TU','WE','TH','FR','SA'],d=new Date(),diff=freq==='daily'?1:(day-d.getDay()+7)%7;d.setDate(d.getDate()+(diff||7));
@@ -1221,7 +1229,7 @@ function weekPlanDialog(){var draw=function(){var w=S.plan[S.week],fr=S.free||[]
       b2.querySelectorAll('[data-fd]').forEach(function(b){b.onclick=function(){var d=+b.dataset.fd;if(toggleFree(d)){S.plan[S.week].tasks.forEach(function(t){if(t.wd===d&&!t.done)delete t.wd;});draw();}};});
     },function(){tPick=null;var y=window.scrollY;render();window.scrollTo(0,y);});};draw();}
 function newsPlan(){S.news=(S.news||[]).concat(['plan']);save();
-  dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto">'+happs(tines(),'happy')+'</div><h3 class="center">Deine Woche, dein Plan</h3><p class="center">Du kannst jetzt selbst festlegen, an welchem Tag du was machst, zum Beispiel montags den Schrank und samstags die große Aufgabe. Und du kannst freie Tage einstellen, an denen Kurumi nichts vorschlägt.</p><p class="soft small center">Ohne Einteilung verteilt Kurumi die Aufgaben wie bisher selbst. Du findest es in der Heute-Karte unter „Woche einteilen“ und unter Mehr → Dein Plan.</p><button class="btn" id="newsgo">Woche einteilen</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){weekPlanDialog();};});}
+  dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto">'+happs(tines(),'happy')+'</div><h3 class="center">Deine Woche, dein Plan</h3><p class="center">Du kannst jetzt selbst festlegen, an welchem Tag du was machst, zum Beispiel montags den Schrank und samstags die große Aufgabe. Und du kannst freie Tage einstellen, an denen Kurumi nichts vorschlägt.</p><p class="soft small center">Ohne Einteilung verteilt Kurumi die Aufgaben wie bisher selbst. Du findest es ganz oben im Plan-Tab und in der Heute-Karte unter „Woche einteilen“.</p><button class="btn" id="newsgo">Woche einteilen</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){weekPlanDialog();};});}
 function nutWhenDialog(text,pick){dialog('<div class="center" style="width:72px;margin:0 auto">'+NUTSVG+'</div><h3 class="center">Wann holst du sie raus?</h3><p class="mtask">'+esc(text)+'</p><div class="rsl">'+NUT_WHEN.map(function(w){return '<button class="rsr" data-nw="'+w[0]+'"><b>'+w[1]+'</b></button>';}).join('')+'</div><button class="btn text" data-close>Doch nicht</button>',function(){
   $('dlgbox').querySelectorAll('[data-nw]').forEach(function(b){b.onclick=function(){pick(b.dataset.nw);};});});}
 function nutHTML(){var ns=S.nuts||[];if(!ns.length)return '';var r=ns.filter(nutReady).length,hd=ns.length-r,d=kNow(),jan=d.getMonth()===0&&ns.some(function(n){return n.when==='jan'&&nutReady(n);});
@@ -2225,8 +2233,19 @@ function renderFinished(){
 }
 
 /* ===== Plan ===== */
+/* Wochenansicht im Plan: welche Aufgabe an welchem der nächsten 7 Tage dran ist (gleiche Logik wie die Heute-Karte) */
+function weekDays(){var w=S.plan[S.week],now=kNow(),seen={},rows=[];
+  for(var o=0;o<7;o++){var d=d0(now);d.setDate(d.getDate()+o);var t=today(S,d),l=t.due.filter(function(i){return !seen[i];});l.forEach(function(i){seen[i]=1;});rows.push({d:d,free:t.free,l:l});}
+  var rest=w.tasks.filter(function(t,i){return !t.done&&!seen[i];}).length;
+  while(rows.length>1&&!rest&&!rows[rows.length-1].l.length)rows.pop();
+  return {rows:rows,rest:rest};}
+function weekPanelHTML(){if(S.finished||orderMode)return '';var w=S.plan[S.week],h='<section class="panel wkp"><h3>'+U().dies+': '+esc(w.room)+'</h3>';
+  if(S.paused)h+='<p class="soft small">Gerade ist Pause. Nach der Pause geht die Einteilung weiter.</p>';
+  else if(weekDone(w))h+='<p class="soft small">Alles erledigt. Die nächste Einteilung kommt mit dem nächsten Raum.</p>';
+  else{var r=weekDays();h+='<ul class="wkl">'+r.rows.map(function(x,o){return '<li'+(o?'':' class="now"')+'><b>'+(o?WDN[x.d.getDay()]+' '+x.d.getDate()+'.':'Heute')+'</b><span>'+(x.free?'<i>frei</i>':x.l.length?x.l.slice(0,3).map(function(i){var t=w.tasks[i];return '<span>'+esc(t.t)+(t.wd!=null?' <em>fest</em>':'')+'</span>';}).join('')+(x.l.length>3?'<i>und '+(x.l.length-3)+' weitere</i>':''):'<i>nichts geplant</i>')+'</span></li>';}).join('')+(r.rest?'<li><b>Später</b><span><i>'+(r.rest===1?'1 Aufgabe':r.rest+' Aufgaben')+'</i></span></li>':'')+'</ul>';}
+  return h+(weekDone(w)?'':'<button class="btn" id="wplan2">Woche einteilen</button>')+'</section>';}
 function renderPlan(){
-  var h='<h2>Zwölf '+U().many+'</h2><p class="soft small" style="margin-top:6px">'+(S.round>1?'Runde '+S.round+'. ':'')+S.rooms.length+' Räume, '+S.methods.map(function(k){return METHODS[k].name;}).join(', ')+'. Tipp auf einen kommenden Raum, um seine Methode oder Eckle zu ändern.</p>'+(S.finished?'':'<button class="btn line sm" id="om" style="margin-top:14px">'+(orderMode?'Fertig':'Reihenfolge ändern')+'</button>');
+  var h='<h2>Zwölf '+U().many+'</h2>'+weekPanelHTML()+'<p class="soft small" style="margin-top:6px">'+(S.round>1?'Runde '+S.round+'. ':'')+S.rooms.length+' Räume, '+S.methods.map(function(k){return METHODS[k].name;}).join(', ')+'. Tipp auf einen kommenden Raum, um seine Methode oder Eckle zu ändern.</p>'+(S.finished?'':'<button class="btn line sm" id="om" style="margin-top:14px">'+(orderMode?'Fertig':'Reihenfolge ändern')+'</button>');
   if(orderMode){
     h+='<p class="soft small" style="margin-top:14px">Kommende '+U().many+' lassen sich verschieben. Erledigte und die aktuelle bleiben fest.</p><ul class="order" style="margin-top:14px">';
     S.plan.forEach(function(w,i){
@@ -2243,7 +2262,7 @@ function renderPlan(){
     });
     h+='</div>'+bonsaiBookHTML()+adventBookHTML()+stampBookHTML()+albumHTML();
   }
-  $('app').innerHTML=h;fillPhotos($('app'));
+  $('app').innerHTML=h;fillPhotos($('app'));if($('wplan2'))$('wplan2').onclick=weekPlanDialog;
   $('app').querySelectorAll('[data-door]').forEach(function(c){c.onclick=function(){doorDialog(+c.dataset.door,function(){if(tab==='plan'){var y=window.scrollY;renderPlan();window.scrollTo(0,y);}});};});
   $('app').querySelectorAll('[data-hk]').forEach(function(c){c.onclick=function(){stampDialog(+c.dataset.hk,function(){if(tab==='plan')renderPlan();});};});
   $('app').querySelectorAll('[data-alb]').forEach(function(c){c.style.cursor='pointer';var go=function(){compareDialog(c.dataset.alb,function(){if(tab==='plan')renderPlan();});};c.onclick=go;c.onkeydown=function(e){if(e.key==='Enter')go();};});
@@ -2410,7 +2429,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v37';
+var APP_VERSION='kk-v38';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
@@ -2455,7 +2474,7 @@ function renderMore(){
   var cb=S.cb&&CB[S.cb],mq=S.mq||[],hasKl=S.rooms.some(function(r){return r.id==='kl';});
   var alone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches),live=/github\.io$/.test(location.hostname);
   h+='<section class="panel"><h3>Dein Plan</h3><p class="sub">Tempo</p><div class="seg" role="group" aria-label="Tempo">'+PACE_ORDER.map(function(k){var pc=PACES[k];return '<button data-pc="'+k+'" aria-pressed="'+(S.pace===k)+'">'+(pc.days===1?'1 Tag':pc.days===7?'1 Woche':pc.days+' Tage')+'</button>';}).join('')+'</div><p class="soft small">'+U().name+': '+U().desc+'. Gilt sofort, deine Haken bleiben.</p>'+
-    '<p class="sub">Räume, Methoden und Eckle</p><div class="row"><button class="btn line" id="edit">Räume ändern</button><button class="btn line" id="eckm">Eckle verwalten</button></div><p class="sub">Freie Tage</p>'+freeChips('mf')+'<p class="soft small">An diesen Tagen schlägt Kurumi nichts vor. Welche Aufgabe an welchem Tag dran ist, legst du in der Heute-Karte unter „Woche einteilen“ fest.</p><button class="btn line" id="prom" style="margin-top:8px"><i class="prmi">'+FROGSVG+'</i>Aufschieberle 後回し</button><p class="soft small">Räume ändern macht einen neuen Plan, Zähler und Abgabe-Liste bleiben. Die Methode einzelner Räume änderst du im Plan.</p>'+
+    '<p class="sub">Räume, Methoden und Eckle</p><div class="row"><button class="btn line" id="edit">Räume ändern</button><button class="btn line" id="eckm">Eckle verwalten</button></div><p class="sub">Freie Tage</p>'+freeChips('mf')+'<p class="soft small">An diesen Tagen schlägt Kurumi nichts vor. Welche Aufgabe an welchem Tag dran ist, legst du im Plan-Tab unter „Woche einteilen“ fest.</p><button class="btn line" id="prom" style="margin-top:8px"><i class="prmi">'+FROGSVG+'</i>Aufschieberle 後回し</button><p class="soft small">Räume ändern macht einen neuen Plan, Zähler und Abgabe-Liste bleiben. Die Methode einzelner Räume änderst du im Plan.</p>'+
     (osoTime()?'<label class="fbinfo"><input type="checkbox" id="moso"'+(oso().on?' checked':'')+'> Beim Ōsōji mitmachen (freiwillig, bis 6. Januar)</label>':'')+
     (hasKl?'<label class="fbinfo"><input type="checkbox" id="mlager"'+(S.lager?' checked':'')+'> Keller als Zwischenlager nutzen und Selteneres dort auslagern</label>':'')+'</section>';
   h+='<section class="panel"><h3>Dein Aufräumtyp</h3><p class="soft small">'+(cb?'Stil: <b style="color:var(--ink)">'+cb.name+'</b> ('+cb.en+'), '+cb.store+' und '+cb.sys+'.':'Stil: noch offen. Zwei Fragen, dann passen Kurumis Tipps zu dir.')+'<br>'+(mq.length?'Methode: <b style="color:var(--ink)">'+METHODS[mq[0]].name+'</b>, danach '+mq.slice(1).map(function(k){return METHODS[k].name;}).join(' und ')+'.':'Methode: noch offen. Fünf Fragen, geht auch mitten im Plan.')+'</p><div class="row"><button class="btn line" id="cbq">'+(cb?'Stil neu testen':'Stil finden')+'</button><button class="btn line" id="mqb">'+(mq.length?'Methode neu testen':'Methoden-Test')+'</button></div></section>';
