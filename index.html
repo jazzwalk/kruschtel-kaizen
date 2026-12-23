@@ -1190,9 +1190,22 @@ function proDialog(){var draw=function(){var p=pro(),h='<div class="center" styl
       $('dlgbox').querySelectorAll('[data-px]').forEach(function(b){b.onclick=function(){var id=b.dataset.px;p.own=p.own.filter(function(x){return x.id!==id;});delete p.sel[id];save();draw();};});
       $('pradd').onclick=function(){var v=$('prn').value.trim();if(!v){$('prn').focus();return;}var id='o'+Date.now().toString(36);p.own.push({id:id,c:'own',own:true,t:v.slice(0,80),s:'',m:+$('prm').value});p.sel[id]={last:null};save();draw();toast('Dazu');};
     },proBack);};draw();}
-function newsCheck(){if(!S||S.finished||!S.coach||!$('dlg').hidden||document.querySelector('.coachb'))return;var seen=S.news||[],d=kNow();
-  if(seen.indexOf('pro')>=0){if(seen.indexOf('advnut')<0&&(d.getMonth()===11||d.getMonth()===0)&&advOpenDoors().length>1)newsAdv();else if(seen.indexOf('plan')<0)newsPlan();return;}
-  S.news=seen.concat(['pro']);save();
+/* Neuigkeiten: alle ungesehenen Hinweise direkt nacheinander, jeder nur einmal */
+var newsOn=false,newsN=0,newsTot=0;
+function newsPending(){var seen=S.news||[],d=kNow(),r=[];if(seen.indexOf('pro')<0)r.push('pro');
+  if(seen.indexOf('advnut')<0&&(d.getMonth()===11||d.getMonth()===0)&&advOpenDoors().length>1)r.push('advnut');
+  if(seen.indexOf('plan')<0)r.push('plan');return r;}
+function newsCheck(){if(!S||S.finished||!S.coach||!$('dlg').hidden||document.querySelector('.coachb'))return;
+  var pend=newsPending();if(!pend.length){newsOn=false;return;}
+  if(document.querySelector('.toast.undo')){setTimeout(newsCheck,1500);return;}
+  if(!newsOn){newsOn=true;newsN=0;newsTot=pend.length;}
+  newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,plan:newsPlan})[pend[0]]();
+  var box=$('dlgbox'),eb=box.querySelector('p'),cl=box.querySelector('[data-close]'),more=pend.length>1;
+  if(newsTot>1)eb.textContent='Neu bei Kurumi, '+newsN+' von '+newsTot;
+  cl.textContent=more?'Weiter':'Fertig';
+  if(more){cl.className='btn line';var sk=document.createElement('button');sk.className='btn text';sk.textContent='Alle überspringen';box.appendChild(sk);
+    sk.onclick=function(){S.news=(S.news||[]).concat(newsPending());newsOn=false;save();closeDlg();};}}
+function newsPro(){S.news=(S.news||[]).concat(['pro']);save();
   dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto;position:relative">'+happs(tines(),'happy')+'<i class="newsfrog">'+FROGSVG+'</i></div><h3 class="center">Aufschieberle 後回し</h3><p class="center">Rauchmelder testen, Abos kündigen, Handyfotos aussortieren: Sachen, die man ewig vor sich herschiebt, weil sie selten dran sind.</p><p class="soft small center">Kurumi merkt sich, wie oft sie fällig sind, und schlägt dir ab und zu eins vor, immer mit einem winzigen ersten Schritt. Nach fünf erledigten gibt es den Stempel 蛙 (Frosch).</p><button class="btn" id="newsgo">Anschauen</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){proDialog();};});}
 function newsAdv(){S.news=(S.news||[]).concat(['advnut']);save();var n=advOpenDoors().length,after=kNow().getMonth()===0||kNow().getDate()>=25;
   dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto;position:relative">'+happs(tines(),'happy')+'<i class="newsfrog">'+NUTSVG+'</i></div><h3 class="center">Türchen auf einmal sammeln</h3><p class="center">'+n+' Türchen aus dem Adventskalender sind noch offen. Du kannst sie jetzt alle auf einmal in den Nussvorrat legen, statt jedes einzeln.</p><p class="soft small center">'+(after?'Dann holst du sie raus, wann es passt, zum Beispiel ab Januar.':'Nach Weihnachten fragt Kurumi dich auch noch einmal danach. Bis Heiligabend kannst du natürlich weiter Türchen öffnen.')+'</p>'+
@@ -2397,7 +2410,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v36';
+var APP_VERSION='kk-v37';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
@@ -2452,7 +2465,7 @@ function renderMore(){
     '<p class="hh">Vom Browser aufs Handy</p><ol><li>Im Browser: „Aufs andere Gerät“.</li><li>Mit der Handykamera den Code scannen und den Link öffnen.</li><li>„Übernehmen“ tippen.</li></ol>'+
     '<p class="soft small">Kurumi liegt auf dem iPhone-Home-Bildschirm? Dann den Link kopieren und hier unten bei „Einfügen“ einfügen. Mach danach nur auf einem Gerät weiter, sonst laufen die Stände auseinander.</p></details>'+
     '<p class="sub">Sicherung</p><div class="row"><button class="btn line" id="exp">Kopieren</button><button class="btn line" id="imp">Einfügen</button></div><p class="soft small">Letzte Sicherung: '+bkDate()+'. Erinnerung:</p><div class="seg" role="group" aria-label="Erinnerung">'+[7,14].map(function(n){return '<button data-bkd="'+n+'" aria-pressed="'+(bkDays()===n)+'">Alle '+n+' Tage</button>';}).join('')+'</div></section>';
-  h+='<section class="panel"><h3>Über Kruschtel-Kaizen</h3><div class="stackb"><button class="btn line" id="tofb">Feedback geben</button>'+(live?'<button class="btn line" id="shareapp">App weiterempfehlen</button>':'')+(alone?'':'<button class="btn line" id="inst">Als App aufs Handy</button>')+'<button class="btn line" id="coachre">Erste Schritte nochmal zeigen</button></div></section>';
+  h+='<section class="panel"><h3>Über Kruschtel-Kaizen</h3><div class="stackb"><button class="btn line" id="tofb">Feedback geben</button>'+(live?'<button class="btn line" id="shareapp">App weiterempfehlen</button>':'')+(alone?'':'<button class="btn line" id="inst">Als App aufs Handy</button>')+'<button class="btn line" id="newsre">Was ist neu?</button><button class="btn line" id="coachre">Erste Schritte nochmal zeigen</button></div></section>';
   h+='</div><button class="linkdanger" id="reset">Alles löschen und neu starten</button>';
   $('app').innerHTML=h;
   $('app').querySelectorAll('[data-fx]').forEach(function(b){b.onclick=function(){S[b.dataset.fx]=b.dataset.v==='1';save();var y=window.scrollY;renderMore();window.scrollTo(0,y);if(S[b.dataset.fx]){if(b.dataset.fx==='sound')FX.tick();if(b.dataset.fx==='buzz')buzz(30);if(b.dataset.fx==='confetti')confetti(12);}};});
@@ -2473,6 +2486,7 @@ function renderMore(){
   if($('eckm'))$('eckm').onclick=eckManage;
   if($('prom'))$('prom').onclick=proDialog;
   document.querySelectorAll('[data-mf]').forEach(function(b){b.onclick=function(){if(toggleFree(+b.dataset.mf)){var y=window.scrollY;renderMore();window.scrollTo(0,y);}};});
+  if($('newsre'))$('newsre').onclick=function(){S.news=[];newsOn=false;save();newsCheck();};
   if($('coachre'))$('coachre').onclick=function(){S.coach=false;save();tab='woche';render();window.scrollTo(0,0);};
   if($('moso'))$('moso').onchange=function(){oso().on=this.checked;oso().hide=null;save();toast(this.checked?'Ōsōji ist an. Ohne Druck.':'Ōsōji ist aus.');};
   if($('mlager'))$('mlager').onchange=function(){S.lager=this.checked;save();toast(S.lager?'Keller ist jetzt Zwischenlager':'Keller-Lager ausgeschaltet');};
@@ -2492,7 +2506,7 @@ function dialog(html,after,close){var box=$('dlgbox'),fresh=$('dlg').hidden;if(f
   var hd=box.querySelector('h2,h3');if(hd){hd.id='dlgt';hd.setAttribute('tabindex','-1');box.setAttribute('aria-labelledby','dlgt');box.removeAttribute('aria-label');}else{box.removeAttribute('aria-labelledby');box.setAttribute('aria-label','Kurumi');}
   if(after)after();
   if(!$('dlg').hidden&&!box.contains(document.activeElement)){var f=hd||box.querySelector('button,input,select,textarea,[tabindex]');if(f)try{f.focus({preventScroll:true});}catch(e){f.focus();}}}
-function closeDlg(){$('dlg').hidden=true;dlgInert(false);var f=onClose;onClose=null;if(f)f();
+function closeDlg(){$('dlg').hidden=true;dlgInert(false);var f=onClose;onClose=null;if(f)f();if(newsOn)setTimeout(newsCheck,350);
   if($('dlg').hidden){var o=dlgOpener,t=o&&(document.body.contains(o.el)?o.el:(o.id&&document.getElementById(o.id)));dlgOpener=null;
     if(t&&t.offsetParent!==null){try{t.focus({preventScroll:true});}catch(e){t.focus();}}else{var h=document.querySelector('#app h1,#app h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(e){}}}}}
 document.addEventListener('keydown',function(e){var d=$('dlg');if(!d||d.hidden)return;
