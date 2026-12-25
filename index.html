@@ -270,7 +270,7 @@ html[data-theme=dark] .lantern{opacity:1}
 .door.now{background:#b8392c;color:#faf3ea;box-shadow:none}
 .door.miss{outline:1.5px dashed var(--soft);outline-offset:-6px}
 .advent .mini{position:relative;color:#faf3ea;opacity:.9;margin-top:-4px}
-#xgar{position:absolute;top:0;left:0;right:0;height:40px;overflow:hidden;pointer-events:none;z-index:1}
+#xgar{position:absolute;top:0;left:0;right:0;height:46px;overflow:hidden;pointer-events:none;z-index:1}
 #xgar svg{display:block}
 .xmas .app{padding-top:calc(34px + env(safe-area-inset-top,0))}
 .bulb{animation:tw 2.4s ease-in-out infinite}
@@ -293,7 +293,7 @@ html[data-theme=dark] .lantern{opacity:1}
 .osol{display:flex;flex-wrap:wrap;gap:6px;position:relative}
 .osot{border:0;border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;font-weight:600;background:rgba(250,243,234,.14);color:#faf3ea;box-shadow:inset 0 0 0 1px rgba(250,243,234,.4);cursor:pointer}
 .osot.ok{background:#faf3ea;color:#7c2f29;box-shadow:none}
-.wreath.kado{width:clamp(56px,16vw,70px)}
+.wreath.kado{width:clamp(88px,25vw,108px)}
 .upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0));z-index:60;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--ink);color:var(--paper);border-radius:16px;padding:10px 12px 10px 16px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:500px;margin:0 auto}
 .upd button{border:0;border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-weight:600;padding:8px 14px;cursor:pointer}
 .rsl{display:flex;flex-direction:column;gap:6px}
@@ -374,6 +374,16 @@ html[data-theme=dark] .lantern{opacity:1}
 .festl .accb p{margin:0 0 12px;font-size:15px;line-height:1.5}
 .festb{display:flex;flex-direction:column;gap:8px}.festb .btn{margin:0}
 .fok{color:#6f9a4e;font-weight:700}
+#xsky{position:absolute;top:0;left:0;right:0;height:420px;overflow:hidden;pointer-events:none;z-index:0}
+#xsky.eve{z-index:3}
+.fw{position:absolute;opacity:0;animation:fw 8.500s ease-out infinite}
+@keyframes fw{0%{transform:scale(.15);opacity:0}5%{opacity:.95}16%{transform:scale(1);opacity:.8}28%{transform:scale(1.06) translateY(5px);opacity:0}100%{opacity:0}}
+#xsky.calm .fw{animation:none;opacity:.45}
+#xsky.sun:before{content:"";position:absolute;left:50%;top:22px;width:210px;height:210px;margin-left:-105px;border-radius:50%;background:#d2523f;opacity:.3}
+#xsky.sun:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 127px,rgba(240,170,90,.5),rgba(240,170,90,0) 300px)}
+#pvbar{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:6px;background:#7c2f29;color:#faf3ea;border-radius:999px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#pvbar button{width:40px;height:40px;border:0;border-radius:50%;background:rgba(250,243,234,.18);color:inherit;font-size:20px;cursor:pointer}#pvbar #pvx{background:none;font-size:15px;width:32px}
+#pvbar span{min-width:92px;text-align:center;line-height:1.15}#pvbar small{display:block;font-size:13px;white-space:nowrap}#pvbar b{font-size:15px}
 .door.lock{opacity:.4;cursor:default}
 .doorbig{width:84px;height:84px;margin:0 auto;border-radius:16px;display:grid;place-items:center;background:#b8392c;color:#faf3ea;font-family:var(--serif);font-size:38px;animation:dooropen .7s cubic-bezier(.2,1.4,.4,1)}
 @keyframes dooropen{from{transform:perspective(300px) rotateY(-85deg);opacity:.2}}
@@ -1209,12 +1219,12 @@ function proDialog(){var draw=function(){var p=pro(),h='<div class="center" styl
 var newsOn=false,newsN=0,newsTot=0;
 function newsPending(){var seen=S.news||[],d=kNow(),r=[];if(seen.indexOf('pro')<0)r.push('pro');
   if(seen.indexOf('advnut')<0&&(d.getMonth()===11||d.getMonth()===0)&&advOpenDoors().length>1)r.push('advnut');
-  if(seen.indexOf('plan')<0)r.push('plan');if(seen.indexOf('fest')<0&&festTime())r.unshift('fest');return r;}
+  if(seen.indexOf('plan')<0)r.push('plan');if(seen.indexOf('fest')<0&&festTime())r.unshift('fest');var st=decoStage();if(seen.indexOf('ny')<0&&st&&st!=='x')r.push('ny');return r;}
 function newsCheck(){if(!S||S.finished||!S.coach||!$('dlg').hidden||document.querySelector('.coachb'))return;
   var pend=newsPending();if(!pend.length){newsOn=false;return;}
   if(document.querySelector('.toast.undo')){setTimeout(newsCheck,1500);return;}
   if(!newsOn){newsOn=true;newsN=0;newsTot=pend.length;}
-  newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,plan:newsPlan,fest:newsFest})[pend[0]]();
+  newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,plan:newsPlan,fest:newsFest,ny:newsNy})[pend[0]]();
   var box=$('dlgbox'),eb=box.querySelector('p'),cl=box.querySelector('[data-close]'),more=pend.length>1;
   if(newsTot>1)eb.textContent='Neu bei Kurumi, '+newsN+' von '+newsTot;
   cl.textContent=more?'Weiter':'Fertig';
@@ -1252,6 +1262,8 @@ function festDialog(openId){var cur=openId,draw=function(){var f=fest(),box=$('d
       if($('festoff'))$('festoff').onclick=function(){f.off=true;save();closeDlg();toast('Du findest die Tipps weiter unter Abgabe.');};
       if(st)b2.scrollTop=st;else if(cur){var c=b2.querySelector('[data-ft="'+cur+'"]');if(c)setTimeout(function(){b2.scrollTop+=c.getBoundingClientRect().top-b2.getBoundingClientRect().top-60;},30);}
     },proBack);};draw();}
+function newsNy(){S.news=(S.news||[]).concat(['ny']);save();
+  dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto">'+happs(tines(),'happy')+'</div><h3 class="center">Kurumi feiert Neujahr</h3><p class="center">Bis zum 7. Januar schmückt Kurumi japanisch: oben hängt ein Strohseil, das Glück ins Haus lässt, im Raum steht bald ein Kadomatsu aus Bambus und Kiefer.</p><p class="soft small center">An Silvester gibt es Feuerwerk, an Neujahr den ersten Sonnenaufgang. Du musst nichts tun, nur gucken.</p><button class="btn" data-close>Fertig</button>');}
 function newsFest(){S.news=(S.news||[]).concat(['fest']);save();
   dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto;position:relative">'+happs(tines(),'happy')+'<i class="newsfrog">'+GIFTSVG+'</i></div><h3 class="center">Nach em Fescht</h3><p class="center">Geschenke, die nicht gefallen, Berge von Papier, der Baum: '+FEST.length+' kurze Tipps, wohin mit allem nach Weihnachten.</p><p class="soft small center">Bis zum 15. Januar steht jeden Tag einer in „Heute“. Alle zusammen findest du unter Abgabe. Mach nur, was bei dir passt.</p><p class="soft small center"><b>Außerdem:</b> „Räume ändern“ behält jetzt Stempel, Nussvorrat und alle Listen.</p><button class="btn" id="newsgo">Tipps anschauen</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){festDialog();};});}
 function nutWhenDialog(text,pick){dialog('<div class="center" style="width:72px;margin:0 auto">'+NUTSVG+'</div><h3 class="center">Wann holst du sie raus?</h3><p class="mtask">'+esc(text)+'</p><div class="rsl">'+NUT_WHEN.map(function(w){return '<button class="rsr" data-nw="'+w[0]+'"><b>'+w[1]+'</b></button>';}).join('')+'</div><button class="btn text" data-close>Doch nicht</button>',function(){
@@ -1300,7 +1312,7 @@ function tines(){if(!S)return 1;return Math.min(5,1+Math.floor(weeksDone()/3)+(S
 /* Kurumi nach Tages- und Jahreszeit */
 function kNow(){return window.__kNow?new Date(window.__kNow):new Date();}
 function nightTime(d){var hr=(d||kNow()).getHours();return hr>=22||hr<6;}
-function seasonAcc(d){var m=(d||kNow()).getMonth();return m===11?'xmas':m<=1||m===10?'scarf':m<=4?'sakura':m<=7?'straw':'momiji';}
+function seasonAcc(d){if(!d){var st=decoStage();if(st&&st!=='x')return st==='rope'?'scarf':'ny';d=dNow();}var m=d.getMonth();return m===11?'xmas':m<=1||m===10?'scarf':m<=4?'sakura':m<=7?'straw':'momiji';}
 function happs(n,mood){
   n=n||1;if(!mood&&nightTime())mood='sleepy';var happy=mood==='happy'||mood==='proud',pile=5-n,acc=seasonAcc();
   var s='<svg viewBox="0 0 112 106" class="mascot" aria-hidden="true">';
@@ -1325,8 +1337,10 @@ function happs(n,mood){
   else s+='<path d="M50.5 56.5q3.5 2.5 7 0" stroke="#3a2a26" stroke-width="1.7" fill="none" stroke-linecap="round"/><rect x="52.2" y="57.2" width="3.6" height="2.8" rx=".7" fill="#fff"/>';
   if(happy)s+='<ellipse cx="54" cy="70" rx="5.5" ry="6.2" fill="#e0a43a"/><path d="M48.5 66q5.5-5 11 0v-1.6q-5.5-4.6-11 0z" fill="#9a6a4e"/>';
   s+='<ellipse cx="46" cy="70" rx="4.5" ry="3.5" fill="#c56a3a"/><ellipse cx="62" cy="70" rx="4.5" ry="3.5" fill="#c56a3a"/>';
+  if(acc==='ny')s+='<path d="M38 61q16 8 32 0l1 6q-17 8-34 0z" fill="#c8362b"/><path d="M60 64l3 16 6-2-3-14z" fill="#c8362b"/><path d="M42 64.500q12 5 26 0" stroke="#e9c46a" stroke-width="1.4" fill="none"/><path d="M62.600 76l5.400-1.500" stroke="#e9c46a" stroke-width="1.4"/>';
   if(acc==='scarf'||acc==='xmas')s+='<path d="M38 61q16 8 32 0l1 6q-17 8-34 0z" fill="#2f6f6a"/><path d="M60 64l3 16 6-2-3-14z" fill="#2f6f6a"/><path d="M63 80l.6 3M66 79l1 3" stroke="#2f6f6a" stroke-width="1.4" stroke-linecap="round"/><path d="M42 64q12 5 26 0" stroke="#fbf5ec" stroke-opacity=".45" stroke-width="1.2" fill="none" stroke-dasharray="2 2"/>';
   if(acc==='xmas')s+='<path d="M40 35q14-9 28 0q-4-14-14-17q-8 4-14 17z" fill="#c8483c"/><path d="M54 18q10-4 16 6" stroke="#c8483c" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="71" cy="26" r="3.6" fill="#fbf5ec"/><path d="M39 35.5q15-6 30 0" stroke="#fbf5ec" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+  if(acc==='ny')s+='<g transform="translate(70 24)"><path d="M0 0c4-5 9-5 11-3-2 4-6 6-11 3zM0 0c-1-6 2-9 5-10 1 4 0 8-5 10zM0 0c-5-1-8-5-7-8 4 0 7 3 7 8z" fill="#4f7d4a"/><circle cx="-1" cy="2" r="2.300" fill="#c8362b"/><circle cx="3" cy="2.600" r="2.300" fill="#c8362b"/><circle cx="1" cy="5.500" r="2.300" fill="#c8362b"/><circle cx=".4" cy="1.300" r=".6" fill="#fff" fill-opacity=".6"/></g>';
   if(acc==='sakura')s+='<g transform="translate(70 22)"><circle r="2.2" fill="#e0a43a"/>'+[0,72,144,216,288].map(function(a){return '<ellipse cx="0" cy="-4.2" rx="2.6" ry="3.4" fill="#f2b8c6" transform="rotate('+a+')"/>';}).join('')+'<circle r="1.6" fill="#e0a43a"/></g>';
   if(acc==='straw')s+='<ellipse cx="54" cy="31" rx="21" ry="4.5" fill="#e8c27a"/><path d="M42 31q0-11 12-11t12 11z" fill="#e8c27a"/><path d="M42.4 28.5q11.6 3 23.2 0" stroke="#c8483c" stroke-width="2.4" fill="none"/>';
   if(acc==='momiji')s+='<path transform="translate(71 21) rotate(18) scale(.9)" d="M0 7L-1.2 2.4-6.4 4.2-4 0.2-8.4-2.4-3.2-2.6-4.4-7.6 0-4.4 4.4-7.6 3.2-2.6 8.4-2.4 4 .2 6.4 4.2 1.2 2.4z" fill="#d0612f"/>';
@@ -1425,7 +1439,7 @@ function renderSetup(){
   if($('go'))$('go').onclick=function(){
     var rooms=d.rooms.filter(function(r){return r.on;}).map(function(r){return {id:r.id,name:r.name,big:r.big,custom:!!r.custom};});
     var old=S;S=newState(rooms,d.methods.slice(),d.seed,d.pace);var hasKl=rooms.some(function(r){return r.id==='kl';});S.kellerPos=d.kellerPos;S.lager=hasKl&&d.lager;S.plan=kellerOrder(S.plan,S.kellerPos,S.lager);if(old&&old.klist)S.klist=old.klist;
-    S.news=['pro','advnut','plan','fest'];if(old){S.free=old.free;S.news=old.news||['pro','advnut','plan'];S.pro=old.pro;S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;
+    S.news=['pro','advnut','plan','fest','ny'];if(old){S.free=old.free;S.news=old.news||['pro','advnut','plan'];S.pro=old.pro;S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;
       var own=['v','seed','rooms','methods','plan','week','pace','started','finished','kellerPos','lager','paused','pauseUntil','outPrev','news','mq'];Object.keys(old).forEach(function(k){if(own.indexOf(k)<0&&old[k]!==undefined)S[k]=old[k];});}
     if(d.mq)S.mq=d.mq;else if(old&&old.mq)S.mq=old.mq;draft=null;save();tab='woche';render();
   };
@@ -1592,7 +1606,7 @@ function todayBox(){
   var open=w.tasks.map(function(x,i){return i;}).filter(function(i){return !w.tasks[i].done;}),def=t.task!=null?t.task:t.next,cur=tPick!=null&&open.indexOf(tPick)>=0?tPick:def,picked=cur!==def;
   var nav=open.length>1?'<div class="tswipe"><button id="tprev" aria-label="Vorherige offene Aufgabe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="tsw"><b>'+(open.indexOf(cur)+1)+' von '+open.length+'</b><small>'+(S.navUsed?'offene Aufgaben':'Wischen oder Pfeile: andere Aufgabe wählen')+'</small></span><button id="tnext" aria-label="Nächste offene Aufgabe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>':'';
   var bar='<div class="tbar"><i style="width:'+(d/n*100)+'%"></i></div><p class="tsub">'+d+' von '+n+' Aufgaben '+U().ofthis+'</p>';
-  var bud=buddyHTML(buddyLine(w),buddyMood(w));
+  var nyl=nyLine(),bud=buddyHTML(nyl||buddyLine(w),buddyMood(w)||(nyl?'happy':''));
   if(weekDone(w)){
     h='<section class="today light">'+bud+'<p class="tt2">'+esc(w.room)+' ist geschafft.</p><button class="btn" id="fin">'+esc(w.room)+' abschließen</button></section>';
   }else if(t.task!=null){
@@ -1691,20 +1705,38 @@ function wordBox(){var b=$('wordbox');if(!b)return;var w=wordOf(0);
 var ADV=['Weihnachtsdeko-Kisten öffnen: Was ist kaputt oder hing letztes Jahr gar nicht?','Geschenkpapier, Bänder, Tüten: nur so viel behalten, wie in eine Kiste passt.','Alte Kerzenstummel und abgebrannte Teelichter weg.','Plätzchenformen und Backzubehör: Doppeltes aussortieren.','Vor dem Nikolaus: Schuhe durchsehen. Welche passen nicht mehr oder drücken?','Nikolaustag: Verschenk ein Teil, das jemand anderem Freude macht.','Lichterketten testen: Was nicht mehr leuchtet, darf zum Wertstoffhof.','Mützen, Schals, Handschuhe: Einzelstücke und Verwaistes klären.','Weihnachtskarten vom letzten Jahr: ein Foto machen, dann ins Altpapier.','Bevor neue Geschenke kommen: drei Spielsachen aussortieren.','Kühlschrank: Platz fürs Festessen schaffen, Abgelaufenes raus.','Dosen und Schüsseln ohne Deckel aussortieren.','Luciatag: eine dunkle Ecke freiräumen und Licht reinlassen.','Bücherregal: drei Bücher für den öffentlichen Bücherschrank.','Gästeecke oder Sofa: alles weg, was dem Besuch im Weg ist.','Geschenktüten und Schleifen: eine Tüte voll reicht.','Handtücher und Gästebettwäsche: Was ist dünn, fleckig, zu viel?','Ungenutzte Geschenksets vom letzten Jahr: weiterschenken.','Flur: Platz für die Jacken der Gäste schaffen.','Backvorräte: altes Backpulver, harte Streusel, Abgelaufenes weg.','Wintersonnenwende: eine Schublade ausmisten. Ab heute werden die Tage länger.','Batterien sammeln und zur Sammelbox bringen.','Couchtisch und Sofa ganz freiräumen für die Feiertage.','Heiligabend: nur noch eins. Ein Ding verabschieden, mit Danke.'];
 var ADV_ORDER=[7,19,3,22,12,1,16,9,24,5,14,20,2,11,18,8,23,4,15,10,21,6,17,13];
 /* Weihnachtszeit: 1. bis 26. Dezember Lichterkette, Schneefall und Adventskranz */
-function isXmas(){var d=kNow();return d.getMonth()===11&&d.getDate()<=26;}
-function advLit(){var d=kNow(),y=d.getFullYear(),c=new Date(y,11,24);c.setDate(24-c.getDay());var n=0;for(var k=3;k>=0;k--){var su=new Date(y,11,c.getDate()-7*k);if(d>=su)n++;}return n;}
-function wreathHTML(){if(osoDeco()&&!isXmas())return kadoHTML();if(!isXmas())return '';var n=advLit(),xs=[22,40,60,78],s='<div class="wreath" aria-label="Adventskranz, '+n+(n===1?' Kerze brennt':' Kerzen brennen')+'" role="img"><svg viewBox="0 0 100 70" aria-hidden="true">';
+/* Jahreswechsel: 27. Übergang (Strohseil, Kranz bleibt), ab 28. Kadomatsu, 31. Feuerwerk, 1.-3. erster Sonnenaufgang, 4.-7. Ausklang.
+   dNow() steuert nur das Aussehen; in Dev kann die Vorschau es verstellen */
+function dNow(){return window.__deco?new Date(window.__deco):kNow();}
+function decoStage(){var d=dNow(),m=d.getMonth(),t=d.getDate();if(m===11)return t<=26?'x':t===27?'rope':t<31?'kado':'eve';if(m===0)return t<=3?'sun':t<=7?'end':'';return '';}
+function isXmas(){return decoStage()==='x';}
+var ZODIAC=['der Ratte','des Ochsen','des Tigers','des Hasen','des Drachen','der Schlange','des Pferdes','der Ziege','des Affen','des Hahns','des Hundes','des Wildschweins'];
+function nyLine(){var st=decoStage(),y=dNow().getFullYear(),n=S?totalOut(S):0;
+  if(st==='eve')return pick([(n>9?num(n)+' Dinge sind bei dir schon furt. Des isch doch was! ':'')+'Guten Rutsch!','In Japan läuten heute Nacht die Glocken 108 Mal. Einmal für jede Sorge, die gehen darf. Guten Rutsch!']);
+  if(st==='sun')return pick(['Akemashite omedetō! Gutes neues Jahr '+y+'. Heut langt au Ausruhe.','Gutes Neues! In Japan beginnt das Jahr '+ZODIAC[(y-4)%12]+'. I freu mi drauf.']);return '';}
+function advLit(){var d=dNow(),y=d.getFullYear(),c=new Date(y,11,24);c.setDate(24-c.getDay());var n=0;for(var k=3;k>=0;k--){var su=new Date(y,11,c.getDate()-7*k);if(d>=su)n++;}return n;}
+function wreathHTML(){var st=decoStage();if(!st)return '';if(st!=='x'&&st!=='rope')return kadoHTML();var n=advLit(),xs=[22,40,60,78],s='<div class="wreath" aria-label="Adventskranz, '+n+(n===1?' Kerze brennt':' Kerzen brennen')+'" role="img"><svg viewBox="0 0 100 70" aria-hidden="true">';
   xs.forEach(function(x,i){var lit=i<n,h=i%2?26:30,top=46-h;s+='<rect x="'+(x-4)+'" y="'+top+'" width="8" height="'+h+'" rx="1.5" fill="#c8483c"/><rect x="'+(x-4)+'" y="'+top+'" width="2.5" height="'+h+'" fill="#fff" fill-opacity=".18"/><path d="M'+x+' '+top+'v-4" stroke="#3a2a26" stroke-width="1"/>'+(lit?'<g class="flm"><ellipse cx="'+x+'" cy="'+(top-9)+'" rx="7" ry="9" fill="#ffcf7a" fill-opacity=".25"/><path d="M'+x+' '+(top-15)+'c3 4 4 6 0 10c-4-4-3-6 0-10z" fill="#ffb347"/><path d="M'+x+' '+(top-11)+'c1.4 2 1.6 3 0 5c-1.6-2-1.4-3 0-5z" fill="#fff3c8"/></g>':'');});
   s+='<ellipse cx="50" cy="56" rx="46" ry="11" fill="#2f5a3c"/><ellipse cx="50" cy="53" rx="40" ry="7" fill="#3f7350"/>';
   [[12,57],[26,63],[44,65],[62,64],[80,61],[90,55],[34,50],[70,50]].forEach(function(b,i){s+='<circle cx="'+b[0]+'" cy="'+b[1]+'" r="'+(i%3?2.6:3.2)+'" fill="'+(i%2?'#d2523f':'#e9b949')+'"/>';});
   return s+'</svg></div>';}
-function xmasDeco(){var on=isXmas(),ny=!on&&osoDeco(),g=document.getElementById('xgar'),sn=document.getElementById('xsnow');document.documentElement.classList.toggle('xmas',on||ny);
+function skyDeco(st){var el=document.getElementById('xsky'),calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,k=st==='eve'||st==='sun'?st:'';
+  if(el&&el.dataset.k!==k){el.remove();el=null;}if(!k||el)return;el=document.createElement('div');el.id='xsky';el.dataset.k=k;el.className=k;el.setAttribute('aria-hidden','true');
+  if(k==='eve'){var cs=['#d8a13a','#c8483c','#2f8f86','#b7679a','#d8a13a'],h='';[[16,70,34],[80,96,40],[46,58,26],[30,150,28],[70,190,32]].forEach(function(b,i){h+='<svg class="fw" viewBox="-50 -50 100 100" style="left:calc('+b[0]+'% - '+b[2]+'px);top:'+(b[1]-b[2])+'px;width:'+b[2]*2+'px;color:'+cs[i]+';animation-delay:'+(i*1.7)+'s">';
+      for(var a=0;a<12;a++){var r=a*Math.PI/6,c=Math.cos(r),q=Math.sin(r),l=a%2?34:44;h+='<path d="M'+(c*14).toFixed(1)+' '+(q*14).toFixed(1)+'L'+(c*l).toFixed(1)+' '+(q*l).toFixed(1)+'" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="'+(a%2?'8 5':'14 5 2 5')+'"/><circle cx="'+(c*(l+4)).toFixed(1)+'" cy="'+(q*(l+4)).toFixed(1)+'" r="1.8" fill="currentColor"/>';}h+='</svg>';});el.innerHTML=h;if(calm)el.classList.add('calm');}
+  document.body.insertBefore(el,document.body.firstChild);}
+function xmasDeco(){var st=decoStage(),on=st==='x',ny=!!st&&!on,flakes=on?16:st==='rope'?10:st==='kado'?6:0,g=document.getElementById('xgar'),sn=document.getElementById('xsnow');document.documentElement.classList.toggle('xmas',on||ny);
   if(g&&g.dataset.k!==(on?'x':ny?'n':'')){g.remove();g=null;}
-  if(!on&&sn){sn.remove();sn=null;}
+  if(sn&&+sn.dataset.n!==flakes){sn.remove();sn=null;}skyDeco(st);snowDeco(flakes);pvBar();
   if(ny){if(!g){g=document.createElement('div');g.id='xgar';g.dataset.k='n';g.setAttribute('aria-hidden','true');document.body.insertBefore(g,document.body.firstChild);
-      var w=Math.max(360,window.innerWidth||360),m=Math.ceil(w/90),v='<svg width="'+(m*90)+'" height="40" viewBox="0 0 '+(m*90)+' 40"><path d="M0 6H'+(m*90)+'" stroke="#c9a66b" stroke-width="9"/><path d="M0 6H'+(m*90)+'" stroke="#a5814a" stroke-width="9" stroke-dasharray="4 7"/>';
-      for(var q=0;q<m;q++){var sx=q*90+45;v+='<path d="M'+sx+' 10h7l-5 6h7l-5 6h7l-5 6h6l-4 6" fill="none" stroke="#fffdf6" stroke-width="3.2" stroke-linejoin="round"/><path d="M'+sx+' 10h7l-5 6h7l-5 6h7l-5 6h6l-4 6" fill="none" stroke="#d9cdb8" stroke-width=".8" stroke-linejoin="round"/>';
-        v+='<path d="M'+(q*90+12)+' 10v'+(8+q%3*3)+'M'+(q*90+18)+' 10v'+(11-q%3*2)+'M'+(q*90+74)+' 10v'+(9+q%2*4)+'" stroke="#c9a66b" stroke-width="1.6"/>';}
+      var w=Math.max(360,window.innerWidth||360),m=Math.ceil(w/120),v='<svg width="'+(m*120)+'" height="46" viewBox="0 0 '+(m*120)+' 46">';
+      var ry=function(x){var t=(x%120)/120;return 4+24*t*(1-t)*1.6;};
+      for(var q=0;q<m;q++){var o=q*120,cv='M'+o+' 4Q'+(o+60)+' 23.200 '+(o+120)+' 4';
+        [22,98].forEach(function(sx){var y=ry(sx)+4;for(var k=0;k<3;k++)v+='<path d="M'+(o+sx+k*3.500-4)+' '+(y+k*7)+'h8l-3 7h-8z" fill="#fffdf6" stroke="#a8906c" stroke-width=".9" stroke-linejoin="round"/>';});
+        [38,46,74,82].forEach(function(sx,k){v+='<path d="M'+(o+sx)+' '+(ry(sx)+3)+'v'+(10+k%2*4)+'m-2 0l2-4 2 4" stroke="#c9a66b" stroke-width="1.500" fill="none"/>';});
+        v+='<path d="'+cv+'" fill="none" stroke="#a5814a" stroke-width="10"/><path d="'+cv+'" fill="none" stroke="#d9ba82" stroke-width="8"/>';
+        for(var sx=3;sx<120;sx+=7)v+='<path d="M'+(o+sx-2.500)+' '+(ry(sx)+4)+'l5-8" stroke="#a5814a" stroke-width="1.500" stroke-linecap="round"/>';
+        v+='<g transform="translate('+(o+60)+' 17)"><path d="M-3 1c-7-3-12 0-14 4 6 2 11 0 14-4zM3 1c7-3 12 0 14 4-6 2-11 0-14-4z" fill="#4f7d4a"/><circle cy="4" r="7" fill="#e08a2e"/><circle cx="-2" cy="2" r="1.800" fill="#fff" fill-opacity=".35"/><path d="M-2-3l2 2 2-2" stroke="#3f6b3c" stroke-width="1.600" fill="none" stroke-linecap="round"/></g>';}
       g.innerHTML=v+'</svg>';}return;}
   if(!on){if(g)g.remove();return;}
   if(!g){g=document.createElement('div');g.id='xgar';g.dataset.k='x';g.setAttribute('aria-hidden','true');document.body.insertBefore(g,document.body.firstChild);}
@@ -1715,9 +1747,17 @@ function xmasDeco(){var on=isXmas(),ny=!on&&osoDeco(),g=document.getElementById(
     svg+='<g transform="translate('+(x+40)+' 13)"><path d="M0 0c-6-1-11 2-13 6c5 1 9-1 13-6zM0 0c6-1 11 2 13 6c-5 1-9-1-13-6zM0 0c-2 4-1 9 2 12c1-5 0-9-2-12z" fill="#4f7d4a"/>'+
       [[-3,6],[2,7],[-1,10],[4,11],[-5,10],[1,14],[6,8]].map(function(b){return '<circle cx="'+b[0]+'" cy="'+b[1]+'" r="2.4" fill="#c8362b"/><circle cx="'+(b[0]-.7)+'" cy="'+(b[1]-.8)+'" r=".7" fill="#fff" fill-opacity=".5"/>';}).join('')+'</g>';
     [[14,5.6],[27,9.5],[54,9.5],[67,5.6]].forEach(function(b,j){svg+='<g class="bulb b'+((i+j)%3)+'"><circle cx="'+(x+b[0])+'" cy="'+(b[1]+5)+'" r="6" fill="#ffd98a" fill-opacity=".28"/><circle cx="'+(x+b[0])+'" cy="'+(b[1]+5)+'" r="2.3" fill="#fff4d2"/></g>';});}
-  g.innerHTML=svg+'</svg>';
-  if(!sn&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){sn=document.createElement('div');sn.id='xsnow';sn.setAttribute('aria-hidden','true');var h='';
-    for(var k=0;k<16;k++){h+='<i style="left:'+((k*37+11)%100)+'%;animation-duration:'+(9+(k*7)%9)+'s;animation-delay:-'+((k*5)%17)+'s;font-size:'+(6+(k*3)%7)+'px">●</i>';}sn.innerHTML=h;document.body.appendChild(sn);}}
+  g.innerHTML=svg+'</svg>';}
+function snowDeco(n){if(!n||document.getElementById('xsnow')||window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var sn=document.createElement('div'),h='';sn.id='xsnow';sn.dataset.n=n;sn.setAttribute('aria-hidden','true');
+  for(var k=0;k<n;k++)h+='<i style="left:'+((k*37+11)%100)+'%;animation-duration:'+(9+(k*7)%9)+'s;animation-delay:-'+((k*5)%17)+'s;font-size:'+(6+(k*3)%7)+'px">●</i>';sn.innerHTML=h;document.body.appendChild(sn);}
+/* Vorschau nur in der Dev-Version: verstellt ausschließlich die Deko, nie Plan oder Daten */
+var PV=[['Heute',null],['26.12.',11,26],['27.12.',11,27],['28.12.',11,28],['31.12.',11,31],['1.1.',0,1],['4.1.',0,4],['8.1.',0,8]],pvI=0,pvOff=false;
+function pvBar(){if(typeof APP_VERSION==='undefined'||APP_VERSION!=='dev'||pvOff||!S)return;var b=document.getElementById('pvbar');if(!b){b=document.createElement('div');b.id='pvbar';document.body.appendChild(b);}
+  b.innerHTML='<button id="pvp" aria-label="Früher">‹</button><span><small>Vorschau Deko</small><b>'+PV[pvI][0]+'</b></span><button id="pvn" aria-label="Später">›</button><button id="pvx" aria-label="Vorschau schließen">✕</button>';
+  var go=function(k){pvI=(pvI+k+PV.length)%PV.length;var v=PV[pvI],d=kNow();window.__deco=v[1]==null?null:new Date((d.getMonth()>=6?d.getFullYear():d.getFullYear()-1)+(v[1]===0?1:0),v[1],v[2],d.getHours()).getTime();var y=window.scrollY;render();window.scrollTo(0,y);var f=document.getElementById(k<0?'pvp':'pvn');if(f)f.focus({preventScroll:true});};
+  document.getElementById('pvp').onclick=function(){go(-1);};document.getElementById('pvn').onclick=function(){go(1);};
+  document.getElementById('pvx').onclick=function(){pvOff=true;pvI=0;window.__deco=null;b.remove();render();};}
 window.addEventListener('resize',function(){if(document.getElementById('xgar')){document.getElementById('xgar').remove();xmasDeco();}});
 /* Ōsōji: freiwilliges großes Reinemachen zwischen den Jahren (27.12. bis 6.1.), ohne Druck */
 var OSO=[['Genkan','Eingang und Schuhregal: Was nicht täglich gebraucht wird, darf woandershin oder gehen.'],['Kühlschrank','Einmal auswischen und alles Abgelaufene weg.'],['Papier','Post, Zettel und Quittungen vom Jahr sortieren: ablegen oder weg.'],['Kleiderschrank','Fünf Teile raus, die du dieses Jahr nicht getragen hast.'],['Ein Eckle','Ein Eckle deiner Wahl, dann ist das Jahr sauber.']];
@@ -1725,7 +1765,6 @@ function osoY(){var d=kNow();return d.getMonth()===11?d.getFullYear():d.getFullY
 function osoTime(){var d=kNow();return d.getMonth()===11&&d.getDate()>=27||d.getMonth()===0&&d.getDate()<=6;}
 function oso(){var y=osoY();if(!S.oso||S.oso.y!==y)S.oso={y:y,done:{}};return S.oso;}
 function osoCount(){return Object.keys(oso().done).length;}
-function osoDeco(){var d=kNow();return !!(S&&S.oso&&S.oso.on&&S.oso.y===osoY()&&(d.getMonth()===11&&d.getDate()>=27||d.getMonth()===0&&d.getDate()<=7));}
 function osoStamp(){var o=oso();if(!o.on||o.stamped||osoCount()<3)return false;o.stamped=true;S.stamps=S.stamps||[];
   S.stamps.push({advent:true,room:'Ōsōji '+o.y,method:'oso',round:S.round,at:kNow().toISOString(),out:Object.keys(o.done).reduce(function(x,k){return x+(o.done[k]||0);},0)});save();return true;}
 function osoHTML(){if(!S||!osoTime())return '';var o=oso(),day=kNow().toISOString().slice(0,10);if(o.on===false||o.hide===day)return '';
@@ -2485,7 +2524,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v40';
+var APP_VERSION='kk-v41';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
