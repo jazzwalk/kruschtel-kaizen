@@ -1253,7 +1253,7 @@ function festDialog(openId){var cur=openId,draw=function(){var f=fest(),box=$('d
       if(st)b2.scrollTop=st;else if(cur){var c=b2.querySelector('[data-ft="'+cur+'"]');if(c)setTimeout(function(){b2.scrollTop+=c.getBoundingClientRect().top-b2.getBoundingClientRect().top-60;},30);}
     },proBack);};draw();}
 function newsFest(){S.news=(S.news||[]).concat(['fest']);save();
-  dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto;position:relative">'+happs(tines(),'happy')+'<i class="newsfrog">'+GIFTSVG+'</i></div><h3 class="center">Nach em Fescht</h3><p class="center">Geschenke, die nicht gefallen, Berge von Papier, der Baum: '+FEST.length+' kurze Tipps, wohin mit allem nach Weihnachten.</p><p class="soft small center">Bis zum 15. Januar steht jeden Tag einer in „Heute“. Alle zusammen findest du unter Abgabe. Mach nur, was bei dir passt.</p><button class="btn" id="newsgo">Tipps anschauen</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){festDialog();};});}
+  dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto;position:relative">'+happs(tines(),'happy')+'<i class="newsfrog">'+GIFTSVG+'</i></div><h3 class="center">Nach em Fescht</h3><p class="center">Geschenke, die nicht gefallen, Berge von Papier, der Baum: '+FEST.length+' kurze Tipps, wohin mit allem nach Weihnachten.</p><p class="soft small center">Bis zum 15. Januar steht jeden Tag einer in „Heute“. Alle zusammen findest du unter Abgabe. Mach nur, was bei dir passt.</p><p class="soft small center"><b>Außerdem:</b> „Räume ändern“ behält jetzt Stempel, Nussvorrat und alle Listen.</p><button class="btn" id="newsgo">Tipps anschauen</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){festDialog();};});}
 function nutWhenDialog(text,pick){dialog('<div class="center" style="width:72px;margin:0 auto">'+NUTSVG+'</div><h3 class="center">Wann holst du sie raus?</h3><p class="mtask">'+esc(text)+'</p><div class="rsl">'+NUT_WHEN.map(function(w){return '<button class="rsr" data-nw="'+w[0]+'"><b>'+w[1]+'</b></button>';}).join('')+'</div><button class="btn text" data-close>Doch nicht</button>',function(){
   $('dlgbox').querySelectorAll('[data-nw]').forEach(function(b){b.onclick=function(){pick(b.dataset.nw);};});});}
 function nutHTML(){var ns=S.nuts||[];if(!ns.length)return '';var r=ns.filter(nutReady).length,hd=ns.length-r,d=kNow(),jan=d.getMonth()===0&&ns.some(function(n){return n.when==='jan'&&nutReady(n);});
@@ -2485,7 +2485,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v39';
+var APP_VERSION='kk-v40';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
