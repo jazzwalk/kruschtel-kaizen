@@ -1177,7 +1177,23 @@ var KEY='leerraum-v1',S=null,tab='woche',draft=null,orderMode=false,allPortals=f
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function load(){try{var j=localStorage.getItem(KEY);if(j)return migrate(JSON.parse(j));}catch(e){}return null;}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}tauschOut();}
+/* Nuss-Tausch mit Kruschtel-Gaman: gemeinsamer Briefkasten im Browser (gleiche Adresse), sonst per Link #t…
+   box.in = Dinge aus Gaman für die Abgabe-Liste, box.done = hier abgegeben (Gaman hakt sie dann ab) */
+var TKEY='kruschtel-tausch';
+function tauschBox(){var b=null;try{b=JSON.parse(localStorage.getItem(TKEY));}catch(e){}b=b&&typeof b==='object'?b:{};if(!Array.isArray(b['in']))b['in']=[];if(!b.done||typeof b.done!=='object')b.done={};return b;}
+function tauschPut(b){try{localStorage.setItem(TKEY,JSON.stringify(b));}catch(e){}}
+function tauschOut(){if(!S||!S.give||!S.give.some(function(g){return g.gid;}))return;var b=tauschBox();S.give.forEach(function(g){if(!g.gid)return;if(g.done)b.done[g.gid]=1;else delete b.done[g.gid];});tauschPut(b);}
+function tauschAdd(items){S.gids=S.gids||[];var n=0,last='';items.forEach(function(x){if(!x||typeof x.t!=='string'||typeof x.id!=='string'||!x.t.trim())return;var id=x.id.slice(0,60);if(S.gids.indexOf(id)>=0)return;S.gids.push(id);n++;last=x.t.trim().slice(0,60);
+    S.give.unshift({id:Date.now()+n,t:last,cat:GIVE_CATS.some(function(c){return c[0]===x.c;})?x.c:'so',how:'spenden',done:false,room:'',to:'',kl:false,gid:id,gf:typeof x.f==='string'?x.f.slice(0,60):''});});
+  if(n){save();if(tab==='abgabe'&&$('dlg').hidden){var y=window.scrollY;renderGive();window.scrollTo(0,y);}toast(n===1?'Aus Gaman: „'+(last.length>18?last.slice(0,17)+'…':last)+'“ in Abgabe':n+' Dinge aus Gaman in Abgabe');}return n;}
+function tauschIn(){if(!S||draft)return;var b=tauschBox();if(!b['in'].length)return;var it=b['in'];tauschAdd(it);b=tauschBox();b['in']=[];tauschPut(b);}
+function tauschLink(t){var m=String(t||'').match(/#t([A-Za-z0-9_-]{8,})/);if(!m)return null;try{var r=atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);var o=JSON.parse(new TextDecoder().decode(u));return o&&typeof o.t==='string'&&o.t.trim()&&typeof o.id==='string'?o:null;}catch(e){return null;}}
+function tauschCheck(){var o=tauschLink(location.hash);if(!o)return;var href=location.href;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),alone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  dialog('<p class="soft small center">Nuss-Tausch mit Gaman</p><div class="center" style="width:96px;margin:0 auto">'+happs(tines(),'happy')+'</div><h3 class="center">Darf das gehen?</h3><p class="mtask">'+esc(o.t.slice(0,60))+'</p>'+(o.f?'<p class="soft center">Macht Platz für „'+esc(String(o.f).slice(0,60))+'“.</p>':'')+'<button class="btn" id="tsok">Auf die Abgabe-Liste</button>'+(ios&&!alone?'<button class="mini" id="tsh" style="align-self:center;text-align:center">Kurumi liegt bei dir auf dem Home-Bildschirm? Dann Link kopieren und in der App unter Mehr → Geräte und Sicherung → „Einfügen“ einfügen.</button>':'')+'<button class="btn text" data-close>Abbrechen</button>',function(){
+    $('tsok').onclick=function(){if(S&&!draft){if(!tauschAdd([o]))toast('Steht schon auf der Liste');}else{var b=tauschBox();b['in'].push(o);tauschPut(b);toast('Kommt auf die Liste, sobald dein Plan steht');}closeDlg();};
+    if($('tsh'))$('tsh').onclick=function(){copyText(href,'Link kopiert. Jetzt in der App einfügen.');};});}
 /* Erste Schritte: drei Hinweise von Kurumi beim ersten Mal */
 function coachRun(){var steps=[{q:'#tdone,#tmore',t:'Hier hakst du die Aufgabe von heute ab. Eine am Tag reicht völlig.'},{q:'#rskip',t:'Keine Lust auf den Raum? Hier schließt du ihn ab oder wechselst zu einem anderen.'},{q:'.tabs button[data-tab=mehr]',t:'Unter Mehr liegt deine Sicherung. Ab und zu sichern, dann geht nichts verloren.'}],i=0,cur=null,bub=document.createElement('div');
   bub.className='coachb';bub.setAttribute('role','dialog');bub.setAttribute('aria-label','Erste Schritte');document.body.appendChild(bub);
@@ -1219,12 +1235,12 @@ function proDialog(){var draw=function(){var p=pro(),h='<div class="center" styl
 var newsOn=false,newsN=0,newsTot=0;
 function newsPending(){var seen=S.news||[],d=kNow(),r=[];if(seen.indexOf('pro')<0)r.push('pro');
   if(seen.indexOf('advnut')<0&&(d.getMonth()===11||d.getMonth()===0)&&advOpenDoors().length>1)r.push('advnut');
-  if(seen.indexOf('plan')<0)r.push('plan');if(seen.indexOf('fest')<0&&festTime())r.unshift('fest');var st=decoStage();if(seen.indexOf('ny')<0&&st&&st!=='x')r.push('ny');return r;}
+  if(seen.indexOf('plan')<0)r.push('plan');if(seen.indexOf('fest')<0&&festTime())r.unshift('fest');var st=decoStage();if(seen.indexOf('ny')<0&&st&&st!=='x')r.push('ny');if(seen.indexOf('tausch')<0)r.push('tausch');return r;}
 function newsCheck(){if(!S||S.finished||!S.coach||!$('dlg').hidden||document.querySelector('.coachb'))return;
   var pend=newsPending();if(!pend.length){newsOn=false;return;}
   if(document.querySelector('.toast.undo')){setTimeout(newsCheck,1500);return;}
   if(!newsOn){newsOn=true;newsN=0;newsTot=pend.length;}
-  newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,plan:newsPlan,fest:newsFest,ny:newsNy})[pend[0]]();
+  newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,plan:newsPlan,fest:newsFest,ny:newsNy,tausch:newsTausch})[pend[0]]();
   var box=$('dlgbox'),eb=box.querySelector('p'),cl=box.querySelector('[data-close]'),more=pend.length>1;
   if(newsTot>1)eb.textContent='Neu bei Kurumi, '+newsN+' von '+newsTot;
   cl.textContent=more?'Weiter':'Fertig';
@@ -1262,6 +1278,8 @@ function festDialog(openId){var cur=openId,draw=function(){var f=fest(),box=$('d
       if($('festoff'))$('festoff').onclick=function(){f.off=true;save();closeDlg();toast('Du findest die Tipps weiter unter Abgabe.');};
       if(st)b2.scrollTop=st;else if(cur){var c=b2.querySelector('[data-ft="'+cur+'"]');if(c)setTimeout(function(){b2.scrollTop+=c.getBoundingClientRect().top-b2.getBoundingClientRect().top-60;},30);}
     },proBack);};draw();}
+function newsTausch(){S.news=(S.news||[]).concat(['tausch']);save();
+  dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto;position:relative">'+happs(tines(),'happy')+'<i class="newsfrog">'+NUTSVG+'</i></div><h3 class="center">Nuss-Tausch mit Gaman</h3><p class="center">Kruschtel-Gaman ist Kurumis zweite App, sie bremst Spontankäufe. Zieht dort etwas Neues ein, schickst du mit einem Tipp das Alte hierher auf die Abgabe-Liste.</p><p class="soft small center">Gibst du es hier ab, hakt Gaman es ab, wenn beide Apps im selben Browser laufen. Ohne Gaman ändert sich für dich nichts.</p><a class="btn" href="https://jazzwalk.github.io/kruschtel-gaman/" target="_blank" rel="noopener">Gaman anschauen</a><button class="btn text" data-close>Fertig</button>');}
 function newsNy(){S.news=(S.news||[]).concat(['ny']);save();
   dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto">'+happs(tines(),'happy')+'</div><h3 class="center">Kurumi feiert Neujahr</h3><p class="center">Bis zum 7. Januar schmückt Kurumi japanisch: oben hängt ein Strohseil, das Glück ins Haus lässt, im Raum steht bald ein Kadomatsu aus Bambus und Kiefer.</p><p class="soft small center">An Silvester gibt es Feuerwerk, an Neujahr den ersten Sonnenaufgang. Du musst nichts tun, nur gucken.</p><button class="btn" data-close>Fertig</button>');}
 function newsFest(){S.news=(S.news||[]).concat(['fest']);save();
@@ -1439,7 +1457,7 @@ function renderSetup(){
   if($('go'))$('go').onclick=function(){
     var rooms=d.rooms.filter(function(r){return r.on;}).map(function(r){return {id:r.id,name:r.name,big:r.big,custom:!!r.custom};});
     var old=S;S=newState(rooms,d.methods.slice(),d.seed,d.pace);var hasKl=rooms.some(function(r){return r.id==='kl';});S.kellerPos=d.kellerPos;S.lager=hasKl&&d.lager;S.plan=kellerOrder(S.plan,S.kellerPos,S.lager);if(old&&old.klist)S.klist=old.klist;
-    S.news=['pro','advnut','plan','fest','ny'];if(old){S.free=old.free;S.news=old.news||['pro','advnut','plan'];S.pro=old.pro;S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;
+    S.news=['pro','advnut','plan','fest','ny','tausch'];if(old){S.free=old.free;S.news=old.news||['pro','advnut','plan'];S.pro=old.pro;S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;
       var own=['v','seed','rooms','methods','plan','week','pace','started','finished','kellerPos','lager','paused','pauseUntil','outPrev','news','mq'];Object.keys(old).forEach(function(k){if(own.indexOf(k)<0&&old[k]!==undefined)S[k]=old[k];});}
     if(d.mq)S.mq=d.mq;else if(old&&old.mq)S.mq=old.mq;draft=null;save();tab='woche';render();
   };
@@ -2406,7 +2424,7 @@ function renderGive(){
   h+='<section class="panel">'+giveForm()+'</section>';
   if(S.give.length){
     h+='<ul class="give">';
-    S.give.forEach(function(g,i){h+='<li class="'+(g.done?'done':'')+'"><button class="c" data-gd="'+i+'" aria-pressed="'+g.done+'" aria-label="Abgegeben">'+TICK+'</button><span class="tt">'+esc(g.t)+'<small>'+catName(g.cat)+', '+howName(g.how)+(g.room?', aus '+esc(g.room):'')+(g.to&&placeById(g.to)?', <span class="to">zu '+esc(placeById(g.to).name)+'</span>':'')+(g.kl&&!g.done?', <span class="to">wartet im Keller</span>':'')+'</small></span><button class="del" data-gx="'+i+'" aria-label="Löschen">✕</button></li>';});
+    S.give.forEach(function(g,i){h+='<li class="'+(g.done?'done':'')+'"><button class="c" data-gd="'+i+'" aria-pressed="'+g.done+'" aria-label="Abgegeben">'+TICK+'</button><span class="tt">'+esc(g.t)+'<small>'+catName(g.cat)+', '+howName(g.how)+(g.room?', aus '+esc(g.room):'')+(g.to&&placeById(g.to)?', <span class="to">zu '+esc(placeById(g.to).name)+'</span>':'')+(g.kl&&!g.done?', <span class="to">wartet im Keller</span>':'')+(g.gid?', <span class="to">'+(g.gf?'macht Platz für „'+esc(g.gf)+'“':'aus Gaman')+'</span>':'')+'</small></span><button class="del" data-gx="'+i+'" aria-label="Löschen">✕</button></li>';});
     h+='</ul>';
   }
   var plinkHTML=function(p){return '<a class="plink" href="'+p.url+'" target="_blank" rel="noopener"><b>'+esc(p.name)+'</b><span>'+esc(p.desc)+'</span><i>'+p.how.map(howName).join(', ')+'</i></a>';};
@@ -2524,7 +2542,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v41';
+var APP_VERSION='kk-v42';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
@@ -2608,6 +2626,7 @@ function renderMore(){
   $('exp').onclick=function(){doBackup(function(){if(tab==='mehr'){var y=window.scrollY;renderMore();window.scrollTo(0,y);}});};
   $('imp').onclick=function(){dialog('<h3>Sicherung einfügen</h3><p class="soft small">Sicherung oder Umzugs-Link einfügen. Der aktuelle Stand wird ersetzt.</p><textarea id="it"></textarea><div class="row"><button class="btn line" data-close>Abbrechen</button><button class="btn" id="ok">Laden</button></div>',function(){
     $('ok').onclick=function(){var v=$('it').value,p=txPayload(v),fin=function(o){S=migrate(o);save();applyTheme();closeDlg();tab='woche';render();toast('Sicherung geladen');},bad=function(){toast('Das ist keine Kruschtel-Kaizen-Sicherung.');};
+      var tl=tauschLink(v);if(tl&&S){closeDlg();if(!tauschAdd([tl]))toast('Steht schon auf der Liste');return;}
       if(p){unpackState(p).then(fin,bad);return;}try{var o=JSON.parse(v);if(!o.plan||!o.rooms||!o.methods)throw 0;fin(o);}catch(e){bad();}};});};
 }
 
@@ -2633,13 +2652,13 @@ document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function
 function render(){
   applyTheme();xmasDeco();
   if(!S&&!draft){startSetup();return;}
-  $('tabs').hidden=!!draft;
+  $('tabs').hidden=!!draft;if(S&&!draft)setTimeout(tauschIn,60);
   if(draft)return renderSetup();
   document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===(tab==='feedback'?'mehr':tab));});
   if(tab==='plan')renderPlan();else if(tab==='kalender')renderCal();else if(tab==='abgabe')renderGive();else if(tab==='mehr')renderMore();else if(tab==='feedback')renderFeedback();else renderWeek();
 }
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-bz]');if(t&&S)bonsaiDialog();});
-S=load();render();txCheck();setTimeout(checkReturn,700);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(checkReturn,300);});
+S=load();render();txCheck();tauschCheck();setTimeout(checkReturn,700);document.addEventListener('visibilitychange',function(){if(!document.hidden){setTimeout(checkReturn,300);tauschIn();}});window.addEventListener('hashchange',function(){txCheck();tauschCheck();});window.addEventListener('storage',function(e){if(e.key===TKEY)tauschIn();});
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){var hadSW=!!navigator.serviceWorker.controller,shown=false;
