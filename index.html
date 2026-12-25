@@ -991,13 +991,24 @@ var SEASON=[
  ['Vor Weihnachten Platz schaffen, bevor Neues kommt. Spielzeug jetzt spenden, Sozialkaufhäuser freuen sich.','Eins rein, eins raus gilt auch für Wunschzettel: Was darf für jedes neue Geschenk gehen?','Wintersachen hervorholen und gleich prüfen: Passt es noch, ist es noch warm?'],
  ['Weihnachtsdeko beim Aufhängen sortieren: Kaputtes und Ungeliebtes gleich aussortieren.','Geschenkpapier, Bänder und Tüten: nur so viel behalten, wie in eine Kiste passt.','Zwischen den Jahren: ein Raum, ein Nachmittag, und du startest leichter ins neue Jahr.']];
 function seasonTip(d,n){d=d||new Date();var m=d.getMonth(),a=SEASON[m];return {text:a[((n||0)%a.length+a.length)%a.length],season:MONTHS[m],own:false};}
-function tipFor(s,n,now){var d=now||new Date(),k=Math.floor(d.getTime()/86400000)+(n||0);
-  /* jeder 6. Tipp passt zur Jahreszeit, jeder 4. der übrigen zum Aufräumtyp, sonst die große Sammlung */
-  if(k%6===0)return seasonTip(d,Math.floor(k/6));
-  /* gemischte Reihenfolge pro Person und Runde, gezählt ab dem Starttag: jeder Tipp kommt einmal, dann wird neu gemischt */
-  var J=function(x){return x-Math.floor(x/6)-1;},k0=Math.floor(new Date((s&&s.started)||0).getTime()/86400000),j=J(k)-J(k0),sd=hash('tips|'+((s&&s.started)||'kk'));
-  var m=function(a,i,o){var n=a.length,c=Math.floor(i/n),r=rng(sd+(o||0)+c*7919),b=a.slice();for(var x=n-1;x>0;x--){var y=Math.floor(r()*(x+1)),t=b[x];b[x]=b[y];b[y]=t;}return b[((i%n)+n)%n];};
-  if(s&&s.cb&&CB[s.cb]){if(((j%4)+4)%4===0)return {text:m(CB[s.cb].tips,Math.floor(j/4),1),own:true};return {text:m(TIPS,j-Math.floor(j/4)-1),own:false};}return {text:m(TIPS,j),own:false};}
+/* Echte Zufallstipps: jeder Tipp kommt einmal dran, bevor sich einer wiederholt. S.tip = {day,p,i,seen:{t,c,s<Monat>}}, seen als Hex-Bitmaske */
+function maskHas(m,i){return !!(parseInt((m||'')[i>>2]||'0',16)&(1<<(i&3)));}
+function maskAdd(m,i){m=m||'';while(m.length<=(i>>2))m+='0';var k=i>>2;return m.slice(0,k)+(parseInt(m[k],16)|(1<<(i&3))).toString(16)+m.slice(k+1);}
+function drawIdx(n,m,avoid){var f=[];for(var i=0;i<n;i++)if(!maskHas(m,i))f.push(i);var fresh=!f.length;if(fresh)for(i=0;i<n;i++)if(i!==avoid||n<2)f.push(i);return {i:f[Math.floor(Math.random()*f.length)],fresh:fresh};}
+function tipPool(s,p,d){return p==='t'?TIPS:p==='c'?(s&&s.cb&&CB[s.cb]?CB[s.cb].tips:null):p==='s'+d.getMonth()?SEASON[d.getMonth()]:null;}
+function dayKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function tipFor(s,step,now){var d=now||new Date(),T=s.tip=s.tip||{seen:{}},a=T.p&&tipPool(s,T.p,d);T.seen=T.seen||{};
+  if(step||T.day!==dayKey(d)||!a||a[T.i]==null){var r=Math.random(),p=r<.16&&T.p!=='s'+d.getMonth()?'s'+d.getMonth():r<.4&&s.cb&&CB[s.cb]?'c':'t';a=tipPool(s,p,d);
+    var g=drawIdx(a.length,T.seen[p],T.p===p?T.i:-1);
+    /* kleine Töpfe leer: große Sammlung nehmen; ist auch die durch, beginnt alles von vorn */
+    if(g.fresh&&p!=='t'){p='t';a=TIPS;g=drawIdx(a.length,T.seen.t,T.p==='t'?T.i:-1);}if(g.fresh)T.seen={};
+    T.seen[p]=maskAdd(g.fresh?'':T.seen[p],g.i);Object.keys(T.seen).forEach(function(k){if(k[0]==='s'&&k!=='s'+d.getMonth())delete T.seen[k];});
+    T.p=p;T.i=g.i;T.day=dayKey(d);s.tip=T;}
+  return {text:a[T.i],own:T.p==='c',season:T.p[0]==='s'?MONTHS[d.getMonth()]:undefined};}
+/* Zufällige Wahl für den Tag: bleibt den Tag über gleich, zeigt erst alle anderen, bevor sich etwas wiederholt */
+function dayPick(o,ids,now){var k=dayKey(now);if(!ids.length)return null;if(o.pick&&o.pick.d===k&&ids.indexOf(o.pick.id)>=0)return o.pick.id;
+  o.shown=(o.shown||[]);var f=ids.filter(function(x){return o.shown.indexOf(x)<0;});if(!f.length){var last=o.pick&&o.pick.id;o.shown=[];f=ids.filter(function(x){return x!==last;});if(!f.length)f=ids;}
+  var id=f[Math.floor(Math.random()*f.length)];o.shown.push(id);o.pick={d:k,id:id};return id;}
 var GIVE_CATS=[['kl','Kleidung & Schuhe'],['bm','Bücher & Medien'],['sp','Spielzeug'],['hm','Haushalt & Möbel'],['el','Elektro'],['so','Sonstiges']];
 var GIVE_HOW=[['spenden','Spenden'],['verschenken','Verschenken'],['verkaufen','Verkaufen']];
 var PORTALS=[
@@ -1551,7 +1562,7 @@ function spotsDialog(i){
 var photoWeek=null,WK=null,tipN=0,openSpots=false,openTip=false,openAll=false,miniN=0,miniTimer=null;
 var ACORN='<svg viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="15" cy="18" rx="8" ry="9" fill="#e0a43a"/><path d="M6 13q9-8 18 0v-2.5q-9-7-18 0z" fill="#9a6a4e"/><path d="M15 4v3.5" stroke="#9a6a4e" stroke-width="2" stroke-linecap="round"/></svg>';
 function tipBox(step){
-  tipN+=step;var t=tipFor(S,tipN),b=$('tipbox');if(!b)return;var cb=S.cb&&CB[S.cb];
+  var b=$('tipbox');if(!b)return;var t=tipFor(S,step,kNow());save();var cb=S.cb&&CB[S.cb];
   b.innerHTML='<section class="tipc tipday" aria-live="polite"><button class="tnext" id="tipnext" aria-label="Nächster Tipp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+ACORN+'<div><h4>Kurumis Tipp<span>'+(t.own?'für '+cb.name:t.season?'für den '+t.season:'')+'</span></h4><p>'+esc(t.text)+'</p><div class="acts">'+(cb?'':'<button id="tipquiz">Welcher Aufräumtyp bin ich?</button>')+(S.mq?'':'<button id="tipmq">Welche Methode passt zu mir?</button>')+'</div></div></section>';
   $('tipnext').onclick=function(){openTip=true;tipBox(1);};
   if($('tipquiz'))$('tipquiz').onclick=function(){quiz();};
@@ -1863,7 +1874,7 @@ function proAll(){return PRO.concat(pro().own);}
 function proById(id){return proAll().filter(function(x){return x.id===id;})[0];}
 function proNext(id){var e=pro().sel[id],t=proById(id);if(!e||!t)return null;var n=e.last?addMonths(e.last,t.m):new Date(0);if(e.snz&&Date.parse(e.snz)>n)n=new Date(e.snz);return n;}
 function proDue(){var now=kNow();return Object.keys(pro().sel).filter(function(id){var n=proNext(id);return n&&n<=now;});}
-function proToday(){var d=proDue();if(!d.length)return null;d.sort();var k=Math.floor(d0(kNow())/DAY);return d[k%d.length];}
+function proToday(){var d=proDue();if(!d.length)return null;return dayPick(pro(),d,kNow());}
 function proMonths(m){return m===1?'jeden Monat':m===12?'einmal im Jahr':'alle '+m+' Monate';}
 function proDate(d){return d.getDate()+'.'+(d.getMonth()+1)+'.'+(d.getFullYear()!==kNow().getFullYear()?d.getFullYear():'');}
 function proStamp(){var p=pro();if(p.stamped||p.n<5)return false;p.stamped=true;S.stamps=S.stamps||[];S.stamps.push({advent:true,room:'Aufschieberle',method:'kaeru',round:S.round,at:kNow().toISOString(),out:0});save();return true;}
@@ -1896,7 +1907,7 @@ var FEST=[
 function festTime(){var d=kNow();return d.getMonth()===11&&d.getDate()>=25||d.getMonth()===0&&d.getDate()<=15;}
 function fest(){var y=osoY();if(!S.fest||S.fest.y!==y)S.fest={y:y,done:{},leaf:{}};return S.fest;}
 function festOpen(){var f=fest(),d=kNow(),jan=d.getMonth()===0;return FEST.filter(function(t){return !f.done[t.id]&&(!t.ab||jan&&d.getDate()>=t.ab[1]);});}
-function festToday(){var o=festOpen();if(!o.length)return null;var b=o.filter(function(t){return t.id==='baum'})[0];if(b&&kNow().getDate()>=5)return b;return o[Math.floor(d0(kNow())/DAY)%Math.min(3,o.length)];}
+function festToday(){var o=festOpen();if(!o.length)return null;var b=o.filter(function(t){return t.id==='baum'})[0];if(b&&kNow().getDate()>=5)return b;var id=dayPick(fest(),o.map(function(t){return t.id;}),kNow());return o.filter(function(t){return t.id===id;})[0];}
 function adv(){var y=kNow().getFullYear()-(kNow().getMonth()===0?1:0);if(!S.adv||S.adv.y!==y)S.adv={y:y,done:{},stamped:false};return S.adv;}
 function advCount(){var a=adv(),n=Object.keys(a.done).length;Object.keys(a.later||{}).forEach(function(k){if(a.done[k]==null&&a.later[k]!=='b')n++;});return n;}
 /* Alle offenen Türchen auf einmal in den Nussvorrat (zählt nicht für den Stempel) */
@@ -2542,7 +2553,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v42';
+var APP_VERSION='kk-v43';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
