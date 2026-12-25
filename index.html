@@ -367,6 +367,13 @@ html[data-theme=dark] .lantern{opacity:1}
 .wkl i{font-style:normal;color:var(--soft)}
 .wkl em{font-style:normal;font-size:13px;font-weight:600;color:var(--soft);border:1px solid var(--hair);border-radius:999px;padding:0 7px}
 .wkl li.now>b{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.nutrow.fest{box-shadow:inset 0 0 0 1.5px #c8483c}
+.festl .sub{margin:20px 0 8px;font-weight:600}
+.festl .acc>summary{font-family:var(--sans);font-size:15px;line-height:1.35}.festl .acc>summary:after{margin-left:auto}
+.festl .acc+.acc{border-top:1px solid var(--hair)}
+.festl .accb p{margin:0 0 12px;font-size:15px;line-height:1.5}
+.festb{display:flex;flex-direction:column;gap:8px}.festb .btn{margin:0}
+.fok{color:#6f9a4e;font-weight:700}
 .door.lock{opacity:.4;cursor:default}
 .doorbig{width:84px;height:84px;margin:0 auto;border-radius:16px;display:grid;place-items:center;background:#b8392c;color:#faf3ea;font-family:var(--serif);font-size:38px;animation:dooropen .7s cubic-bezier(.2,1.4,.4,1)}
 @keyframes dooropen{from{transform:perspective(300px) rotateY(-85deg);opacity:.2}}
@@ -1202,12 +1209,12 @@ function proDialog(){var draw=function(){var p=pro(),h='<div class="center" styl
 var newsOn=false,newsN=0,newsTot=0;
 function newsPending(){var seen=S.news||[],d=kNow(),r=[];if(seen.indexOf('pro')<0)r.push('pro');
   if(seen.indexOf('advnut')<0&&(d.getMonth()===11||d.getMonth()===0)&&advOpenDoors().length>1)r.push('advnut');
-  if(seen.indexOf('plan')<0)r.push('plan');return r;}
+  if(seen.indexOf('plan')<0)r.push('plan');if(seen.indexOf('fest')<0&&festTime())r.unshift('fest');return r;}
 function newsCheck(){if(!S||S.finished||!S.coach||!$('dlg').hidden||document.querySelector('.coachb'))return;
   var pend=newsPending();if(!pend.length){newsOn=false;return;}
   if(document.querySelector('.toast.undo')){setTimeout(newsCheck,1500);return;}
   if(!newsOn){newsOn=true;newsN=0;newsTot=pend.length;}
-  newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,plan:newsPlan})[pend[0]]();
+  newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,plan:newsPlan,fest:newsFest})[pend[0]]();
   var box=$('dlgbox'),eb=box.querySelector('p'),cl=box.querySelector('[data-close]'),more=pend.length>1;
   if(newsTot>1)eb.textContent='Neu bei Kurumi, '+newsN+' von '+newsTot;
   cl.textContent=more?'Weiter':'Fertig';
@@ -1230,6 +1237,23 @@ function weekPlanDialog(){var draw=function(){var w=S.plan[S.week],fr=S.free||[]
     },function(){tPick=null;var y=window.scrollY;render();window.scrollTo(0,y);});};draw();}
 function newsPlan(){S.news=(S.news||[]).concat(['plan']);save();
   dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto">'+happs(tines(),'happy')+'</div><h3 class="center">Deine Woche, dein Plan</h3><p class="center">Du kannst jetzt selbst festlegen, an welchem Tag du was machst, zum Beispiel montags den Schrank und samstags die große Aufgabe. Und du kannst freie Tage einstellen, an denen Kurumi nichts vorschlägt.</p><p class="soft small center">Ohne Einteilung verteilt Kurumi die Aufgaben wie bisher selbst. Du findest es ganz oben im Plan-Tab und in der Heute-Karte unter „Woche einteilen“.</p><button class="btn" id="newsgo">Woche einteilen</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){weekPlanDialog();};});}
+var GIFTSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="1.5" fill="#c8483c"/><rect x="3" y="7.5" width="18" height="4" rx="1.2" fill="#d9685c"/><path d="M12 7.5v13" stroke="#f4d58d" stroke-width="2.4"/><path d="M12 7.3C9 7.3 6.8 6 7.3 4.3 7.9 2.500 11 3.600 12 7.300 13 3.600 16.100 2.500 16.700 4.300 17.200 6 15 7.300 12 7.300z" fill="none" stroke="#e0b04a" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+function festHTML(){if(!S||!festTime())return '';var f=fest();if(f.off||f.hide===kNow().toISOString().slice(0,10))return '';var t=festToday();if(!t)return '';
+  return '<button class="nutrow fest" id="festgo"><i>'+GIFTSVG+'</i><span><b>Nach em Fescht</b><small>'+esc(t.t)+'</small></span><span class="arr" aria-hidden="true">›</span></button>';}
+function festDialog(openId){var cur=openId,draw=function(){var f=fest(),box=$('dlgbox'),st=!$('dlg').hidden&&box.querySelector('.festl')?box.scrollTop:0,n=FEST.filter(function(t){return f.done[t.id];}).length;
+    var h='<div class="center" style="width:64px;margin:0 auto">'+GIFTSVG+'</div><h3 class="center">Nach em Fescht 後の祭り</h3><p class="soft small center">In Japan sagt man „ato no matsuri“, nach dem Fest, wenn etwas zu spät kommt. Hier kommt nix zu spät: Such dir raus, was bei dir rumliegt. '+(n?n+' von '+FEST.length+' erledigt.':'')+'</p><div class="festl">';
+    FEST_CATS.forEach(function(c){h+='<p class="sub">'+c[1]+'</p><div class="accs">'+FEST.filter(function(t){return t.c===c[0];}).map(function(t){var ok=f.done[t.id];
+      return '<details class="acc" data-ft="'+t.id+'"'+(cur===t.id?' open':'')+'><summary>'+(ok?'<span class="fok" aria-label="erledigt">✓</span>':'')+esc(t.t)+'</summary><div class="accb"><p>'+esc(t.x)+'</p><div class="festb"><button class="btn'+(ok?' line':'')+'" data-fk="'+t.id+'">'+(ok?'Doch noch offen':'Erledigt')+'</button>'+(t.g&&!ok?'<button class="btn line" data-fg="'+t.id+'">Auf die Abgabe-Liste</button>':'')+'</div></div></details>';}).join('')+'</div>';});
+    h+='</div><p class="soft small" style="margin-top:14px">Die Tonnen sind je nach Stadt etwas anders. Im Zweifel gilt der Abfallkalender bei dir vor Ort.</p><button class="btn" data-close>Fertig</button>'+(tab==='woche'&&!f.off?'<button class="btn text" id="festoff">In „Heute“ nicht mehr zeigen</button>':'');
+    dialog(h,function(){var b2=$('dlgbox');
+      b2.querySelectorAll('[data-ft]').forEach(function(x){x.ontoggle=function(){if(x.open)cur=x.dataset.ft;else if(cur===x.dataset.ft)cur=null;};});
+      b2.querySelectorAll('[data-fk]').forEach(function(b){b.onclick=function(){var id=b.dataset.fk;if(f.done[id])delete f.done[id];else{f.done[id]=1;cur=null;if(!f.leaf[id]){f.leaf[id]=1;bzLeaf(1);}FX.small();toast('Furt demit!');}save();draw();};});
+      b2.querySelectorAll('[data-fg]').forEach(function(b){b.onclick=function(){dialog('<h3>Auf die Abgabe-Liste</h3>'+giveForm()+'<button class="btn text" id="fgb">Zurück zu den Tipps</button>',function(){bindGiveForm(function(){festDialog(cur);});$('fgb').onclick=function(){festDialog(cur);};$('gt').focus();},proBack);};});
+      if($('festoff'))$('festoff').onclick=function(){f.off=true;save();closeDlg();toast('Du findest die Tipps weiter unter Abgabe.');};
+      if(st)b2.scrollTop=st;else if(cur){var c=b2.querySelector('[data-ft="'+cur+'"]');if(c)setTimeout(function(){b2.scrollTop+=c.getBoundingClientRect().top-b2.getBoundingClientRect().top-60;},30);}
+    },proBack);};draw();}
+function newsFest(){S.news=(S.news||[]).concat(['fest']);save();
+  dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto;position:relative">'+happs(tines(),'happy')+'<i class="newsfrog">'+GIFTSVG+'</i></div><h3 class="center">Nach em Fescht</h3><p class="center">Geschenke, die nicht gefallen, Berge von Papier, der Baum: '+FEST.length+' kurze Tipps, wohin mit allem nach Weihnachten.</p><p class="soft small center">Bis zum 15. Januar steht jeden Tag einer in „Heute“. Alle zusammen findest du unter Abgabe. Mach nur, was bei dir passt.</p><button class="btn" id="newsgo">Tipps anschauen</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){festDialog();};});}
 function nutWhenDialog(text,pick){dialog('<div class="center" style="width:72px;margin:0 auto">'+NUTSVG+'</div><h3 class="center">Wann holst du sie raus?</h3><p class="mtask">'+esc(text)+'</p><div class="rsl">'+NUT_WHEN.map(function(w){return '<button class="rsr" data-nw="'+w[0]+'"><b>'+w[1]+'</b></button>';}).join('')+'</div><button class="btn text" data-close>Doch nicht</button>',function(){
   $('dlgbox').querySelectorAll('[data-nw]').forEach(function(b){b.onclick=function(){pick(b.dataset.nw);};});});}
 function nutHTML(){var ns=S.nuts||[];if(!ns.length)return '';var r=ns.filter(nutReady).length,hd=ns.length-r,d=kNow(),jan=d.getMonth()===0&&ns.some(function(n){return n.when==='jan'&&nutReady(n);});
@@ -1401,7 +1425,8 @@ function renderSetup(){
   if($('go'))$('go').onclick=function(){
     var rooms=d.rooms.filter(function(r){return r.on;}).map(function(r){return {id:r.id,name:r.name,big:r.big,custom:!!r.custom};});
     var old=S;S=newState(rooms,d.methods.slice(),d.seed,d.pace);var hasKl=rooms.some(function(r){return r.id==='kl';});S.kellerPos=d.kellerPos;S.lager=hasKl&&d.lager;S.plan=kellerOrder(S.plan,S.kellerPos,S.lager);if(old&&old.klist)S.klist=old.klist;
-    S.news=['pro','advnut','plan'];if(old){S.free=old.free;S.news=old.news||['pro','advnut','plan'];S.pro=old.pro;S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;}
+    S.news=['pro','advnut','plan','fest'];if(old){S.free=old.free;S.news=old.news||['pro','advnut','plan'];S.pro=old.pro;S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;
+      var own=['v','seed','rooms','methods','plan','week','pace','started','finished','kellerPos','lager','paused','pauseUntil','outPrev','news','mq'];Object.keys(old).forEach(function(k){if(own.indexOf(k)<0&&old[k]!==undefined)S[k]=old[k];});}
     if(d.mq)S.mq=d.mq;else if(old&&old.mq)S.mq=old.mq;draft=null;save();tab='woche';render();
   };
 }
@@ -1419,7 +1444,7 @@ function renderWeek(){
   var h='<div class="head2"><div><span class="wk">'+U().one+' '+(i+1)+' von '+S.plan.length+(S.round>1?', Runde '+S.round:'')+'</span><h1 class="room">'+esc(w.room)+'</h1></div><span class="mrow"><button class="meth m-'+w.method+' mbtn" id="mhow" aria-label="So geht '+m.name+'">'+m.name+' <span aria-hidden="true">ⓘ</span></button>'+(canSetMethod(S,i)?'<button class="pen2" id="mpen" aria-label="Methode für diesen Raum ändern"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 19.5l1-4.2L16 4.8a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.7 18.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M14 6.8l3.2 3.2\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg></button>':'')+'</span></div>';
   h+='<div class="scene" id="scene">'+scene(i,f)+visitorsHTML()+bonsaiOverlay()+wreathHTML()+'</div>';
   if(S.paused){
-    h+='<div style="margin-top:14px">'+adventHTML()+advAfterHTML()+osoHTML()+nutHTML()+proHTML()+'</div><section class="today light" style="margin-top:14px">'+buddyHTML(pick(LINES.pause),'sleepy')+'<p class="tt2">Pausiert seit '+fmtDate(S.paused)+(S.pauseUntil?', bis '+fmtDate(S.pauseUntil):'')+'</p><p class="soft small">Der Plan wartet, deine Haken bleiben. Die Pausentage zählen nicht als „hinterher“.</p>'+(S.pauseUntil?'<button class="btn line" id="pzics2">Erinnerung in den Kalender</button>':'')+'<button class="btn" id="resume">Weitermachen</button></section>';
+    h+='<div style="margin-top:14px">'+adventHTML()+advAfterHTML()+osoHTML()+festHTML()+nutHTML()+proHTML()+'</div><section class="today light" style="margin-top:14px">'+buddyHTML(pick(LINES.pause),'sleepy')+'<p class="tt2">Pausiert seit '+fmtDate(S.paused)+(S.pauseUntil?', bis '+fmtDate(S.pauseUntil):'')+'</p><p class="soft small">Der Plan wartet, deine Haken bleiben. Die Pausentage zählen nicht als „hinterher“.</p>'+(S.pauseUntil?'<button class="btn line" id="pzics2">Erinnerung in den Kalender</button>':'')+'<button class="btn" id="resume">Weitermachen</button></section>';
     $('app').innerHTML=h;bindHow(m);$('resume').onclick=function(){resumePause();renderWeek();toast('Okaeri! Weiter geht\'s.');};bindOso();if($('advgo')||$('advall'))bindAdvent();if($('pzics2'))$('pzics2').onclick=function(){download('kruschtel-pause-ende.ics',pauseIcs(S.pauseUntil));};bindAdvent();$('deerbtn').onclick=function(){say(pick(LINES.pause));};return;
   }
   h+='<div id="todaybox" style="margin-top:14px"></div><div id="tipbox"></div>';
@@ -1579,7 +1604,7 @@ function todayBox(){
   if(furtToday(S)&&openG.length)h='<section class="furt"><h4>Heute ist Furt-Tag!</h4><p>'+openG.length+(openG.length===1?' Ding wartet':' Dinge warten')+' auf die Abgabe: '+openG.slice(0,3).map(function(g){return esc(g.t);}).join(', ')+(openG.length>3?' …':'')+'</p><button class="btn" id="gofurt">Zur Abgabe-Liste</button></section>'+h;
   var mg=weekDone(w)?null:magDue(S,kNow());
   if(mg){var mr=eckRooms(S).filter(function(r){return r.k===mg.k;})[0];h='<section class="furt magn"><h4><i class="mgi">'+MAGSVG+'</i>Kruschtelmagnet: '+esc(mg.t)+'</h4><p>'+(mr&&mr.k!=='_'?esc(mr.room)+'. ':'')+'Hier sammelt sich gern wieder was an. Zwei Minuten freiräumen?</p><div class="row"><button class="btn" id="maggo">Los</button><button class="btn line" id="magno">Heute nicht</button></div></section>'+h;}
-  h=adventHTML()+advAfterHTML()+osoHTML()+nutHTML()+proHTML()+h;
+  h=adventHTML()+advAfterHTML()+osoHTML()+festHTML()+nutHTML()+proHTML()+h;
   if(bkDue())h='<section class="furt bk"><h4>Zeit für eine Sicherung</h4><p>Dein Fortschritt liegt nur auf diesem Handy. Letzte Sicherung: '+bkDate()+'. Kopier sie in eine Notiz, dann geht bei einem Handywechsel nichts verloren.</p><div class="row"><button class="btn" id="bkgo">Jetzt sichern</button><button class="btn line" id="bklater">Später</button></div></section>'+h;
   if(mbDue())h='<section class="furt mbx"><h4>Die Vielleicht-Kiste ist '+mbAge()+' Tage zu</h4><p>'+mb().items.length+(mb().items.length===1?' Ding wartet':' Dinge warten')+' auf deine Entscheidung. Hast du etwas davon vermisst?</p><button class="btn" id="gomb">Kiste aufmachen</button></section>'+h;
   box.innerHTML=h;
@@ -1785,6 +1810,36 @@ function proToday(){var d=proDue();if(!d.length)return null;d.sort();var k=Math.
 function proMonths(m){return m===1?'jeden Monat':m===12?'einmal im Jahr':'alle '+m+' Monate';}
 function proDate(d){return d.getDate()+'.'+(d.getMonth()+1)+'.'+(d.getFullYear()!==kNow().getFullYear()?d.getFullYear():'');}
 function proStamp(){var p=pro();if(p.stamped||p.n<5)return false;p.stamped=true;S.stamps=S.stamps||[];S.stamps.push({advent:true,room:'Aufschieberle',method:'kaeru',round:S.round,at:kNow().toISOString(),out:0});save();return true;}
+/* Nach em Fescht (後の祭り ato no matsuri): Entsorgungs-Tipps vom 25.12. bis 15.1., unabhängig vom Adventskalender. g:1 = passt auf die Abgabe-Liste */
+var FEST_CATS=[['ge','Geschenke'],['ve','Papier und Verpackung'],['de','Baum und Deko'],['re','Küche und Reste']];
+var FEST=[
+ {id:'papier',c:'ve',t:'Geschenkpapier: Was darf ins Altpapier?',x:'Einfaches, unbeschichtetes Papier kommt ins Altpapier. Glänzt es, glitzert es oder fühlt es sich nach Plastik an, gehört es in den Restmüll. Reißtest: Reißt es sauber wie Papier, passt es. Schleifen und Anhänger vorher abmachen.'},
+ {id:'online',c:'ge',t:'Gefällt nicht und online gekauft? Heute noch fragen',x:'Online gilt meistens ein Widerruf von 14 Tagen, gerechnet ab der Lieferung an die Person, die gekauft hat. Das ist nach Weihnachten schnell vorbei. Viele Shops nehmen Geschenke aber freiwillig länger zurück.'},
+ {id:'laden',c:'ge',t:'Im Laden gekauft: Bon suchen und bald hingehen',x:'Umtauschen, nur weil es nicht gefällt, ist im Laden Kulanz. Mit Kassenbon und ungeöffneter Packung klappt es am ehesten. Ist etwas kaputt, hast du dagegen echte Rechte.'},
+ {id:'karton',c:'ve',t:'Kartons flach falten',x:'Flach gefaltet passt viel mehr ins Altpapier. Originalkartons nur aufheben, solange du das Geschenk noch zurückgeben könntest.'},
+ {id:'danke',c:'ge',t:'Danke sagen und loslassen',x:'Ein Geschenk hat seine Aufgabe erfüllt, wenn es überreicht wurde. Die Freude am Schenken bleibt, auch wenn das Ding weiterzieht. Du musst nichts aus schlechtem Gewissen behalten.',g:1},
+ {id:'rest',c:'re',t:'Plätzchen und Reste verteilen',x:'Was ihr in drei Tagen nicht esst, einfrieren oder verschenken: Nachbarn, Kollegen, Besuch. Eine Dose reicht zum Behalten.'},
+ {id:'weiter',c:'ge',t:'Weiterschenken, aber mit Zettel',x:'Kleb einen Zettel dran, von wem es kam. So landet es nächstes Jahr nicht aus Versehen wieder dort. Eine einzige Weiterschenk-Kiste reicht.'},
+ {id:'folie',c:'ve',t:'Styropor und Folien',x:'Verpackungen aus Styropor und Plastik kommen in den Gelben Sack oder die Wertstofftonne. Große Mengen nimmt oft der Wertstoffhof.'},
+ {id:'doppelt',c:'ge',t:'Doppelt oder unpassend: ab auf die Liste',x:'Neu und unbenutzt freut sich jemand anderes darüber. Spenden, verkaufen oder verschenken, am besten noch im Januar, bevor es im Schrank verschwindet.',g:1},
+ {id:'schleife',c:'ve',t:'Tüten und Schleifen: eine Tüte voll reicht',x:'Schöne Geschenktüten, Schleifen und große Bögen kannst du nochmal nehmen. Nimm eine Tüte als Grenze. Was nicht reinpasst, geht.'},
+ {id:'tausch',c:'ge',t:'Eins rein, eins raus',x:'Für jedes neue Teil darf ein altes gehen: neuer Pulli, alter Pulli. Such dir heute nur ein Paar aus.',g:1},
+ {id:'spiel',c:'ge',t:'Spielzeug: Platz für das Neue',x:'Lass Kinder selbst aussuchen, welches alte Spielzeug weiterziehen darf. Nie heimlich wegräumen, das kostet Vertrauen.',g:1},
+ {id:'altger',c:'ge',t:'Neues Gerät da? Das alte darf gehen',x:'Altes Handy, Kopfhörer oder Mixer ist Elektroschrott: zum Wertstoffhof oder zurück in den Handel. Vorher Daten löschen und Akkus rausnehmen, wenn das geht.'},
+ {id:'kugel',c:'de',t:'Kaputte Christbaumkugeln',x:'Zerbrochene Kugeln gehören in den Restmüll, nicht ins Altglas. Scherben vorher in Zeitungspapier wickeln.'},
+ {id:'kette',c:'de',t:'Lichterkette kaputt?',x:'Jetzt beim Abhängen testen. Defekte Ketten sind Elektroschrott und gehören auf den Wertstoffhof, nicht in den Restmüll.'},
+ {id:'deko',c:'de',t:'Deko, die in der Kiste blieb',x:'Was dieses Jahr gar nicht aus der Kiste kam, vermisst nächstes Jahr niemand. Jetzt beim Einpacken gleich aussortieren.',g:1},
+ {id:'kranz',c:'de',t:'Adventskranz zerlegen',x:'Reines Grün kommt in den Biomüll. Draht, Styropor, Schleifen und Deko gehören in den Restmüll, ebenso der ganze Kranz, wenn er sich nicht trennen lässt.'},
+ {id:'kerze',c:'de',t:'Kerzenstummel',x:'Reste kommen ausgekühlt in den Restmüll. Oder du sammelst sie in einem Glas und gießt daraus eine neue Kerze.'},
+ {id:'fett',c:'re',t:'Fett von Gans und Fondue',x:'Nie in den Abfluss, das verstopft die Rohre. Abkühlen lassen, in ein altes Gefäß mit Deckel füllen und in den Restmüll.'},
+ {id:'gutsch',c:'ge',t:'Gutscheine sichtbar machen',x:'Ablaufdatum in den Kalender eintragen und den Gutschein an den Kühlschrank hängen. Ohne Datum gelten sie meist drei Jahre ab Jahresende, aber je schneller eingelöst, desto besser.'},
+ {id:'karte',c:'ve',t:'Weihnachtskarten',x:'Die drei schönsten behalten, vom Rest ein Foto machen. Papierkarten ins Altpapier, Karten mit Glitzer, Folie oder Musik nicht.'},
+ {id:'boeller',c:'re',t:'Nach Silvester: Böllerreste',x:'Vor der eigenen Tür zusammenkehren, ganz auskühlen lassen, dann in den Restmüll. Blindgänger nie nochmal anzünden.',ab:[0,1]},
+ {id:'baum',c:'de',t:'Der Christbaum',x:'Komplett abschmücken, auch Lametta und Haken. Dann zur Sammelstelle oder zum Abholtermin deiner Stadt, der steht im Abfallkalender. Nicht in den Wald und frisch nicht in den Kamin.',ab:[0,2]}];
+function festTime(){var d=kNow();return d.getMonth()===11&&d.getDate()>=25||d.getMonth()===0&&d.getDate()<=15;}
+function fest(){var y=osoY();if(!S.fest||S.fest.y!==y)S.fest={y:y,done:{},leaf:{}};return S.fest;}
+function festOpen(){var f=fest(),d=kNow(),jan=d.getMonth()===0;return FEST.filter(function(t){return !f.done[t.id]&&(!t.ab||jan&&d.getDate()>=t.ab[1]);});}
+function festToday(){var o=festOpen();if(!o.length)return null;var b=o.filter(function(t){return t.id==='baum'})[0];if(b&&kNow().getDate()>=5)return b;return o[Math.floor(d0(kNow())/DAY)%Math.min(3,o.length)];}
 function adv(){var y=kNow().getFullYear()-(kNow().getMonth()===0?1:0);if(!S.adv||S.adv.y!==y)S.adv={y:y,done:{},stamped:false};return S.adv;}
 function advCount(){var a=adv(),n=Object.keys(a.done).length;Object.keys(a.later||{}).forEach(function(k){if(a.done[k]==null&&a.later[k]!=='b')n++;});return n;}
 /* Alle offenen Türchen auf einmal in den Nussvorrat (zählt nicht für den Stempel) */
@@ -1807,7 +1862,7 @@ function doorsDialog(){var t=kNow().getDate(),m=advMiss(),od=advOpenDoors().leng
 function advMoveDialog(back){var n=advOpenDoors().length;nutWhenDialog(n+' offene Türchen aus dem Adventskalender',function(when){var snap=JSON.stringify(S),k=advMoveAll(when);S.advMoved=true;save();onClose=null;closeDlg();advBack();undoToast(k+(k===1?' Türchen liegt':' Türchen liegen')+' im Nussvorrat',snap);});}
 function advAfterHTML(){var d=kNow();if(!S||S.advMoved||!(d.getMonth()===11&&d.getDate()>=25||d.getMonth()===0))return '';var n=advOpenDoors().length;if(!n)return '';
   return '<section class="advent"><div class="advh"><span class="advn">'+NUTSVG+'</span><div><h4>Advent ist vorbei</h4><p>'+(n===1?'Ein Türchen ist':n+' Türchen sind')+' noch offen. Alle auf einmal in den Nussvorrat, statt einzeln? Dann holst du sie raus, wann es passt.</p></div></div><button class="btn" id="advmvall">Alle in den Nussvorrat</button><button class="mini" id="advmvno">Nein danke, die dürfen gehen</button></section>';}
-function bindAdvent(){bindOso();if($('advmvall'))$('advmvall').onclick=function(){advMoveDialog(advBack);};if($('advmvno'))$('advmvno').onclick=function(){S.advMoved=true;save();advBack();toast('Alles gut. Der Advent war schön.');};if($('nutgo'))$('nutgo').onclick=nutsDialog;if($('progo'))$('progo').onclick=function(){proTask(proToday());};if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
+function bindAdvent(){bindOso();if($('festgo'))$('festgo').onclick=function(){var t=festToday();festDialog(t&&t.id);};if($('advmvall'))$('advmvall').onclick=function(){advMoveDialog(advBack);};if($('advmvno'))$('advmvno').onclick=function(){S.advMoved=true;save();advBack();toast('Alles gut. Der Advent war schön.');};if($('nutgo'))$('nutgo').onclick=nutsDialog;if($('progo'))$('progo').onclick=function(){proTask(proToday());};if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
 function doorDialog(d,back){var a=adv(),ok=a.done[d]!=null,lat=!ok&&(a.later||{})[d];
   dialog('<div class="doorbig">'+d+'</div><p class="soft small center" style="margin-top:10px">Türchen '+d+(d===advToday()?', heute':'')+'</p><p class="mtask">'+esc(ADV[d-1])+'</p>'+(ok?'<p class="center soft">Geschafft'+(a.done[d]?', '+a.done[d]+(a.done[d]===1?' Ding':' Dinge')+' furt':'')+'.</p><button class="btn" data-close>Fertig</button>':
     lat?'<p class="center soft">Für Januar im Nussvorrat vergraben. Für den Winter-Stempel zählt es schon.</p><button class="btn" data-close>Fertig</button><button class="btn line" id="dnow">Doch jetzt machen</button>':
@@ -2330,11 +2385,12 @@ function renderGive(){
     });
     h+='</div><button class="btn line" id="allp" style="margin-top:12px">Alle Portale zeigen</button></div></details>';
   }
+  if(festTime())h+='<section class="panel"><h3>Nach em Fescht</h3><p class="soft small">Wohin mit Geschenken, Papier, Deko und Baum? '+FEST.length+' kurze Tipps, bis zum 15. Januar.</p><button class="btn line" id="festopen">Tipps öffnen</button></section>';
   h+='<section class="panel"><h3>Nussvorrat</h3><p class="soft small">'+((S.nuts||[]).length?(S.nuts.length===1?'1 Nuss':S.nuts.length+' Nüsse')+' vergraben. ':'')+'Aufgaben, die gerade zu groß sind, für später merken. Auf Wunsch fürs Wochenende, die nächste Woche, ab Januar oder den Frühling.</p><button class="btn line" id="nutopen">Nussvorrat öffnen</button></section>';
   h+=kellerHTML()+placesHTML()+furtHTML();
   h+='<p class="soft small">Für Sperrmüll, Elektroschrott und Sondermüll ist der Wertstoffhof deiner Stadt zuständig.</p></div>';
   $('app').innerHTML=h;
-  bindGiveForm(renderGive);if($('nutopen'))$('nutopen').onclick=function(){nutsDialog();onClose=function(){var y=window.scrollY;renderGive();window.scrollTo(0,y);};};bindPlaces();bindKeller();
+  bindGiveForm(renderGive);if($('festopen'))$('festopen').onclick=function(){festDialog();};if($('nutopen'))$('nutopen').onclick=function(){nutsDialog();onClose=function(){var y=window.scrollY;renderGive();window.scrollTo(0,y);};};bindPlaces();bindKeller();
   [['woacc','openWo'],['placc','openPl'],['fuacc','openFu']].forEach(function(x){var d=$(x[0]);if(d)d.ontoggle=function(){window.__acc[x[1]]=d.open;if(x[1]==='openWo')openWo=d.open;if(x[1]==='openPl')openPl=d.open;if(x[1]==='openFu')openFu=d.open;};});
   if($('allp'))$('allp').onclick=function(){allPortals=!allPortals;renderGive();};
   $('app').querySelectorAll('[data-gd]').forEach(function(b){b.onclick=function(){var g=S.give[+b.dataset.gd];g.done=!g.done;save();if(g.done)toast('Abgegeben');renderGive();};});
@@ -2429,7 +2485,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v38';
+var APP_VERSION='kk-v39';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
