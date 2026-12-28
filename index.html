@@ -367,8 +367,20 @@ html[data-theme=dark] .lantern{opacity:1}
 .wkl i{font-style:normal;color:var(--soft)}
 .wkl em{font-style:normal;font-size:13px;font-weight:600;color:var(--soft);border:1px solid var(--hair);border-radius:999px;padding:0 7px}
 .wkl li.now>b{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-.ownr{display:flex;align-items:center;gap:8px;margin:12px 0}.ownr .all{flex:0 0 auto;border-style:solid;border-color:var(--hair)}
+.ownr{display:flex;align-items:center;gap:8px;margin:12px 0}.ownr .ownadd{padding:8px 12px;gap:8px}.ownr .all{flex:0 0 auto;border-style:solid;border-color:var(--hair)}
 .ownadd{flex:1;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border:1.5px dashed var(--soft);border-radius:18px;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}.ownadd i{font-style:normal;font-size:22px;line-height:1}
+.bellc{display:flex;gap:14px;align-items:center;margin-bottom:12px;padding:16px;border-radius:22px;background:linear-gradient(160deg,#1f2a44,#33284a);color:#faf3ea}
+.bellc>i{flex:0 0 86px}.bellc svg,.bellb svg{display:block;width:100%;height:auto;overflow:visible}.bellc h4{font-family:var(--serif);font-weight:400;font-size:19px;margin:0}.bellc p{margin:4px 0 10px;font-size:14px;line-height:1.4}.bellc .btn{background:#faf3ea;color:#1f2a44;min-height:44px;padding:9px 16px}
+.bellb{position:relative;display:block;flex:0 0 auto;transition:width .5s;width:min(270px,76vw);margin:0 auto;padding:14px 18px 10px;border:0;border-radius:26px;background:linear-gradient(170deg,#1f2a44,#3a2c50);cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.bellb:disabled{cursor:default}.bellb.sm{width:150px}.brip{position:absolute;left:43%;top:62%;width:60px;height:60px;margin:-30px;border-radius:50%;border:2px solid #f2d68a;opacity:0;pointer-events:none}
+.bbody{transform-origin:100px 34px}.blog{transform-origin:210px 29px}
+.hit .blog{animation:blog .9s ease-out}.hit .bbody{animation:bbody 2.4s ease-out .1s}.hit .brip{animation:brip 1.6s ease-out .1s}
+@keyframes blog{0%{transform:none}14%{transform:rotate(11deg)}100%{transform:none}}
+@keyframes bbody{0%{transform:none}8%{transform:rotate(3.2deg)}24%{transform:rotate(-2.4deg)}42%{transform:rotate(1.6deg)}62%{transform:rotate(-.9deg)}82%{transform:rotate(.4deg)}100%{transform:none}}
+@keyframes brip{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(5)}}
+.belln{text-align:center;margin:0;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}.bellm{min-height:84px;text-align:center;display:flex;flex-direction:column;gap:4px}.bellm b{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.25;overflow-wrap:anywhere}.bellm span{line-height:1.45}.bellm.in{animation:bin .6s ease-out}
+@keyframes bin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hit .blog,.hit .bbody,.hit .brip,.bellm.in{animation:none}}
 .nutrow.adl{box-shadow:inset 0 0 0 1.5px #b8392c}.nutrow i.advn{font-size:15px;font-style:normal;border-radius:9px}
 .nutrow.fest{box-shadow:inset 0 0 0 1.5px #c8483c}
 .festl .sub{margin:20px 0 8px;font-weight:600}
@@ -1228,7 +1240,7 @@ function ownNx(t,skip){if(!t.iv)return null;var d=d0(kNow());d.setDate(d.getDate
 function ownList(){return S.pro?S.pro.own:[];}
 function ownDue(){var now=kNow();return ownList().filter(function(t){if(!t.iv||!S.pro.sel[t.id])return false;var n=proNext(t.id);return n&&n<=now;});}
 function ownPro(){if(!S.pro)S.pro={sel:{},own:[],n:0,lite:true};return S.pro;}
-function ownAddHTML(){var n=ownList().length;return '<div class="ownr"><button class="ownadd" id="ownadd"><i aria-hidden="true">+</i>'+(n?'Eigene Aufgabe':'Eigene Aufgabe eintragen')+'</button>'+(n?'<button class="ownadd all" id="ownall">Liste ('+n+')</button>':'')+'</div>';}
+function ownAddHTML(){return '<div class="ownr"><button class="ownadd" id="ownadd"><i aria-hidden="true">+</i>Eigene Aufgabe</button><button class="ownadd all" id="ownall" aria-label="Aufschieberle-Liste öffnen">Aufschieberle</button></div>';}
 function ownEdit(id,back){var o=id?proById(id):null,df={t:o?o.t:'',iv:o&&o.iv!=null?o.iv:1,wd:o&&o.wd!=null?o.wd:kNow().getDay(),once:o?!!o.once:true};back=back||proBack;
   var draw=function(){var v=$('ownt');if(v)df.t=v.value;
     dialog('<h3>'+(o?'Aufgabe ändern':'Eigene Aufgabe')+'</h3><p class="soft small">Was nicht täglich dran ist, aber auch nicht untergehen soll.</p><div class="sadd"><input type="text" id="ownt" maxlength="80" placeholder="z. B. Leiste ankleben" aria-label="Was willst du machen?" value="'+esc(df.t)+'"></div>'+
@@ -1287,12 +1299,12 @@ var newsOn=false,newsN=0,newsTot=0;
 function newsPending(){var seen=S.news||[],d=kNow(),r=[];if(seen.indexOf('pro')<0)r.push('pro');
   if(seen.indexOf('advnut')<0&&advToday()&&advOpenDoors().length>1)r.push('advnut');
   if(seen.indexOf('advl')<0&&advAsk())r.push('advl');if(seen.indexOf('own')<0)r.push('own');
-  if(seen.indexOf('plan')<0)r.push('plan');if(seen.indexOf('fest')<0&&festTime())r.unshift('fest');var st=decoStage();if(seen.indexOf('ny')<0&&st&&st!=='x')r.push('ny');if(seen.indexOf('tausch')<0)r.push('tausch');return r;}
+  if(seen.indexOf('plan')<0)r.push('plan');if(seen.indexOf('fest')<0&&festTime())r.unshift('fest');var st=decoStage();if(seen.indexOf('ny')<0&&st&&st!=='x')r.push('ny');if(seen.indexOf('tausch')<0)r.push('tausch');if(seen.indexOf('bell')<0&&bellOn())r.unshift('bell');return r;}
 function newsCheck(){if(!S||S.finished||!S.coach||!$('dlg').hidden||document.querySelector('.coachb'))return;
   var pend=newsPending();if(!pend.length){newsOn=false;return;}
   if(document.querySelector('.toast.undo')){setTimeout(newsCheck,1500);return;}
   if(!newsOn){newsOn=true;newsN=0;newsTot=pend.length;}
-  newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,advl:newsAdvL,own:newsOwn,plan:newsPlan,fest:newsFest,ny:newsNy,tausch:newsTausch})[pend[0]]();
+  newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,advl:newsAdvL,own:newsOwn,bell:newsBell,plan:newsPlan,fest:newsFest,ny:newsNy,tausch:newsTausch})[pend[0]]();
   var box=$('dlgbox'),eb=box.querySelector('p'),cl=box.querySelector('[data-close]'),more=pend.length>1;
   if(newsTot>1)eb.textContent='Neu bei Kurumi, '+newsN+' von '+newsTot;
   var keep=cl.hasAttribute('data-keep');if(!keep)cl.textContent=more?'Weiter':'Fertig';
@@ -1513,7 +1525,7 @@ function renderSetup(){
   if($('go'))$('go').onclick=function(){
     var rooms=d.rooms.filter(function(r){return r.on;}).map(function(r){return {id:r.id,name:r.name,big:r.big,custom:!!r.custom};});
     var old=S;S=newState(rooms,d.methods.slice(),d.seed,d.pace);var hasKl=rooms.some(function(r){return r.id==='kl';});S.kellerPos=d.kellerPos;S.lager=hasKl&&d.lager;S.plan=kellerOrder(S.plan,S.kellerPos,S.lager);if(old&&old.klist)S.klist=old.klist;
-    S.news=['pro','advnut','advl','own','plan','fest','ny','tausch'];if(old){S.free=old.free;S.news=old.news||['pro','advnut','plan'];S.pro=old.pro;S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;
+    S.news=['pro','advnut','advl','own','bell','plan','fest','ny','tausch'];if(old){S.free=old.free;S.news=old.news||['pro','advnut','plan'];S.pro=old.pro;S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;
       var own=['v','seed','rooms','methods','plan','week','pace','started','finished','kellerPos','lager','paused','pauseUntil','outPrev','news','mq'];Object.keys(old).forEach(function(k){if(own.indexOf(k)<0&&old[k]!==undefined)S[k]=old[k];});}
     if(d.mq)S.mq=d.mq;else if(old&&old.mq)S.mq=old.mq;draft=null;save();tab='woche';render();
   };
@@ -1532,7 +1544,7 @@ function renderWeek(){
   var h='<div class="head2"><div><span class="wk">'+U().one+' '+(i+1)+' von '+S.plan.length+(S.round>1?', Runde '+S.round:'')+'</span><h1 class="room">'+esc(w.room)+'</h1></div><span class="mrow"><button class="meth m-'+w.method+' mbtn" id="mhow" aria-label="So geht '+m.name+'">'+m.name+' <span aria-hidden="true">ⓘ</span></button>'+(canSetMethod(S,i)?'<button class="pen2" id="mpen" aria-label="Methode für diesen Raum ändern"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 19.5l1-4.2L16 4.8a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.7 18.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M14 6.8l3.2 3.2\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg></button>':'')+'</span></div>';
   h+='<div class="scene" id="scene">'+scene(i,f)+visitorsHTML()+bonsaiOverlay()+wreathHTML()+'</div>'+ownAddHTML();
   if(S.paused){
-    h+='<div style="margin-top:14px">'+adventHTML()+advAfterHTML()+osoHTML()+festHTML()+nutHTML()+proHTML()+'</div><section class="today light" style="margin-top:14px">'+buddyHTML(pick(LINES.pause),'sleepy')+'<p class="tt2">Pausiert seit '+fmtDate(S.paused)+(S.pauseUntil?', bis '+fmtDate(S.pauseUntil):'')+'</p><p class="soft small">Der Plan wartet, deine Haken bleiben. Die Pausentage zählen nicht als „hinterher“.</p>'+(S.pauseUntil?'<button class="btn line" id="pzics2">Erinnerung in den Kalender</button>':'')+'<button class="btn" id="resume">Weitermachen</button></section>';
+    h+='<div style="margin-top:14px">'+bellHTML()+adventHTML()+advAfterHTML()+osoHTML()+festHTML()+nutHTML()+proHTML()+'</div><section class="today light" style="margin-top:14px">'+buddyHTML(pick(LINES.pause),'sleepy')+'<p class="tt2">Pausiert seit '+fmtDate(S.paused)+(S.pauseUntil?', bis '+fmtDate(S.pauseUntil):'')+'</p><p class="soft small">Der Plan wartet, deine Haken bleiben. Die Pausentage zählen nicht als „hinterher“.</p>'+(S.pauseUntil?'<button class="btn line" id="pzics2">Erinnerung in den Kalender</button>':'')+'<button class="btn" id="resume">Weitermachen</button></section>';
     $('app').innerHTML=h;bindHow(m);$('resume').onclick=function(){resumePause();renderWeek();toast('Okaeri! Weiter geht\'s.');};bindOso();if($('advgo')||$('advall'))bindAdvent();if($('pzics2'))$('pzics2').onclick=function(){download('kruschtel-pause-ende.ics',pauseIcs(S.pauseUntil));};bindAdvent();$('deerbtn').onclick=function(){say(pick(LINES.pause));};return;
   }
   h+='<div id="todaybox" style="margin-top:14px"></div><div id="tipbox"></div>';
@@ -1692,7 +1704,7 @@ function todayBox(){
   if(furtToday(S)&&openG.length)h='<section class="furt"><h4>Heute ist Furt-Tag!</h4><p>'+openG.length+(openG.length===1?' Ding wartet':' Dinge warten')+' auf die Abgabe: '+openG.slice(0,3).map(function(g){return esc(g.t);}).join(', ')+(openG.length>3?' …':'')+'</p><button class="btn" id="gofurt">Zur Abgabe-Liste</button></section>'+h;
   var mg=weekDone(w)?null:magDue(S,kNow());
   if(mg){var mr=eckRooms(S).filter(function(r){return r.k===mg.k;})[0];h='<section class="furt magn"><h4><i class="mgi">'+MAGSVG+'</i>Kruschtelmagnet: '+esc(mg.t)+'</h4><p>'+(mr&&mr.k!=='_'?esc(mr.room)+'. ':'')+'Hier sammelt sich gern wieder was an. Zwei Minuten freiräumen?</p><div class="row"><button class="btn" id="maggo">Los</button><button class="btn line" id="magno">Heute nicht</button></div></section>'+h;}
-  h=(ownDue().length?proHTML():'')+adventHTML()+advAfterHTML()+osoHTML()+festHTML()+nutHTML()+(ownDue().length?'':proHTML())+h;
+  h=bellHTML()+(ownDue().length?proHTML():'')+adventHTML()+advAfterHTML()+osoHTML()+festHTML()+nutHTML()+(ownDue().length?'':proHTML())+h;
   if(bkDue())h='<section class="furt bk"><h4>Zeit für eine Sicherung</h4><p>Dein Fortschritt liegt nur auf diesem Handy. Letzte Sicherung: '+bkDate()+'. Kopier sie in eine Notiz, dann geht bei einem Handywechsel nichts verloren.</p><div class="row"><button class="btn" id="bkgo">Jetzt sichern</button><button class="btn line" id="bklater">Später</button></div></section>'+h;
   if(mbDue())h='<section class="furt mbx"><h4>Die Vielleicht-Kiste ist '+mbAge()+' Tage zu</h4><p>'+mb().items.length+(mb().items.length===1?' Ding wartet':' Dinge warten')+' auf deine Entscheidung. Hast du etwas davon vermisst?</p><button class="btn" id="gomb">Kiste aufmachen</button></section>'+h;
   box.innerHTML=h;
@@ -1833,6 +1845,43 @@ function pvBar(){if(typeof APP_VERSION==='undefined'||APP_VERSION!=='dev'||pvOff
   document.getElementById('pvp').onclick=function(){go(-1);};document.getElementById('pvn').onclick=function(){go(1);};
   document.getElementById('pvx').onclick=function(){pvOff=true;pvI=0;window.__deco=null;b.remove();render();};}
 window.addEventListener('resize',function(){if(document.getElementById('xgar')){document.getElementById('xgar').remove();xmasDeco();}});
+/* Neujahrsglocke (Joya no Kane): 31.12. bis 3.1., jeder Schlag zeigt einen Moment aus dem Jahr. S.bell = {y, done} */
+function bellOn(){var st=decoStage();return st==='eve'||st==='sun';}
+function bellHTML(){if(!S||!bellOn())return '';var ok=S.bell&&S.bell.y===osoY();
+  return '<section class="bellc"><i>'+bellSVG('m')+'</i><div><h4>'+(ok?'Die Glocke hat geläutet':'Die Neujahrsglocke')+'</h4><p>'+(ok?'Dein Jahr ist verabschiedet. Du darfst gern nochmal.':'108 Schläge, und alles Alte darf gehen. Läute dein Jahr aus.')+'</p><button class="btn" id="bellgo">'+(ok?'Nochmal läuten':'Glocke läuten')+'</button></div></section>';}
+function bellSVG(u){var st='';[0,1,2,3].forEach(function(k){st+='<circle cx="'+(76+k*16)+'" cy="82" r="3"/><circle cx="'+(76+k*16)+'" cy="94" r="3"/>';});
+  return '<svg viewBox="0 0 240 230" aria-hidden="true"><defs><linearGradient id="bg'+u+'" x1="0" x2="1"><stop offset="0" stop-color="#3f6b5e"/><stop offset=".35" stop-color="#7fa892"/><stop offset=".6" stop-color="#55806f"/><stop offset="1" stop-color="#2c4d44"/></linearGradient></defs>'+
+    '<path d="M4 18h232v11H4z" fill="#8d3a2c"/><path d="M4 18h232v3H4z" fill="#b8574a"/><path d="M18 29v196M222 29v196" stroke="#7a3024" stroke-width="9"/>'+
+    '<g class="blog"><path d="M196 29l-6 122M226 29l-6 122" stroke="#d9c7a4" stroke-width="2"/><rect x="168" y="146" width="62" height="17" rx="5" fill="#a9764a"/><rect x="168" y="146" width="8" height="17" rx="3" fill="#d8b487"/><path d="M182 151h42M184 157h36" stroke="#7d5433" stroke-width="1.2"/></g>'+
+    '<g class="bbody"><path d="M92 47q0-15 8-15t8 15" fill="none" stroke="#2c4d44" stroke-width="7"/><path d="M60 72q4-24 40-26q36 2 40 26l8 116q2 8 6 12H46q4-4 6-12z" fill="url(#bg'+u+')"/><g fill="#a9c9b4">'+st+'</g>'+
+    '<path d="M58 106h84M55 132h90M51 178h98" stroke="#2c4d44" stroke-opacity=".55" stroke-width="3"/><path d="M100 106v72" stroke="#2c4d44" stroke-opacity=".4" stroke-width="3"/><path d="M46 200h108v6H46z" fill="#2c4d44"/><circle cx="138" cy="155" r="10" fill="#c9a85a"/><circle cx="138" cy="155" r="5.5" fill="none" stroke="#7d6128" stroke-width="1.6"/></g></svg>';}
+function bellMoments(){var y=osoY(),r=[],inY=function(iso){if(!iso)return false;var d=new Date(iso);return d.getFullYear()===y||d.getFullYear()===y+1&&d.getMonth()===0;},pl=function(n){return n+(n===1?' Ding':' Dinge');};
+  var st=(S.stamps||[]).filter(function(x){return inY(x.at)&&x.method!=='bell';}),rooms=st.filter(function(x){return !x.kaizen&&!x.advent;}),given=(S.give||[]).filter(function(g){return g.done;}),a=S.adv&&S.adv.y===y?Object.keys(S.adv.done).length:0,n=totalOut(S),al=(S.album||[]).filter(function(x){return x.v&&x.n;}).length;
+  if(S.started&&inY(S.started)&&S.round===1){var d=new Date(S.started);r.push(['Der Anfang','Am '+d.getDate()+'. '+MONTHS[d.getMonth()]+' hast du angefangen. Das war der schwerste Schritt.']);}
+  else r.push(['Der Anfang','Du hast dir vorgenommen, Platz zu schaffen. Das war der schwerste Schritt.']);
+  rooms.slice(-6).forEach(function(x){r.push([x.room,'Hier ist wieder Luft.'+(x.out?' '+pl(x.out)+(x.out===1?' durfte':' durften')+' gehen.':'')]);});
+  if(!rooms.length&&S.plan[S.week]){var dn=S.plan[S.week].tasks.filter(function(t){return t.done;}).length;if(dn)r.push([S.plan[S.week].room,dn+(dn===1?' Aufgabe ist':' Aufgaben sind')+' hier schon geschafft.']);}
+  var g=given.slice();for(var i=g.length-1;i>0;i--){var k=Math.floor(Math.random()*(i+1)),t=g[i];g[i]=g[k];g[k]=t;}
+  g.slice(0,4).forEach(function(x){r.push(['Losgelassen','„'+x.t+'“ '+(x.how==='verkaufen'?'hat jemand Neues gefunden.':x.how==='verschenken'?'macht jetzt jemand anderem Freude.':'wird jetzt woanders gebraucht.')]);});
+  if(a)r.push(['Advent',a+(a===1?' Türchen':' Türchen')+' geöffnet und erledigt, mitten im Trubel.']);
+  if(S.pro&&S.pro.n)r.push(['Aufschieberle',S.pro.n===1?'Eine Sache nicht länger vor dir hergeschoben.':S.pro.n+' Sachen nicht länger vor dir hergeschoben.']);
+  if(al)r.push(['Vorher und nachher',al===1?'Einen Raum hast du mit Fotos verwandelt.':al+' Räume hast du mit Fotos verwandelt.']);
+  if(st.some(function(x){return x.kaizen;}))r.push(['Kaizen','Eine ganze Runde durchs Zuhause. Das schaffen wenige.']);
+  r.push(n?[num(n)+' '+(n===1?'Ding':'Dinge')+' furt','So viel leichter ist dein Zuhause geworden.']:['Null ist auch gut','Du bist da. Im neuen Jahr geht es ganz klein los.']);return r;}
+function bellDialog(){var ms=bellMoments(),n=0,tm=null,busy=false,open=true,calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  dialog('<p class="soft small center">除夜の鐘 Joya no Kane</p><h3 class="center">Läute dein Jahr aus</h3><button class="bellb" id="bellb" aria-label="Glocke anschlagen">'+bellSVG('d')+'<span class="brip"></span></button><p class="belln" id="belln">Tipp die Glocke an</p><div class="bellm" id="bellm" aria-live="polite"><b></b><span>In japanischen Tempeln läutet sie in der Silvesternacht 108 Mal, einmal für jede Sorge, die gehen darf.</span></div><div id="bellx"></div><button class="btn text" data-close>Schließen</button>',function(){
+    var b=$('bellb'),hit=function(v){FX.bell(v);if(!calm){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');}},show=function(t,x){var m=$('bellm');m.innerHTML='<b>'+esc(t)+'</b><span>'+esc(x)+'</span>';if(!calm){m.classList.remove('in');void m.offsetWidth;m.classList.add('in');}},cnt=function(){$('belln').textContent=n+' von 108';};
+    var end=function(){n=108;cnt();var jan=dNow().getMonth()===0,y=osoY(),first=!S.bell||S.bell.y!==y;S.bell={y:y,done:true};
+      if(first){S.stamps=S.stamps||[];S.stamps.push({advent:true,room:'Neujahr '+(y+1),method:'bell',round:S.round,at:kNow().toISOString(),out:0});bzLeaf(1);}save();confetti(30);
+      show(jan?'Akemashite omedetō!':'Guten Rutsch!',jan?'Ein gutes neues Jahr '+(y+1)+'. Mit mehr Platz und weniger Kruschtel.':'108 Schläge, alles Alte darf gehen. Kumm gut nüber ins neue Jahr!');
+      $('bellx').innerHTML='<div class="center" style="width:110px;margin:0 auto">'+happs(tines(),'proud')+'</div>'+(first?'<div class="hnew" style="margin:10px auto 0">'+hankoSVG(S.stamps[S.stamps.length-1],'bell')+'</div><p class="soft small center">Neuer Stempel: 鐘 heißt Glocke</p>':'');b.disabled=true;b.classList.add('sm');var c=$('dlgbox').querySelector('[data-close]');c.className='btn';c.textContent='Fertig';c.scrollIntoView({block:'nearest'});};
+    var rest=function(){busy=true;b.disabled=true;$('bellx').innerHTML='';show('Und der Rest','Für alles, was du im alten Jahr lassen willst.');var t0=Date.now(),from=n,last=0,dur=calm?1200:5200;
+      tm=setInterval(function(){if(!open||!$('bellb')){clearInterval(tm);return;}var q=Math.min(1,(Date.now()-t0)/dur);n=Math.max(n,Math.round(from+(107-from)*q*q));cnt();if(!calm&&Date.now()-last>650){last=Date.now();hit(.45);}
+        if(q>=1){clearInterval(tm);setTimeout(function(){if(open&&$('bellb')){hit(1);end();}},700);}},60);};
+    b.onclick=function(){if(busy)return;hit(1);var m=ms[n];n++;cnt();if(m)show(m[0],m[1]);if(n>=ms.length){busy=true;setTimeout(function(){if(!open||!$('bellx'))return;b.disabled=true;$('bellx').innerHTML='<button class="btn" id="bellr">Die restlichen '+(108-n)+' läuten lassen</button>';$('bellr').onclick=rest;$('bellr').focus({preventScroll:true});},900);}};
+  },function(){open=false;clearInterval(tm);nutBack();});}
+function newsBell(){S.news=(S.news||[]).concat(['bell']);save();
+  dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:130px;margin:0 auto">'+bellSVG('n')+'</div><h3 class="center">Die Neujahrsglocke</h3><p class="center">In Japan läuten die Tempel das alte Jahr mit 108 Schlägen aus. Bei Kurumi darfst du selbst läuten, und jeder Schlag zeigt dir etwas, das du geschafft hast.</p><p class="soft small center">Bis zum 3. Januar bei Heute. Am schönsten mit Ton.</p><button class="btn" id="newsgo">Glocke läuten</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){bellDialog();};});}
 /* Ōsōji: freiwilliges großes Reinemachen zwischen den Jahren (27.12. bis 6.1.), ohne Druck */
 var OSO=[['Genkan','Eingang und Schuhregal: Was nicht täglich gebraucht wird, darf woandershin oder gehen.'],['Kühlschrank','Einmal auswischen und alles Abgelaufene weg.'],['Papier','Post, Zettel und Quittungen vom Jahr sortieren: ablegen oder weg.'],['Kleiderschrank','Fünf Teile raus, die du dieses Jahr nicht getragen hast.'],['Ein Eckle','Ein Eckle deiner Wahl, dann ist das Jahr sauber.']];
 function osoY(){var d=kNow();return d.getMonth()===11?d.getFullYear():d.getFullYear()-1;}
@@ -1993,7 +2042,7 @@ function advListDialog(){var draw=function(){var a=adv(),o=[],v=[],f=[];for(var 
       if($('advmv'))$('advmv').onclick=function(){advMoveDialog(draw);};
       if($('advhide'))$('advhide').onclick=function(){S.advHide=osoY();save();closeDlg();toast('Die Liste findest du weiter unter Abgabe.');};
     },advBack);};advListDialog.y=0;draw();}
-function bindAdvent(){bindOso();if($('festgo'))$('festgo').onclick=function(){var t=festToday();festDialog(t&&t.id);};if($('advlgo'))$('advlgo').onclick=advListDialog;if($('nutgo'))$('nutgo').onclick=nutsDialog;if($('progo'))$('progo').onclick=proGo;if($('ownadd'))$('ownadd').onclick=function(){ownEdit();};if($('ownall'))$('ownall').onclick=function(){proDialog();};if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
+function bindAdvent(){bindOso();if($('festgo'))$('festgo').onclick=function(){var t=festToday();festDialog(t&&t.id);};if($('advlgo'))$('advlgo').onclick=advListDialog;if($('bellgo'))$('bellgo').onclick=bellDialog;if($('nutgo'))$('nutgo').onclick=nutsDialog;if($('progo'))$('progo').onclick=proGo;if($('ownadd'))$('ownadd').onclick=function(){ownEdit();};if($('ownall'))$('ownall').onclick=function(){proDialog();};if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
 function doorDialog(d,back){var a=adv(),ok=a.done[d]!=null,lat=!ok&&(a.later||{})[d];
   dialog('<div class="doorbig">'+d+'</div><p class="soft small center" style="margin-top:10px">Türchen '+d+(d===advToday()?', heute':'')+'</p><p class="mtask">'+esc(ADV[d-1])+'</p>'+(ok?'<p class="center soft">Geschafft'+(a.done[d]?', '+a.done[d]+(a.done[d]===1?' Ding':' Dinge')+' furt':'')+'.</p><button class="btn" data-close>Fertig</button>':
     lat?'<p class="center soft">'+(advToday()?'Für Januar im Nussvorrat vergraben. Für den Winter-Stempel zählt es schon.':'Liegt im Nussvorrat.')+'</p><button class="btn" data-close>Fertig</button><button class="btn line" id="dnow">Doch jetzt machen</button>':
@@ -2306,7 +2355,7 @@ function checkFriends(){
   if(!f)return;S.friends.push(f.id);save();setTimeout(function(){friendDialog(f,true);},350);
 }
 /* ===== Hanko-Stempelheft ===== */
-var HANKO={km:['喜','Freude','Bei KonMari bleibt nur, was Freude macht.'],vk:['四','Vier','Vier Kisten: behalten, spenden, Müll, woanders hin.'],mg:['減','Weniger','Jeden Tag ein Teil mehr: Es wird weniger.'],tt:['十二','Zwölf','Zwölf zum Wegwerfen, zwölf zum Spenden, zwölf zurück an ihren Platz.'],ds:['終','Abschluss','Döstädning heißt auf Japanisch Shūkatsu: in Ruhe abschließen.'],zz:['二十','Zwanzig','In 20 Minuten für unter 20 Euro ersetzbar? Dann darf es gehen.'],fl:['舞','Tanz','FlyLadys 27-Fling-Boogie: Ausmisten als kleiner Tanz.'],sy:['整','Ordnung','Sort Your Life Out: alles raus, sortieren, ein System für das, was bleibt.'],kaizen:['改善','Kaizen','Stetige kleine Verbesserung. Eine ganze Runde geschafft.'],oso:['新','Neu','Ōsōji: aufgeräumt und leicht ins neue Jahr.'],kaeru:['蛙','Frosch','Fünf Aufschieberle erledigt: den Frosch gegessen.'],advent:['冬','Winter','Zwölf Adventstürchen geschafft. Im Winter wird es still, und Stille braucht Platz.']};
+var HANKO={km:['喜','Freude','Bei KonMari bleibt nur, was Freude macht.'],vk:['四','Vier','Vier Kisten: behalten, spenden, Müll, woanders hin.'],mg:['減','Weniger','Jeden Tag ein Teil mehr: Es wird weniger.'],tt:['十二','Zwölf','Zwölf zum Wegwerfen, zwölf zum Spenden, zwölf zurück an ihren Platz.'],ds:['終','Abschluss','Döstädning heißt auf Japanisch Shūkatsu: in Ruhe abschließen.'],zz:['二十','Zwanzig','In 20 Minuten für unter 20 Euro ersetzbar? Dann darf es gehen.'],fl:['舞','Tanz','FlyLadys 27-Fling-Boogie: Ausmisten als kleiner Tanz.'],sy:['整','Ordnung','Sort Your Life Out: alles raus, sortieren, ein System für das, was bleibt.'],kaizen:['改善','Kaizen','Stetige kleine Verbesserung. Eine ganze Runde geschafft.'],oso:['新','Neu','Ōsōji: aufgeräumt und leicht ins neue Jahr.'],bell:['鐘','Glocke','Joya no Kane: 108 Schläge in der Silvesternacht, und alles Alte darf gehen.'],kaeru:['蛙','Frosch','Fünf Aufschieberle erledigt: den Frosch gegessen.'],advent:['冬','Winter','Zwölf Adventstürchen geschafft. Im Winter wird es still, und Stille braucht Platz.']};
 var HSQ={vk:1,tt:1,zz:1,kaizen:1};
 function hankoSVG(st,uid){
   var k=st.kaizen?'kaizen':st.method,g=HANKO[k]||HANKO.vk,ch=g[0],n=hash(String(st.room||'')+st.at)%997,rot=(n%15)-7,sq=HSQ[k];
@@ -2331,7 +2380,7 @@ function stampBookHTML(){
 }
 function stampDialog(i,back){
   var st=(S.stamps||[])[i];if(!st)return;var k=st.kaizen?'kaizen':st.method,g=HANKO[k],d=new Date(st.at);
-  dialog('<div class="hbig">'+hankoSVG(st,'d'+i)+'</div><h3 class="center">'+g[0]+' heißt '+g[1]+'</h3><p class="soft center small" style="margin-top:6px">'+esc(g[2])+'</p><p class="center" style="margin:14px 0 18px">'+(st.kaizen?'Runde '+st.round+' komplett':esc(st.room)+', '+(METHODS[st.method]?METHODS[st.method].name:'Adventskalender'))+'<br><span class="soft small">'+d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()+(st.out?', '+st.out+(st.out===1?' Ding':' Dinge')+' furt':'')+'</span></p><button class="btn" data-close>Fertig</button>',null,back);
+  dialog('<div class="hbig">'+hankoSVG(st,'d'+i)+'</div><h3 class="center">'+g[0]+' heißt '+g[1]+'</h3><p class="soft center small" style="margin-top:6px">'+esc(g[2])+'</p><p class="center" style="margin:14px 0 18px">'+(st.kaizen?'Runde '+st.round+' komplett':esc(st.room)+', '+(METHODS[st.method]?METHODS[st.method].name:st.method==='bell'?'Neujahrsglocke':'Adventskalender'))+'<br><span class="soft small">'+d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()+(st.out?', '+st.out+(st.out===1?' Ding':' Dinge')+' furt':'')+'</span></p><button class="btn" data-close>Fertig</button>',null,back);
 }
 /* ===== Klang, Vibration, Nuss-Konfetti ===== */
 var ACX=null;
@@ -2346,6 +2395,7 @@ var FX={
   untick:function(){tone([[300,.06,0,'sine',220,.08]]);},
   plus:function(){tone([[520,.07,0,'triangle',760,.12]]);buzz(8);},
   done:function(){tone([[523,.14,0,'triangle',0,.14],[659,.14,.11,'triangle',0,.14],[784,.16,.22,'triangle',0,.14],[1047,.32,.34,'triangle',0,.12]]);buzz([30,50,30,50,60]);confetti(26);},
+  bell:function(v){v=v||1;tone([[98,5,0,'sine',0,.3*v],[196.5,4,0,'sine',0,.17*v],[233,2.6,0,'sine',0,.1*v],[294,1.7,0,'sine',0,.07*v],[392,1,0,'triangle',0,.045*v],[99.2,5,0,'sine',0,.13*v]]);buzz(v<1?6:[45,40,20]);},
   gong:function(){tone([[784,.5,0,'sine',0,.2],[587,.9,.28,'sine',0,.18]]);},
   small:function(){tone([[659,.1,0,'triangle',0,.12],[880,.18,.09,'triangle',0,.12]]);buzz([20,40,20]);confetti(10);}
 };
@@ -2409,7 +2459,7 @@ function hop2(){var d=$('dlgbox').querySelector('.mascot');if(d)d.classList.add(
 function renderFinished(){
   var h='<span class="wk">Runde '+S.round+' abgeschlossen</span><div class="scene">'+stillLife('fin|'+S.round,1,{label:'Leerer Raum',room:'wz',uid:'f'}).svg+'</div>';
   var kz=stampsOf(S,S.round).filter(function(x){return x.kaizen;})[0];h+='<h1 class="room">Alles hat wieder Luft.</h1>'+(kz?'<div class="hnew" style="width:110px;margin:16px auto 0">'+hankoSVG(kz,'kz')+'</div><p class="soft small center">'+HANKO.kaizen[0]+' heißt Kaizen: stetige kleine Verbesserung.</p>':'')+buddyHTML('Zwölf '+U().many+'! Alles kruschtelfrei, Kaizen wie im Buche. Sogar mein Vorrat ist aufgeräumt.','proud')+'<div class="stack" style="margin-top:20px"><p class="soft">'+num(totalOut(S))+' Dinge haben dein Zuhause verlassen. Mit der Zeit kommt wieder etwas dazu, darum geht die nächste Runde schneller.</p>';
-  h+=adventHTML()+advAfterHTML()+osoHTML();
+  h+=bellHTML()+adventHTML()+advAfterHTML()+osoHTML();
   h+='<button class="btn" id="again">Runde '+(S.round+1)+' beginnen</button><button class="btn line" id="chg">Räume oder Methoden ändern</button></div>';
   $('app').innerHTML=h;
   $('again').onclick=function(){nextRound(S);save();render();};
@@ -2617,7 +2667,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v44';
+var APP_VERSION='kk-v45';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
