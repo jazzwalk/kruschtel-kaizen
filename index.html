@@ -367,6 +367,9 @@ html[data-theme=dark] .lantern{opacity:1}
 .wkl i{font-style:normal;color:var(--soft)}
 .wkl em{font-style:normal;font-size:13px;font-weight:600;color:var(--soft);border:1px solid var(--hair);border-radius:999px;padding:0 7px}
 .wkl li.now>b{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.ownr{display:flex;align-items:center;gap:8px;margin:12px 0}.ownr .all{flex:0 0 auto;border-style:solid;border-color:var(--hair)}
+.ownadd{flex:1;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border:1.5px dashed var(--soft);border-radius:18px;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}.ownadd i{font-style:normal;font-size:22px;line-height:1}
+.nutrow.adl{box-shadow:inset 0 0 0 1.5px #b8392c}.nutrow i.advn{font-size:15px;font-style:normal;border-radius:9px}
 .nutrow.fest{box-shadow:inset 0 0 0 1.5px #c8483c}
 .festl .sub{margin:20px 0 8px;font-weight:600}
 .festl .acc>summary{font-family:var(--sans);font-size:15px;line-height:1.35}.festl .acc>summary:after{margin-left:auto}
@@ -1217,8 +1220,45 @@ function coachRun(){var steps=[{q:'#tdone,#tmore',t:'Hier hakst du die Aufgabe v
     $('cbskip').onclick=end;$('cbnext').onclick=function(){i++;show();};};
   document.addEventListener('keydown',kd);setTimeout(function(){document.addEventListener('click',out,true);},50);show();}
 var FROGSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15" rx="9" ry="6.5" fill="#6f9a4e"/><circle cx="7.5" cy="8.5" r="3.4" fill="#6f9a4e"/><circle cx="16.5" cy="8.5" r="3.4" fill="#6f9a4e"/><circle cx="7.5" cy="8.3" r="1.8" fill="#fff"/><circle cx="16.5" cy="8.3" r="1.8" fill="#fff"/><circle cx="7.8" cy="8.6" r="1" fill="#2a201d"/><circle cx="16.8" cy="8.6" r="1" fill="#2a201d"/><path d="M8.5 16.5q3.5 2.4 7 0" stroke="#2a201d" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="6.5" cy="15.2" r="1.1" fill="#e48a8a" fill-opacity=".6"/><circle cx="17.5" cy="15.2" r="1.1" fill="#e48a8a" fill-opacity=".6"/></svg>';
-function proHTML(){if(!S.pro)return '';var p=S.pro,day=kNow().toISOString().slice(0,10);if(p.hide===day)return '';var id=proToday();if(!id)return '';var t=proById(id);
-  return '<button class="nutrow pro" id="progo"><i>'+FROGSVG+'</i><span><b>Aufschieberle des Tages</b><small>'+esc(t.t)+'</small></span><span class="arr" aria-hidden="true">›</span></button>';}
+/* Eigene Aufgaben im Aufschieberle: iv = Wochen zwischen zwei Erinnerungen (0 = nur merken), wd = Wochentag, once = nach dem Erledigen weg.
+   sel[id].nx = nächster Erinnerungstag; bleibt bei Heute stehen, bis man antwortet */
+var OWN_IV=[[1,'Jede Woche','jeden '],[2,'Alle 2 Wochen','alle 2 Wochen am '],[4,'Alle 4 Wochen','alle 4 Wochen am '],[13,'Alle 3 Monate','alle 3 Monate an einem '],[26,'Alle 6 Monate','alle 6 Monate an einem '],[52,'Einmal im Jahr','einmal im Jahr an einem '],[0,'Nur merken','']];
+function ownText(t){if(!t.iv)return 'ohne Erinnerung';return OWN_IV.filter(function(x){return x[0]===t.iv;})[0][2]+WDL[t.wd];}
+function ownNx(t,skip){if(!t.iv)return null;var d=d0(kNow());d.setDate(d.getDate()+1+(skip?(t.iv-1)*7:0));while(d.getDay()!==t.wd)d.setDate(d.getDate()+1);return d.toISOString();}
+function ownList(){return S.pro?S.pro.own:[];}
+function ownDue(){var now=kNow();return ownList().filter(function(t){if(!t.iv||!S.pro.sel[t.id])return false;var n=proNext(t.id);return n&&n<=now;});}
+function ownPro(){if(!S.pro)S.pro={sel:{},own:[],n:0,lite:true};return S.pro;}
+function ownAddHTML(){var n=ownList().length;return '<div class="ownr"><button class="ownadd" id="ownadd"><i aria-hidden="true">+</i>'+(n?'Eigene Aufgabe':'Eigene Aufgabe eintragen')+'</button>'+(n?'<button class="ownadd all" id="ownall">Liste ('+n+')</button>':'')+'</div>';}
+function ownEdit(id,back){var o=id?proById(id):null,df={t:o?o.t:'',iv:o&&o.iv!=null?o.iv:1,wd:o&&o.wd!=null?o.wd:kNow().getDay(),once:o?!!o.once:true};back=back||proBack;
+  var draw=function(){var v=$('ownt');if(v)df.t=v.value;
+    dialog('<h3>'+(o?'Aufgabe ändern':'Eigene Aufgabe')+'</h3><p class="soft small">Was nicht täglich dran ist, aber auch nicht untergehen soll.</p><div class="sadd"><input type="text" id="ownt" maxlength="80" placeholder="z. B. Leiste ankleben" aria-label="Was willst du machen?" value="'+esc(df.t)+'"></div>'+
+      '<p class="sub">Wie oft erinnern?</p><select id="owniv" class="eksel" style="margin-top:0" aria-label="Wie oft erinnern">'+OWN_IV.map(function(x){return '<option value="'+x[0]+'"'+(df.iv===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select>'+
+      (df.iv?'<p class="sub">An welchem Tag?</p><div class="wpd" role="group" aria-label="Wochentag">'+WDAYS.map(function(d){return '<button data-ow="'+d[0]+'" aria-pressed="'+(df.wd===d[0])+'" aria-label="'+WDL[d[0]]+'">'+d[1]+'</button>';}).join('')+'</div><p class="sub">Und wenn es erledigt ist?</p><div class="seg" role="group" aria-label="Nach dem Erledigen"><button data-oo="1" aria-pressed="'+df.once+'">Dann ist es weg</button><button data-oo="0" aria-pressed="'+!df.once+'">Kommt wieder</button></div>':'')+
+      '<button class="btn" id="ownok" style="margin-top:14px">'+(o?'Speichern':'Eintragen')+'</button><button class="btn text" data-close>Abbrechen</button>',function(){
+      $('owniv').onchange=function(){df.iv=+this.value;draw();$('owniv').focus();};
+      $('dlgbox').querySelectorAll('[data-ow]').forEach(function(b){b.onclick=function(){df.wd=+b.dataset.ow;draw();};});
+      $('dlgbox').querySelectorAll('[data-oo]').forEach(function(b){b.onclick=function(){df.once=b.dataset.oo==='1';draw();};});
+      $('ownt').onkeydown=function(e){if(e.key==='Enter')$('ownok').click();};
+      $('ownok').onclick=function(){var v=$('ownt').value.trim();if(!v){$('ownt').focus();return;}var p=ownPro(),t=o;if(!t){t={id:'o'+Date.now().toString(36),c:'own',own:true,s:'',m:1};p.own.push(t);}
+        t.t=v.slice(0,80);t.iv=df.iv;t.wd=df.wd;t.once=df.iv?df.once:true;p.sel[t.id]={last:(p.sel[t.id]||{}).last||null,nx:ownNx(t)};save();onClose=null;ownSaved(t,back);};
+      },back);if(!df.t&&!o)setTimeout(function(){var f=$('ownt');if(f)f.focus();},30);};draw();}
+function ownSaved(t,back){if(!t.iv){closeDlg();back();toast('Gemerkt');return;}
+  dialog('<div class="center" style="width:96px;margin:0 auto">'+happs(tines(),'happy')+'</div><h3 class="center">Isch notiert!</h3><p class="mtask">'+esc(t.t)+'</p><p class="center soft">Kurumi erinnert dich '+ownText(t)+'.<br>Zum ersten Mal: '+proDate(new Date(S.pro.sel[t.id].nx))+'</p><p class="center soft small">Das siehst du, wenn du die App öffnest.</p><p class="center soft small">Soll sich auch dein Handy melden? Dann leg dir einen Termin im Kalender an.</p><button class="btn" data-close>Fertig</button><button class="btn line" id="ownics">In den Kalender</button>',function(){$('ownics').onclick=function(){ownIcs(t);};},back);}
+function ownIcs(t){var n=new Date((S.pro.sel[t.id]||{}).nx||ownNx(t)),p=function(x){return ('0'+x).slice(-2);},hm=((S.cal&&S.cal.time)||'10:00').split(':'),day=n.getFullYear()+p(n.getMonth()+1)+p(n.getDate())+'T',tx=t.t.replace(/([\\;,])/g,'\\$1'),e=+hm[0]*60+ +hm[1]+30;
+  download('kruschtel-aufgabe.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//jazzwalk//Kruschtel-Kaizen//DE','BEGIN:VEVENT','UID:kruschtel-'+t.id+'@jazzwalk','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Europe/Berlin:'+day+hm[0]+hm[1]+'00','DTEND;TZID=Europe/Berlin:'+day+p(Math.floor(e/60))+p(e%60)+'00','RRULE:FREQ=WEEKLY;INTERVAL='+t.iv+';BYDAY='+['SU','MO','TU','WE','TH','FR','SA'][t.wd],'SUMMARY:'+tx,'DESCRIPTION:Eigene Aufgabe aus Kruschtel-Kaizen','BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','DESCRIPTION:'+tx,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'));}
+function ownTask(id,back){var t=proById(id);if(!t)return;back=back||proBack;var p=pro(),e=p.sel[id],nx=t.iv?ownNx(t,true):null,due=e&&e.nx&&new Date(e.nx)<=kNow();
+  dialog('<div class="center" style="width:64px;margin:0 auto">'+FROGSVG+'</div><p class="soft small center">Eigene Aufgabe, '+ownText(t)+'</p><h3 class="center">'+esc(t.t)+'</h3>'+(e&&e.nx&&!due?'<p class="soft small center">Nächste Erinnerung am '+proDate(new Date(e.nx))+'.</p>':'')+
+    '<button class="btn" id="owdone">Erledigt</button>'+(due?'<button class="btn line" id="owno">Heute nicht, wieder am '+proDate(new Date(nx))+'</button>':'')+'<div class="prrow"><button class="btn text" id="owed">Ändern</button>'+(t.iv?'<button class="btn text" id="owics">In den Kalender</button>':'')+'<button class="btn text" id="owdel">Löschen</button></div><button class="btn text" data-close>Schließen</button>',function(){
+    var end=function(msg,snap){save();onClose=null;closeDlg();back();if(snap)undoToast(msg,snap);else toast(msg);},rm=function(){p.own=p.own.filter(function(x){return x.id!==id;});delete p.sel[id];};
+    if($('owno'))$('owno').onclick=function(){p.sel[id].nx=nx;end('Alles gut. Kurumi meldet sich wieder.');};
+    $('owed').onclick=function(){ownEdit(id,back);};if($('owics'))$('owics').onclick=function(){ownIcs(t);};
+    $('owdel').onclick=function(){var snap=JSON.stringify(S);rm();end('Gelöscht',snap);};
+    $('owdone').onclick=function(){var snap=JSON.stringify(S);if(t.once)rm();else p.sel[id]={last:kNow().toISOString(),nx:nx};p.n=(p.n||0)+1;bzLeaf(1);FX.done();proStamp();end(t.once?'Erledigt! Eins weniger.':'Erledigt! Wieder am '+proDate(new Date(nx)),snap);};
+  },back);}
+function proHTML(){if(!S.pro)return '';var row=function(a,b){return '<button class="nutrow pro" id="progo"><i>'+FROGSVG+'</i><span><b>'+a+'</b><small>'+b+'</small></span><span class="arr" aria-hidden="true">›</span></button>';};
+  var o=ownDue();if(o.length)return row(o.length===1?'Kurumi erinnert dich':'Kurumi erinnert dich an '+o.length+' Sachen',o.map(function(t){return esc(t.t);}).join(' · '));
+  var p=S.pro,day=kNow().toISOString().slice(0,10);if(p.hide===day)return '';var id=proToday();return id?row('Aufschieberle des Tages',esc(proById(id).t)):'';}
+function proGo(){var o=ownDue();if(o.length===1)ownTask(o[0].id);else if(o.length)proDialog();else proTask(proToday());}
 function proBack(){var y=window.scrollY;render();window.scrollTo(0,y);}
 function proTask(id,back){var t=proById(id),e=pro().sel[id];if(!t)return;back=back||proBack;var say=PRO_SAY[(Math.floor(d0(kNow())/DAY)+id.length)%PRO_SAY.length];
   dialog('<div class="center" style="width:64px;margin:0 auto">'+FROGSVG+'</div><p class="soft small center">後回し Aufschieberle, '+proMonths(t.m)+'</p><h3 class="center">'+esc(t.t)+'</h3><div class="kq"><span class="kqk">'+happs(tines(),'happy')+'</span><p>'+say+'</p></div>'+
@@ -1231,34 +1271,39 @@ function proTask(id,back){var t=proById(id),e=pro().sel[id];if(!t)return;back=ba
     $('prdone').onclick=function(){var snap=JSON.stringify(S),p=pro();p.sel[id]={last:kNow().toISOString()};if(back===proBack)p.hide=kNow().toISOString().slice(0,10);p.n=(p.n||0)+1;bzLeaf(1);FX.done();var st=proStamp();save();onClose=null;closeDlg();back();
       if(st)toast('Neuer Stempel: 蛙 heißt Frosch');else undoToast('Frosch gegessen! Nächstes Mal am '+proDate(proNext(id)),snap);};
   },back);}
-function proDialog(){var draw=function(){var p=pro(),h='<div class="center" style="width:64px;margin:0 auto">'+FROGSVG+'</div><h3 class="center">Aufschieberle</h3><p class="soft small center">後回し atomawashi: das, was man ewig vor sich herschiebt. Hak an, was bei dir dazugehört. Kurumi schlägt dir an manchen Tagen eins davon vor, immer mit einem winzigen ersten Schritt.</p>';
-    PRO_CATS.concat([['own','Eigene']]).forEach(function(c){var items=proAll().filter(function(t){return (t.c||'own')===c[0];});if(!items.length)return;
-      h+='<p class="sub">'+c[1]+'</p><div class="prl">'+items.map(function(t){var on=!!p.sel[t.id],n=on?proNext(t.id):null,due=on&&n<=kNow();
-        return '<div class="pri'+(on?' on':'')+'"><button class="prc" data-pt="'+t.id+'" aria-pressed="'+on+'" aria-label="'+esc(t.t)+' gehört dazu">'+(on?'✓':'')+'</button><button class="prt" data-po="'+t.id+'"'+(on?'':' disabled')+'><b>'+esc(t.t)+'</b><span>'+proMonths(t.m)+(on?(due?', <em>dran</em>':', wieder am '+proDate(n)):'')+'</span></button>'+(t.own?'<button class="del" data-px="'+t.id+'" aria-label="Löschen">✕</button>':'')+'</div>';}).join('')+'</div>';});
-    h+='<p class="sub">Eigenes Aufschieberle</p><div class="sadd"><input type="text" id="prn" maxlength="80" placeholder="z. B. Dachboden-Ecke" aria-label="Eigenes Aufschieberle"></div><select id="prm" class="eksel" aria-label="Wie oft"><option value="1">Jeden Monat</option><option value="3">Alle 3 Monate</option><option value="6" selected>Alle 6 Monate</option><option value="12">Einmal im Jahr</option></select><button class="btn line" id="pradd" style="margin-top:8px">Dazu</button><button class="btn text" data-close>Fertig</button>';
+function proDialog(){if(S.pro&&S.pro.lite){delete S.pro.lite;PRO_START.forEach(function(id){if(!S.pro.sel[id])S.pro.sel[id]={last:null};});save();}var draw=function(){var p=pro(),h='<div class="center" style="width:64px;margin:0 auto">'+FROGSVG+'</div><h3 class="center">Aufschieberle</h3><p class="soft small center">後回し atomawashi: das, was man ewig vor sich herschiebt. Hak an, was bei dir dazugehört. Kurumi schlägt dir an manchen Tagen eins davon vor, immer mit einem winzigen ersten Schritt.</p><button class="btn line" id="pradd">+ Eigene Aufgabe eintragen</button>';
+    [['own','Eigene']].concat(PRO_CATS).forEach(function(c){var items=proAll().filter(function(t){return (t.c||'own')===c[0];});if(!items.length)return;
+      h+='<p class="sub">'+c[1]+'</p><div class="prl">'+items.map(function(t){var on=!!p.sel[t.id],n=on?proNext(t.id):null,due=on&&n&&n<=kNow();
+        return '<div class="pri'+(on?' on':'')+'"><button class="prc" data-pt="'+t.id+'" aria-pressed="'+on+'" aria-label="'+esc(t.t)+' gehört dazu">'+(on?'✓':'')+'</button><button class="prt" data-po="'+t.id+'"'+(on?'':' disabled')+'><b>'+esc(t.t)+'</b><span>'+(t.iv!=null?ownText(t):proMonths(t.m))+(on&&n?(due?', <em>dran</em>':', '+(t.iv?'nächstes Mal':'wieder')+' am '+proDate(n)):'')+'</span></button>'+(t.own?'<button class="del" data-px="'+t.id+'" aria-label="Löschen">✕</button>':'')+'</div>';}).join('')+'</div>';});
+    h+='<button class="btn text" data-close>Fertig</button>';
     dialog(h,function(){
-      $('dlgbox').querySelectorAll('[data-pt]').forEach(function(b){b.onclick=function(){var id=b.dataset.pt;if(p.sel[id])delete p.sel[id];else p.sel[id]={last:null};save();draw();};});
-      $('dlgbox').querySelectorAll('[data-po]').forEach(function(b){b.onclick=function(){proTask(b.dataset.po,draw);};});
+      $('dlgbox').querySelectorAll('[data-pt]').forEach(function(b){b.onclick=function(){var id=b.dataset.pt;if(p.sel[id])delete p.sel[id];else{var o=proById(id);p.sel[id]={last:null};if(o.iv)p.sel[id].nx=ownNx(o);}save();draw();};});
+      $('dlgbox').querySelectorAll('[data-po]').forEach(function(b){b.onclick=function(){((proById(b.dataset.po)||{}).iv!=null?ownTask:proTask)(b.dataset.po,draw);};});
       $('dlgbox').querySelectorAll('[data-px]').forEach(function(b){b.onclick=function(){var id=b.dataset.px;p.own=p.own.filter(function(x){return x.id!==id;});delete p.sel[id];save();draw();};});
-      $('pradd').onclick=function(){var v=$('prn').value.trim();if(!v){$('prn').focus();return;}var id='o'+Date.now().toString(36);p.own.push({id:id,c:'own',own:true,t:v.slice(0,80),s:'',m:+$('prm').value});p.sel[id]={last:null};save();draw();toast('Dazu');};
+      $('pradd').onclick=function(){ownEdit(null,draw);};
     },proBack);};draw();}
 /* Neuigkeiten: alle ungesehenen Hinweise direkt nacheinander, jeder nur einmal */
 var newsOn=false,newsN=0,newsTot=0;
 function newsPending(){var seen=S.news||[],d=kNow(),r=[];if(seen.indexOf('pro')<0)r.push('pro');
-  if(seen.indexOf('advnut')<0&&(d.getMonth()===11||d.getMonth()===0)&&advOpenDoors().length>1)r.push('advnut');
+  if(seen.indexOf('advnut')<0&&advToday()&&advOpenDoors().length>1)r.push('advnut');
+  if(seen.indexOf('advl')<0&&advAsk())r.push('advl');if(seen.indexOf('own')<0)r.push('own');
   if(seen.indexOf('plan')<0)r.push('plan');if(seen.indexOf('fest')<0&&festTime())r.unshift('fest');var st=decoStage();if(seen.indexOf('ny')<0&&st&&st!=='x')r.push('ny');if(seen.indexOf('tausch')<0)r.push('tausch');return r;}
 function newsCheck(){if(!S||S.finished||!S.coach||!$('dlg').hidden||document.querySelector('.coachb'))return;
   var pend=newsPending();if(!pend.length){newsOn=false;return;}
   if(document.querySelector('.toast.undo')){setTimeout(newsCheck,1500);return;}
   if(!newsOn){newsOn=true;newsN=0;newsTot=pend.length;}
-  newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,plan:newsPlan,fest:newsFest,ny:newsNy,tausch:newsTausch})[pend[0]]();
+  newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,advl:newsAdvL,own:newsOwn,plan:newsPlan,fest:newsFest,ny:newsNy,tausch:newsTausch})[pend[0]]();
   var box=$('dlgbox'),eb=box.querySelector('p'),cl=box.querySelector('[data-close]'),more=pend.length>1;
   if(newsTot>1)eb.textContent='Neu bei Kurumi, '+newsN+' von '+newsTot;
-  cl.textContent=more?'Weiter':'Fertig';
+  var keep=cl.hasAttribute('data-keep');if(!keep)cl.textContent=more?'Weiter':'Fertig';
   if(more){cl.className='btn line';var sk=document.createElement('button');sk.className='btn text';sk.textContent='Alle überspringen';box.appendChild(sk);
     sk.onclick=function(){S.news=(S.news||[]).concat(newsPending());newsOn=false;save();closeDlg();};}}
 function newsPro(){S.news=(S.news||[]).concat(['pro']);save();
   dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto;position:relative">'+happs(tines(),'happy')+'<i class="newsfrog">'+FROGSVG+'</i></div><h3 class="center">Aufschieberle 後回し</h3><p class="center">Rauchmelder testen, Abos kündigen, Handyfotos aussortieren: Sachen, die man ewig vor sich herschiebt, weil sie selten dran sind.</p><p class="soft small center">Kurumi merkt sich, wie oft sie fällig sind, und schlägt dir ab und zu eins vor, immer mit einem winzigen ersten Schritt. Nach fünf erledigten gibt es den Stempel 蛙 (Frosch).</p><button class="btn" id="newsgo">Anschauen</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){proDialog();};});}
+function newsAdvL(){S.news=(S.news||[]).concat(['advl']);save();var l=advLeft();
+  dialog('<p class="soft small center">Eine Frage von Kurumi</p><div class="center" style="width:110px;margin:0 auto">'+happs(tines(),'happy')+'</div><h3 class="center">Türchen in eine Liste?</h3><p class="center">Der Adventskalender ist vorbei, '+(l===24?'alle 24 Türchen sind':l===1?'ein Türchen ist':l+' Türchen sind')+' noch nicht erledigt. Soll ich dir aus dem ganzen Kalender eine Liste zum Abhaken machen?</p><p class="soft small center">Ganz ohne Frist. Du findest sie dann bei Heute und unter Abgabe. Dort kannst du es dir auch später noch überlegen.</p><button class="btn" id="newsgo">Ja, Liste anlegen</button><button class="btn text" data-close data-keep>Nein danke</button>',function(){$('newsgo').onclick=advMake;});}
+function newsOwn(){S.news=(S.news||[]).concat(['own']);save();
+  dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto;position:relative">'+happs(tines(),'happy')+'<i class="newsfrog">'+FROGSVG+'</i></div><h3 class="center">Eigene Aufgaben</h3><p class="center">Leiste ankleben, Hose flicken, Glühbirne tauschen: Trag selbst ein, was nicht untergehen soll, und wähl, wann Kurumi dich erinnert, zum Beispiel jeden Dienstag.</p><p class="soft small center">Der Knopf dafür ist bei Heute ganz oben, gleich unter dem Raumbild. Gesammelt wird alles im Aufschieberle.</p><button class="btn" id="newsgo">Gleich eintragen</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){ownEdit();};});}
 function newsAdv(){S.news=(S.news||[]).concat(['advnut']);save();var n=advOpenDoors().length,after=kNow().getMonth()===0||kNow().getDate()>=25;
   dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto;position:relative">'+happs(tines(),'happy')+'<i class="newsfrog">'+NUTSVG+'</i></div><h3 class="center">Türchen auf einmal sammeln</h3><p class="center">'+n+' Türchen aus dem Adventskalender sind noch offen. Du kannst sie jetzt alle auf einmal in den Nussvorrat legen, statt jedes einzeln.</p><p class="soft small center">'+(after?'Dann holst du sie raus, wann es passt, zum Beispiel ab Januar.':'Nach Weihnachten fragt Kurumi dich auch noch einmal danach. Bis Heiligabend kannst du natürlich weiter Türchen öffnen.')+'</p>'+
     (after?'<button class="btn" id="newsgo">Alle in den Nussvorrat</button>':'<button class="btn" id="newsgo">Zum Adventskalender</button>')+'<button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){if(after)advMoveDialog(advBack);else doorsDialog();};});}
@@ -1468,7 +1513,7 @@ function renderSetup(){
   if($('go'))$('go').onclick=function(){
     var rooms=d.rooms.filter(function(r){return r.on;}).map(function(r){return {id:r.id,name:r.name,big:r.big,custom:!!r.custom};});
     var old=S;S=newState(rooms,d.methods.slice(),d.seed,d.pace);var hasKl=rooms.some(function(r){return r.id==='kl';});S.kellerPos=d.kellerPos;S.lager=hasKl&&d.lager;S.plan=kellerOrder(S.plan,S.kellerPos,S.lager);if(old&&old.klist)S.klist=old.klist;
-    S.news=['pro','advnut','plan','fest','ny','tausch'];if(old){S.free=old.free;S.news=old.news||['pro','advnut','plan'];S.pro=old.pro;S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;
+    S.news=['pro','advnut','advl','own','plan','fest','ny','tausch'];if(old){S.free=old.free;S.news=old.news||['pro','advnut','plan'];S.pro=old.pro;S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;
       var own=['v','seed','rooms','methods','plan','week','pace','started','finished','kellerPos','lager','paused','pauseUntil','outPrev','news','mq'];Object.keys(old).forEach(function(k){if(own.indexOf(k)<0&&old[k]!==undefined)S[k]=old[k];});}
     if(d.mq)S.mq=d.mq;else if(old&&old.mq)S.mq=old.mq;draft=null;save();tab='woche';render();
   };
@@ -1485,7 +1530,7 @@ function renderWeek(){
   if(S.finished)return renderFinished();
   var i=S.week,w=S.plan[i],m=METHODS[w.method],f=frac(w);
   var h='<div class="head2"><div><span class="wk">'+U().one+' '+(i+1)+' von '+S.plan.length+(S.round>1?', Runde '+S.round:'')+'</span><h1 class="room">'+esc(w.room)+'</h1></div><span class="mrow"><button class="meth m-'+w.method+' mbtn" id="mhow" aria-label="So geht '+m.name+'">'+m.name+' <span aria-hidden="true">ⓘ</span></button>'+(canSetMethod(S,i)?'<button class="pen2" id="mpen" aria-label="Methode für diesen Raum ändern"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 19.5l1-4.2L16 4.8a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.7 18.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M14 6.8l3.2 3.2\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg></button>':'')+'</span></div>';
-  h+='<div class="scene" id="scene">'+scene(i,f)+visitorsHTML()+bonsaiOverlay()+wreathHTML()+'</div>';
+  h+='<div class="scene" id="scene">'+scene(i,f)+visitorsHTML()+bonsaiOverlay()+wreathHTML()+'</div>'+ownAddHTML();
   if(S.paused){
     h+='<div style="margin-top:14px">'+adventHTML()+advAfterHTML()+osoHTML()+festHTML()+nutHTML()+proHTML()+'</div><section class="today light" style="margin-top:14px">'+buddyHTML(pick(LINES.pause),'sleepy')+'<p class="tt2">Pausiert seit '+fmtDate(S.paused)+(S.pauseUntil?', bis '+fmtDate(S.pauseUntil):'')+'</p><p class="soft small">Der Plan wartet, deine Haken bleiben. Die Pausentage zählen nicht als „hinterher“.</p>'+(S.pauseUntil?'<button class="btn line" id="pzics2">Erinnerung in den Kalender</button>':'')+'<button class="btn" id="resume">Weitermachen</button></section>';
     $('app').innerHTML=h;bindHow(m);$('resume').onclick=function(){resumePause();renderWeek();toast('Okaeri! Weiter geht\'s.');};bindOso();if($('advgo')||$('advall'))bindAdvent();if($('pzics2'))$('pzics2').onclick=function(){download('kruschtel-pause-ende.ics',pauseIcs(S.pauseUntil));};bindAdvent();$('deerbtn').onclick=function(){say(pick(LINES.pause));};return;
@@ -1647,7 +1692,7 @@ function todayBox(){
   if(furtToday(S)&&openG.length)h='<section class="furt"><h4>Heute ist Furt-Tag!</h4><p>'+openG.length+(openG.length===1?' Ding wartet':' Dinge warten')+' auf die Abgabe: '+openG.slice(0,3).map(function(g){return esc(g.t);}).join(', ')+(openG.length>3?' …':'')+'</p><button class="btn" id="gofurt">Zur Abgabe-Liste</button></section>'+h;
   var mg=weekDone(w)?null:magDue(S,kNow());
   if(mg){var mr=eckRooms(S).filter(function(r){return r.k===mg.k;})[0];h='<section class="furt magn"><h4><i class="mgi">'+MAGSVG+'</i>Kruschtelmagnet: '+esc(mg.t)+'</h4><p>'+(mr&&mr.k!=='_'?esc(mr.room)+'. ':'')+'Hier sammelt sich gern wieder was an. Zwei Minuten freiräumen?</p><div class="row"><button class="btn" id="maggo">Los</button><button class="btn line" id="magno">Heute nicht</button></div></section>'+h;}
-  h=adventHTML()+advAfterHTML()+osoHTML()+festHTML()+nutHTML()+proHTML()+h;
+  h=(ownDue().length?proHTML():'')+adventHTML()+advAfterHTML()+osoHTML()+festHTML()+nutHTML()+(ownDue().length?'':proHTML())+h;
   if(bkDue())h='<section class="furt bk"><h4>Zeit für eine Sicherung</h4><p>Dein Fortschritt liegt nur auf diesem Handy. Letzte Sicherung: '+bkDate()+'. Kopier sie in eine Notiz, dann geht bei einem Handywechsel nichts verloren.</p><div class="row"><button class="btn" id="bkgo">Jetzt sichern</button><button class="btn line" id="bklater">Später</button></div></section>'+h;
   if(mbDue())h='<section class="furt mbx"><h4>Die Vielleicht-Kiste ist '+mbAge()+' Tage zu</h4><p>'+mb().items.length+(mb().items.length===1?' Ding wartet':' Dinge warten')+' auf deine Entscheidung. Hast du etwas davon vermisst?</p><button class="btn" id="gomb">Kiste aufmachen</button></section>'+h;
   box.innerHTML=h;
@@ -1872,8 +1917,8 @@ function addMonths(d,m){var x=new Date(d);x.setMonth(x.getMonth()+m);return x;}
 function pro(){if(!S.pro){S.pro={sel:{},own:[],n:0};PRO_START.forEach(function(id){S.pro.sel[id]={last:null};});}return S.pro;}
 function proAll(){return PRO.concat(pro().own);}
 function proById(id){return proAll().filter(function(x){return x.id===id;})[0];}
-function proNext(id){var e=pro().sel[id],t=proById(id);if(!e||!t)return null;var n=e.last?addMonths(e.last,t.m):new Date(0);if(e.snz&&Date.parse(e.snz)>n)n=new Date(e.snz);return n;}
-function proDue(){var now=kNow();return Object.keys(pro().sel).filter(function(id){var n=proNext(id);return n&&n<=now;});}
+function proNext(id){var e=pro().sel[id],t=proById(id);if(!e||!t)return null;if(t.iv!=null)return e.nx?new Date(e.nx):null;var n=e.last?addMonths(e.last,t.m):new Date(0);if(e.snz&&Date.parse(e.snz)>n)n=new Date(e.snz);return n;}
+function proDue(){var now=kNow();return Object.keys(pro().sel).filter(function(id){var n=proNext(id);return (proById(id)||{}).iv==null&&n&&n<=now;});}
 function proToday(){var d=proDue();if(!d.length)return null;return dayPick(pro(),d,kNow());}
 function proMonths(m){return m===1?'jeden Monat':m===12?'einmal im Jahr':'alle '+m+' Monate';}
 function proDate(d){return d.getDate()+'.'+(d.getMonth()+1)+'.'+(d.getFullYear()!==kNow().getFullYear()?d.getFullYear():'');}
@@ -1908,7 +1953,7 @@ function festTime(){var d=kNow();return d.getMonth()===11&&d.getDate()>=25||d.ge
 function fest(){var y=osoY();if(!S.fest||S.fest.y!==y)S.fest={y:y,done:{},leaf:{}};return S.fest;}
 function festOpen(){var f=fest(),d=kNow(),jan=d.getMonth()===0;return FEST.filter(function(t){return !f.done[t.id]&&(!t.ab||jan&&d.getDate()>=t.ab[1]);});}
 function festToday(){var o=festOpen();if(!o.length)return null;var b=o.filter(function(t){return t.id==='baum'})[0];if(b&&kNow().getDate()>=5)return b;var id=dayPick(fest(),o.map(function(t){return t.id;}),kNow());return o.filter(function(t){return t.id===id;})[0];}
-function adv(){var y=kNow().getFullYear()-(kNow().getMonth()===0?1:0);if(!S.adv||S.adv.y!==y)S.adv={y:y,done:{},stamped:false};return S.adv;}
+function adv(){var y=osoY();if(!S.adv||S.adv.y!==y)S.adv={y:y,done:{},stamped:false};return S.adv;}
 function advCount(){var a=adv(),n=Object.keys(a.done).length;Object.keys(a.later||{}).forEach(function(k){if(a.done[k]==null&&a.later[k]!=='b')n++;});return n;}
 /* Alle offenen Türchen auf einmal in den Nussvorrat (zählt nicht für den Stempel) */
 function advOpenDoors(){var a=S.adv,d=kNow(),y=d.getMonth()===11?d.getFullYear():d.getFullYear()-1;if(!a||a.y!==y)return [];var last=d.getMonth()===11?Math.min(24,d.getDate()):24,r=[];
@@ -1928,13 +1973,31 @@ function doorsDialog(){var t=kNow().getDate(),m=advMiss(),od=advOpenDoors().leng
     if($('advmv'))$('advmv').onclick=function(){advMoveDialog(doorsDialog);};
     $('dlgbox').querySelectorAll('[data-door]').forEach(function(c){c.onclick=function(){doorDialog(+c.dataset.door,function(){advBack();});};});},advBack);}
 function advMoveDialog(back){var n=advOpenDoors().length;nutWhenDialog(n+' offene Türchen aus dem Adventskalender',function(when){var snap=JSON.stringify(S),k=advMoveAll(when);S.advMoved=true;save();onClose=null;closeDlg();advBack();undoToast(k+(k===1?' Türchen liegt':' Türchen liegen')+' im Nussvorrat',snap);});}
-function advAfterHTML(){var d=kNow();if(!S||S.advMoved||!(d.getMonth()===11&&d.getDate()>=25||d.getMonth()===0))return '';var n=advOpenDoors().length;if(!n)return '';
-  return '<section class="advent"><div class="advh"><span class="advn">'+NUTSVG+'</span><div><h4>Advent ist vorbei</h4><p>'+(n===1?'Ein Türchen ist':n+' Türchen sind')+' noch offen. Alle auf einmal in den Nussvorrat, statt einzeln? Dann holst du sie raus, wann es passt.</p></div></div><button class="btn" id="advmvall">Alle in den Nussvorrat</button><button class="mini" id="advmvno">Nein danke, die dürfen gehen</button></section>';}
-function bindAdvent(){bindOso();if($('festgo'))$('festgo').onclick=function(){var t=festToday();festDialog(t&&t.id);};if($('advmvall'))$('advmvall').onclick=function(){advMoveDialog(advBack);};if($('advmvno'))$('advmvno').onclick=function(){S.advMoved=true;save();advBack();toast('Alles gut. Der Advent war schön.');};if($('nutgo'))$('nutgo').onclick=nutsDialog;if($('progo'))$('progo').onclick=function(){proTask(proToday());};if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
+/* Adventsliste: nach Heiligabend alle 24 Aufgaben als Liste, bis zum nächsten Advent (gleiche Daten wie die Türchen) */
+function advListOn(){var d=kNow(),y=osoY();return !!(S&&S.advL===y&&S.adv&&S.adv.y===y)&&!(d.getMonth()===11&&d.getDate()<25);}
+function advAsk(){var y=osoY(),a=S&&S.adv;return !!a&&a.y===y&&festTime()&&S.advL!==y&&advLeft()>0&&(24-advLeft()+Object.keys(a.later||{}).length>0||new Date(S.started||0)<new Date(y,11,25));}
+function advLeft(){return 24-Object.keys(adv().done).length;}
+function advAfterHTML(){if(!festTime()||!advListOn())return '';var l=advLeft(),n=24-l;if(!l||S.advHide===osoY())return '';
+  return '<button class="nutrow adl" id="advlgo"><i class="advn">24</i><span><b>Adventsliste</b><small>'+(n?n+' von 24 geschafft. ':'')+'Alle Türchen als Liste, ganz ohne Frist.</small></span><span class="arr" aria-hidden="true">›</span></button>';}
+function advMake(){S.advL=osoY();delete S.advHide;adv();if((S.news||[]).indexOf('advl')<0)S.news=(S.news||[]).concat(['advl']);save();advListDialog.y=0;advListDialog();}
+function advPanelHTML(){if(!advListOn())return festTime()?'<section class="panel"><h3>Adventskalender</h3><p class="soft small">Der Advent ist vorbei. Willst du die 24 Aufgaben als Liste zum Abhaken behalten?</p><button class="btn line" id="advmake">In eine Liste überführen</button></section>':'';var l=advLeft();return '<section class="panel"><h3>Adventsliste</h3><p class="soft small">'+(l?(24-l)+' von 24 Aufgaben aus dem Adventskalender sind geschafft. Der Rest wartet hier, bis zum nächsten Advent.':'Alle 24 Aufgaben aus dem Adventskalender sind geschafft.')+'</p><button class="btn line" id="advlopen">Adventsliste öffnen</button></section>';}
+function advListDialog(){var draw=function(){var a=adv(),o=[],v=[],f=[];for(var i=1;i<=24;i++)(a.done[i]!=null?f:(a.later||{})[i]?v:o).push(i);
+    var box=$('dlgbox'),st=box&&!$('dlg').hidden&&box.querySelector('[data-al]')?box.scrollTop:advListDialog.y||0;
+    var sec=function(t,l,c,sub){return l.length?'<p class="sub">'+t+' ('+l.length+')</p><div class="rsl">'+l.map(function(d){return '<button class="rsr ho '+c+'" data-al="'+d+'"><b>'+(c==='done'?'✓ ':'')+esc(ADV[d-1])+'</b><span>Türchen '+d+sub(d)+'</span></button>';}).join('')+'</div>':'';};
+    var h='<h3>Adventsliste</h3><p class="soft small">'+(f.length===24?'Alle 24 geschafft. Des isch stark!':'Alle 24 Türchen als Liste. Such dir raus, was passt. Nichts davon ist verpasst.')+'</p>'+
+      sec('Noch offen',o,'',function(){return '';})+(o.length>1?'<button class="btn line" id="advmv" style="margin-top:10px">Alle '+o.length+' offenen in den Nussvorrat</button>':'')+
+      sec('Im Nussvorrat',v,'later',function(){return ', liegt im Nussvorrat';})+sec('Geschafft',f,'done',function(d){return a.done[d]?', '+a.done[d]+(a.done[d]===1?' Ding':' Dinge')+' furt':'';});
+    h+='<button class="btn" data-close style="margin-top:14px">Fertig</button>'+(festTime()&&f.length<24&&S.advHide!==osoY()?'<button class="btn text" id="advhide">Bei Heute nicht mehr zeigen</button>':'');
+    dialog(h,function(){$('dlgbox').scrollTop=st;
+      $('dlgbox').querySelectorAll('[data-al]').forEach(function(b){b.onclick=function(){advListDialog.y=$('dlgbox').scrollTop;doorDialog(+b.dataset.al,draw);};});
+      if($('advmv'))$('advmv').onclick=function(){advMoveDialog(draw);};
+      if($('advhide'))$('advhide').onclick=function(){S.advHide=osoY();save();closeDlg();toast('Die Liste findest du weiter unter Abgabe.');};
+    },advBack);};advListDialog.y=0;draw();}
+function bindAdvent(){bindOso();if($('festgo'))$('festgo').onclick=function(){var t=festToday();festDialog(t&&t.id);};if($('advlgo'))$('advlgo').onclick=advListDialog;if($('nutgo'))$('nutgo').onclick=nutsDialog;if($('progo'))$('progo').onclick=proGo;if($('ownadd'))$('ownadd').onclick=function(){ownEdit();};if($('ownall'))$('ownall').onclick=function(){proDialog();};if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
 function doorDialog(d,back){var a=adv(),ok=a.done[d]!=null,lat=!ok&&(a.later||{})[d];
   dialog('<div class="doorbig">'+d+'</div><p class="soft small center" style="margin-top:10px">Türchen '+d+(d===advToday()?', heute':'')+'</p><p class="mtask">'+esc(ADV[d-1])+'</p>'+(ok?'<p class="center soft">Geschafft'+(a.done[d]?', '+a.done[d]+(a.done[d]===1?' Ding':' Dinge')+' furt':'')+'.</p><button class="btn" data-close>Fertig</button>':
-    lat?'<p class="center soft">Für Januar im Nussvorrat vergraben. Für den Winter-Stempel zählt es schon.</p><button class="btn" data-close>Fertig</button><button class="btn line" id="dnow">Doch jetzt machen</button>':
-    '<button class="btn" id="dok">Erledigt</button><button class="btn line" id="dlater">Zu groß für heute? Ab Januar merken</button><button class="btn text" data-close>Später</button>'),function(){
+    lat?'<p class="center soft">'+(advToday()?'Für Januar im Nussvorrat vergraben. Für den Winter-Stempel zählt es schon.':'Liegt im Nussvorrat.')+'</p><button class="btn" data-close>Fertig</button><button class="btn line" id="dnow">Doch jetzt machen</button>':
+    '<button class="btn" id="dok">Erledigt</button>'+(kNow().getMonth()===11?'<button class="btn line" id="dlater">Zu groß für heute? Ab Januar merken</button>':'')+'<button class="btn text" data-close>Später</button>'),function(){
     if($('dlater'))$('dlater').onclick=function(){a.later=a.later||{};a.later[d]=1;addNut(S,ADV[d-1],'jan',{adv:d,y:a.y});var st=advStamp();save();onClose=null;closeDlg();if(back)back();toast(st?'Neuer Stempel: 冬 heißt Winter':'Für Januar vergraben');};
     if($('dnow'))$('dnow').onclick=function(){delete a.later[d];S.nuts=(S.nuts||[]).filter(function(n){return !(n.adv===d&&n.y===a.y);});save();doorDialog(d,back);};
     if($('dok'))$('dok').onclick=function(){
@@ -1943,7 +2006,7 @@ function doorDialog(d,back){var a=adv(),ok=a.done[d]!=null,lat=!ok&&(a.later||{}
   },back);}
 function adventBookHTML(){var d=kNow();if(d.getMonth()!==11)return '';var a=adv(),t=d.getDate();
   var h='<section class="hbook"><div class="hhead"><h3>Adventskalender</h3><span class="soft small">'+advCount()+' von 24</span></div>'+doorsGrid();
-  return h+'<p class="soft small">Ab 12 Türchen gibt es an Heiligabend den Sonder-Stempel 冬.'+(t<24?' Verpasste Türchen kannst du nachholen.':'')+'</p></section>';}
+  return h+'<p class="soft small">Ab 12 Türchen gibt es an Heiligabend den Sonder-Stempel 冬.'+(t<24?' Verpasste Türchen kannst du nachholen.':'')+'</p>'+(t>24?'<button class="btn line" id="'+(advListOn()?'advlopen">Adventsliste öffnen':'advmake">In eine Liste überführen')+'</button>':'')+'</section>';}
 /* ===== Sicherungs-Erinnerung: alle 30 Tage, sobald es Fortschritt gibt ===== */
 function bkDays(){return S&&S.bkDays||14;}
 function bkDue(){if(!S)return false;var now=kNow().getTime(),last=new Date(S.lastBackup||S.started).getTime();
@@ -2346,7 +2409,7 @@ function hop2(){var d=$('dlgbox').querySelector('.mascot');if(d)d.classList.add(
 function renderFinished(){
   var h='<span class="wk">Runde '+S.round+' abgeschlossen</span><div class="scene">'+stillLife('fin|'+S.round,1,{label:'Leerer Raum',room:'wz',uid:'f'}).svg+'</div>';
   var kz=stampsOf(S,S.round).filter(function(x){return x.kaizen;})[0];h+='<h1 class="room">Alles hat wieder Luft.</h1>'+(kz?'<div class="hnew" style="width:110px;margin:16px auto 0">'+hankoSVG(kz,'kz')+'</div><p class="soft small center">'+HANKO.kaizen[0]+' heißt Kaizen: stetige kleine Verbesserung.</p>':'')+buddyHTML('Zwölf '+U().many+'! Alles kruschtelfrei, Kaizen wie im Buche. Sogar mein Vorrat ist aufgeräumt.','proud')+'<div class="stack" style="margin-top:20px"><p class="soft">'+num(totalOut(S))+' Dinge haben dein Zuhause verlassen. Mit der Zeit kommt wieder etwas dazu, darum geht die nächste Runde schneller.</p>';
-  h+=adventHTML()+osoHTML();
+  h+=adventHTML()+advAfterHTML()+osoHTML();
   h+='<button class="btn" id="again">Runde '+(S.round+1)+' beginnen</button><button class="btn line" id="chg">Räume oder Methoden ändern</button></div>';
   $('app').innerHTML=h;
   $('again').onclick=function(){nextRound(S);save();render();};
@@ -2386,7 +2449,7 @@ function renderPlan(){
     h+='</div>'+bonsaiBookHTML()+adventBookHTML()+stampBookHTML()+albumHTML();
   }
   $('app').innerHTML=h;fillPhotos($('app'));if($('wplan2'))$('wplan2').onclick=weekPlanDialog;
-  $('app').querySelectorAll('[data-door]').forEach(function(c){c.onclick=function(){doorDialog(+c.dataset.door,function(){if(tab==='plan'){var y=window.scrollY;renderPlan();window.scrollTo(0,y);}});};});
+  if($('advlopen'))$('advlopen').onclick=advListDialog;if($('advmake'))$('advmake').onclick=advMake;$('app').querySelectorAll('[data-door]').forEach(function(c){c.onclick=function(){doorDialog(+c.dataset.door,function(){if(tab==='plan'){var y=window.scrollY;renderPlan();window.scrollTo(0,y);}});};});
   $('app').querySelectorAll('[data-hk]').forEach(function(c){c.onclick=function(){stampDialog(+c.dataset.hk,function(){if(tab==='plan')renderPlan();});};});
   $('app').querySelectorAll('[data-alb]').forEach(function(c){c.style.cursor='pointer';var go=function(){compareDialog(c.dataset.alb,function(){if(tab==='plan')renderPlan();});};c.onclick=go;c.onkeydown=function(e){if(e.key==='Enter')go();};});
   if($('om'))$('om').onclick=function(){orderMode=!orderMode;renderPlan();};
@@ -2454,11 +2517,12 @@ function renderGive(){
     h+='</div><button class="btn line" id="allp" style="margin-top:12px">Alle Portale zeigen</button></div></details>';
   }
   if(festTime())h+='<section class="panel"><h3>Nach em Fescht</h3><p class="soft small">Wohin mit Geschenken, Papier, Deko und Baum? '+FEST.length+' kurze Tipps, bis zum 15. Januar.</p><button class="btn line" id="festopen">Tipps öffnen</button></section>';
+  h+=advPanelHTML();
   h+='<section class="panel"><h3>Nussvorrat</h3><p class="soft small">'+((S.nuts||[]).length?(S.nuts.length===1?'1 Nuss':S.nuts.length+' Nüsse')+' vergraben. ':'')+'Aufgaben, die gerade zu groß sind, für später merken. Auf Wunsch fürs Wochenende, die nächste Woche, ab Januar oder den Frühling.</p><button class="btn line" id="nutopen">Nussvorrat öffnen</button></section>';
   h+=kellerHTML()+placesHTML()+furtHTML();
   h+='<p class="soft small">Für Sperrmüll, Elektroschrott und Sondermüll ist der Wertstoffhof deiner Stadt zuständig.</p></div>';
   $('app').innerHTML=h;
-  bindGiveForm(renderGive);if($('festopen'))$('festopen').onclick=function(){festDialog();};if($('nutopen'))$('nutopen').onclick=function(){nutsDialog();onClose=function(){var y=window.scrollY;renderGive();window.scrollTo(0,y);};};bindPlaces();bindKeller();
+  bindGiveForm(renderGive);if($('festopen'))$('festopen').onclick=function(){festDialog();};if($('advlopen'))$('advlopen').onclick=advListDialog;if($('advmake'))$('advmake').onclick=advMake;if($('nutopen'))$('nutopen').onclick=function(){nutsDialog();onClose=function(){var y=window.scrollY;renderGive();window.scrollTo(0,y);};};bindPlaces();bindKeller();
   [['woacc','openWo'],['placc','openPl'],['fuacc','openFu']].forEach(function(x){var d=$(x[0]);if(d)d.ontoggle=function(){window.__acc[x[1]]=d.open;if(x[1]==='openWo')openWo=d.open;if(x[1]==='openPl')openPl=d.open;if(x[1]==='openFu')openFu=d.open;};});
   if($('allp'))$('allp').onclick=function(){allPortals=!allPortals;renderGive();};
   $('app').querySelectorAll('[data-gd]').forEach(function(b){b.onclick=function(){var g=S.give[+b.dataset.gd];g.done=!g.done;save();if(g.done)toast('Abgegeben');renderGive();};});
@@ -2553,7 +2617,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v43';
+var APP_VERSION='kk-v44';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
