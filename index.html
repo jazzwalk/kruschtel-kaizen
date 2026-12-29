@@ -993,7 +993,11 @@ var TIPS=['Erst ausmisten, dann Aufbewahrung kaufen. Sonst sortierst du Kruschte
   'Bei Marie Kondo kommen Erinnerungsstücke absichtlich zuletzt. Bis dahin hast du so viel geübt, dass auch diese Entscheidungen leichter fallen.',
   'Joshua Becker: Weniger besitzen ist leichter als besser organisieren. Kein Aufbewahrungssystem schlägt einfach weniger Zeug.',
   'Courtney Carver rät, eine Woche lang alles zu notieren, was du wirklich benutzt. Die Liste ist kürzer, als man denkt.',
-  'Francine Jay: Jeden Tag kurz zurückräumen. Fünf Minuten am Abend verhindern, dass es wieder so voll wird wie vorher.'];
+  'Francine Jay: Jeden Tag kurz zurückräumen. Fünf Minuten am Abend verhindern, dass es wieder so voll wird wie vorher.',
+  'Cas Aarssen von Clutterbug startet mit dem Schlafzimmer ins neue Jahr, nicht mit der Küche. Der Grund: Morgens beim Aufwachen soll dich kein Wäscheberg anschauen.'];
+/* Aktueller Tipp: kommt bei jedem einmal zuerst als Tagestipp, solange er frisch ist; danach normal im Lostopf. Neuer Tipp: ans Ende von TIPS, hier id und Zeitraum ändern */
+var SPOT={id:'cbsz2',i:TIPS.length-1,from:'2026-12-29',to:'2027-01-10',by:'von Clutterbug'};
+function spotOn(d){return d>=new Date(SPOT.from+'T00:00')&&d<=new Date(SPOT.to+'T23:59');}
 function cbType(store,sys){return store==='sichtbar'?(sys==='einfach'?'bf':'be'):(sys==='einfach'?'lb':'cr');}
 /* Jahreszeiten-Tipps: passend zum Monat */
 var MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
@@ -1018,13 +1022,14 @@ function drawIdx(n,m,avoid){var f=[];for(var i=0;i<n;i++)if(!maskHas(m,i))f.push
 function tipPool(s,p,d){return p==='t'?TIPS:p==='c'?(s&&s.cb&&CB[s.cb]?CB[s.cb].tips:null):p==='s'+d.getMonth()?SEASON[d.getMonth()]:null;}
 function dayKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function tipFor(s,step,now){var d=now||new Date(),T=s.tip=s.tip||{seen:{}},a=T.p&&tipPool(s,T.p,d);T.seen=T.seen||{};
+  if(!step&&T.spot!==SPOT.id&&spotOn(d)){T.spot=SPOT.id;T.p='t';T.i=SPOT.i;T.day=dayKey(d);T.seen.t=maskAdd(T.seen.t,T.i);s.tip=T;a=TIPS;}
   if(step||T.day!==dayKey(d)||!a||a[T.i]==null){var r=Math.random(),p=r<.16&&T.p!=='s'+d.getMonth()?'s'+d.getMonth():r<.4&&s.cb&&CB[s.cb]?'c':'t';a=tipPool(s,p,d);
     var g=drawIdx(a.length,T.seen[p],T.p===p?T.i:-1);
     /* kleine Töpfe leer: große Sammlung nehmen; ist auch die durch, beginnt alles von vorn */
     if(g.fresh&&p!=='t'){p='t';a=TIPS;g=drawIdx(a.length,T.seen.t,T.p==='t'?T.i:-1);}if(g.fresh)T.seen={};
     T.seen[p]=maskAdd(g.fresh?'':T.seen[p],g.i);Object.keys(T.seen).forEach(function(k){if(k[0]==='s'&&k!=='s'+d.getMonth())delete T.seen[k];});
     T.p=p;T.i=g.i;T.day=dayKey(d);s.tip=T;}
-  return {text:a[T.i],own:T.p==='c',season:T.p[0]==='s'?MONTHS[d.getMonth()]:undefined};}
+  return {text:a[T.i],by:T.p==='t'&&T.i===SPOT.i&&spotOn(d)?SPOT.by:'',own:T.p==='c',season:T.p[0]==='s'?MONTHS[d.getMonth()]:undefined};}
 /* Zufällige Wahl für den Tag: bleibt den Tag über gleich, zeigt erst alle anderen, bevor sich etwas wiederholt */
 function dayPick(o,ids,now){var k=dayKey(now);if(!ids.length)return null;if(o.pick&&o.pick.d===k&&ids.indexOf(o.pick.id)>=0)return o.pick.id;
   o.shown=(o.shown||[]);var f=ids.filter(function(x){return o.shown.indexOf(x)<0;});if(!f.length){var last=o.pick&&o.pick.id;o.shown=[];f=ids.filter(function(x){return x!==last;});if(!f.length)f=ids;}
@@ -1625,7 +1630,7 @@ var photoWeek=null,WK=null,tipN=0,openSpots=false,openTip=false,openAll=false,mi
 var ACORN='<svg viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="15" cy="18" rx="8" ry="9" fill="#e0a43a"/><path d="M6 13q9-8 18 0v-2.5q-9-7-18 0z" fill="#9a6a4e"/><path d="M15 4v3.5" stroke="#9a6a4e" stroke-width="2" stroke-linecap="round"/></svg>';
 function tipBox(step){
   var b=$('tipbox');if(!b)return;var t=tipFor(S,step,kNow());save();var cb=S.cb&&CB[S.cb];
-  b.innerHTML='<section class="tipc tipday" aria-live="polite"><button class="tnext" id="tipnext" aria-label="Nächster Tipp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+ACORN+'<div><h4>Kurumis Tipp<span>'+(t.own?'für '+cb.name:t.season?'für den '+t.season:'')+'</span></h4><p>'+esc(t.text)+'</p><div class="acts">'+(cb?'':'<button id="tipquiz">Welcher Aufräumtyp bin ich?</button>')+(S.mq?'':'<button id="tipmq">Welche Methode passt zu mir?</button>')+'</div></div></section>';
+  b.innerHTML='<section class="tipc tipday" aria-live="polite"><button class="tnext" id="tipnext" aria-label="Nächster Tipp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+ACORN+'<div><h4>Kurumis Tipp<span>'+(t.by?t.by:t.own?'für '+cb.name:t.season?'für den '+t.season:'')+'</span></h4><p>'+esc(t.text)+'</p><div class="acts">'+(cb?'':'<button id="tipquiz">Welcher Aufräumtyp bin ich?</button>')+(S.mq?'':'<button id="tipmq">Welche Methode passt zu mir?</button>')+'</div></div></section>';
   $('tipnext').onclick=function(){openTip=true;tipBox(1);};
   if($('tipquiz'))$('tipquiz').onclick=function(){quiz();};
   if($('tipmq'))$('tipmq').onclick=function(){methodQuiz('more');};
@@ -2671,7 +2676,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v46';
+var APP_VERSION='kk-v47';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
