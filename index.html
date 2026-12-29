@@ -199,6 +199,11 @@ textarea{width:100%;min-height:120px;border-radius:14px;border:0;box-shadow:inse
 @keyframes breathe{50%{transform:scale(1.015,.985)}}
 .mascot .spark{animation:spark 1.6s ease-in-out infinite}
 @keyframes spark{50%{opacity:.2}}
+.dlgx{position:sticky;top:0;z-index:4;flex:0 0 44px;align-self:flex-end;width:44px;height:44px;margin:-14px -10px -46px 0;padding:0;border:0;border-radius:50%;background:var(--sheet);color:var(--ink);display:grid;place-items:center;cursor:pointer}.dlgx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.sheetd>.dlgx+h3:not(.center){padding-right:40px}.sheetd>.dlgx+h3.center,.sheetd>.dlgx+p.center{padding:0 40px}
+.lf{flex:0 0 auto;border-radius:16px;box-shadow:inset 0 0 0 1px var(--hair)}.lf>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;cursor:pointer;list-style:none}.lf>summary::-webkit-details-marker{display:none}.lf>summary b{flex:1;font-weight:600}.lf>summary span{font-size:14px;color:var(--soft)}
+.lf>summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 2px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}.lf[open]>summary::after{transform:rotate(225deg);margin-top:4px}.lf>:not(summary){margin:0 12px 12px}.lf>.eksel,.lf>.btn{width:calc(100% - 24px)}.lf>.eksel{margin-top:10px}
+.sheetd{overscroll-behavior:contain}.sheetd:has(.lend)>.dlgx{position:relative}.festl .lf+.lf{margin-top:10px}.lend{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom,0px));z-index:3;margin:0 -22px calc(-22px - env(safe-area-inset-bottom,0px));padding:12px 22px calc(14px + env(safe-area-inset-bottom,0px));background:var(--sheet);box-shadow:0 -1px 0 var(--hair)}.lend .btn{width:100%}
 .center{text-align:center}
 .klq{margin-top:4px}
 .klq h3{font-size:19px}
@@ -1275,7 +1280,7 @@ function proBack(){var y=window.scrollY;render();window.scrollTo(0,y);}
 function proTask(id,back){var t=proById(id),e=pro().sel[id];if(!t)return;back=back||proBack;var say=PRO_SAY[(Math.floor(d0(kNow())/DAY)+id.length)%PRO_SAY.length];
   dialog('<div class="center" style="width:64px;margin:0 auto">'+FROGSVG+'</div><p class="soft small center">後回し Aufschieberle, '+proMonths(t.m)+'</p><h3 class="center">'+esc(t.t)+'</h3><div class="kq"><span class="kqk">'+happs(tines(),'happy')+'</span><p>'+say+'</p></div>'+
     '<p class="sub">Nur der erste Schritt</p><p class="mtask" style="margin-top:0;font-size:19px">'+esc(t.s||'Fang einfach an, fünf Minuten reichen.')+'</p>'+
-    '<button class="btn" id="prdone">Ganz erledigt</button><button class="btn line" id="prstep">Erster Schritt geschafft</button><div class="prrow"><button class="btn text" id="prmon">In einem Monat nochmal</button><button class="btn text" id="prno">Heute nicht</button></div>'+
+    '<button class="btn" id="prdone">Ganz erledigt</button><button class="btn line" id="prstep">Erster Schritt geschafft</button><div class="prrow"><button class="btn text" id="prmon">In einem Monat nochmal</button><button class="btn text" id="prno">Heute nicht</button></div><button class="btn text" data-close>Nur geschaut, zurück</button>'+
     (e&&e.last?'<p class="soft small center">Zuletzt erledigt am '+proDate(new Date(e.last))+'.</p>':''),function(){
     $('prno').onclick=function(){pro().hide=kNow().toISOString().slice(0,10);save();onClose=null;closeDlg();back();toast('Morge isch au no en Dag.');};
     $('prmon').onclick=function(){pro().sel[id].snz=addMonths(kNow(),1).toISOString();save();onClose=null;closeDlg();back();toast('Kommt in einem Monat wieder.');};
@@ -1283,16 +1288,16 @@ function proTask(id,back){var t=proById(id),e=pro().sel[id];if(!t)return;back=ba
     $('prdone').onclick=function(){var snap=JSON.stringify(S),p=pro();p.sel[id]={last:kNow().toISOString()};if(back===proBack)p.hide=kNow().toISOString().slice(0,10);p.n=(p.n||0)+1;bzLeaf(1);FX.done();var st=proStamp();save();onClose=null;closeDlg();back();
       if(st)toast('Neuer Stempel: 蛙 heißt Frosch');else undoToast('Frosch gegessen! Nächstes Mal am '+proDate(proNext(id)),snap);};
   },back);}
-function proDialog(){if(S.pro&&S.pro.lite){delete S.pro.lite;PRO_START.forEach(function(id){if(!S.pro.sel[id])S.pro.sel[id]={last:null};});save();}var draw=function(){var p=pro(),h='<div class="center" style="width:64px;margin:0 auto">'+FROGSVG+'</div><h3 class="center">Aufschieberle</h3><p class="soft small center">後回し atomawashi: das, was man ewig vor sich herschiebt. Hak an, was bei dir dazugehört. Kurumi schlägt dir an manchen Tagen eins davon vor, immer mit einem winzigen ersten Schritt.</p><button class="btn line" id="pradd">+ Eigene Aufgabe eintragen</button>';
+function proDialog(){if(S.pro&&S.pro.lite){delete S.pro.lite;PRO_START.forEach(function(id){if(!S.pro.sel[id])S.pro.sel[id]={last:null};});save();}var draw=function(){var p=pro(),h='<div data-list="pro" class="center" style="width:64px;margin:0 auto">'+FROGSVG+'</div><h3 class="center">Aufschieberle</h3><p class="soft small center">後回し atomawashi: das, was man ewig vor sich herschiebt. Tipp auf eine Gruppe und hak an, was bei dir dazugehört.</p><button class="btn line" id="pradd">+ Eigene Aufgabe eintragen</button>';
     [['own','Eigene']].concat(PRO_CATS).forEach(function(c){var items=proAll().filter(function(t){return (t.c||'own')===c[0];});if(!items.length)return;
-      h+='<p class="sub">'+c[1]+'</p><div class="prl">'+items.map(function(t){var on=!!p.sel[t.id],n=on?proNext(t.id):null,due=on&&n&&n<=kNow();
-        return '<div class="pri'+(on?' on':'')+'"><button class="prc" data-pt="'+t.id+'" aria-pressed="'+on+'" aria-label="'+esc(t.t)+' gehört dazu">'+(on?'✓':'')+'</button><button class="prt" data-po="'+t.id+'"'+(on?'':' disabled')+'><b>'+esc(t.t)+'</b><span>'+(t.iv!=null?ownText(t):proMonths(t.m))+(on&&n?(due?', <em>dran</em>':', '+(t.iv?'nächstes Mal':'wieder')+' am '+proDate(n)):'')+'</span></button>'+(t.own?'<button class="del" data-px="'+t.id+'" aria-label="Löschen">✕</button>':'')+'</div>';}).join('')+'</div>';});
-    h+='<button class="btn text" data-close>Fertig</button>';
+      var on1=items.filter(function(t){return p.sel[t.id];}).length;h+=foldHTML('pro-'+c[0],c[1],c[0]==='own'?String(items.length):on1+' von '+items.length+' dabei','<div class="prl">'+items.map(function(t){var on=!!p.sel[t.id],n=on?proNext(t.id):null,due=on&&n&&n<=kNow();
+        return '<div class="pri'+(on?' on':'')+'"><button class="prc" data-pt="'+t.id+'" aria-pressed="'+on+'" aria-label="'+esc(t.t)+' gehört dazu">'+(on?'✓':'')+'</button><button class="prt" data-po="'+t.id+'"'+(on?'':' disabled')+'><b>'+esc(t.t)+'</b><span>'+(t.iv!=null?ownText(t):proMonths(t.m))+(on&&n?(due?', <em>dran</em>':', '+(t.iv?'nächstes Mal':'wieder')+' am '+proDate(n)):'')+'</span></button>'+(t.own?'<button class="del" data-px="'+t.id+'" aria-label="Löschen">✕</button>':'')+'</div>';}).join('')+'</div>',c[0]==='own');});
+    h+=listEnd();
     dialog(h,function(){
       $('dlgbox').querySelectorAll('[data-pt]').forEach(function(b){b.onclick=function(){var id=b.dataset.pt;if(p.sel[id])delete p.sel[id];else{var o=proById(id);p.sel[id]={last:null};if(o.iv)p.sel[id].nx=ownNx(o);}save();draw();};});
       $('dlgbox').querySelectorAll('[data-po]').forEach(function(b){b.onclick=function(){((proById(b.dataset.po)||{}).iv!=null?ownTask:proTask)(b.dataset.po,draw);};});
       $('dlgbox').querySelectorAll('[data-px]').forEach(function(b){b.onclick=function(){var id=b.dataset.px;p.own=p.own.filter(function(x){return x.id!==id;});delete p.sel[id];save();draw();};});
-      $('pradd').onclick=function(){ownEdit(null,draw);};
+      bindFold(draw);$('pradd').onclick=function(){ownEdit(null,draw);};
     },proBack);};draw();}
 /* Neuigkeiten: alle ungesehenen Hinweise direkt nacheinander, jeder nur einmal */
 var newsOn=false,newsN=0,newsTot=0;
@@ -1336,13 +1341,13 @@ function festHTML(){if(!S||!festTime())return '';var f=fest();if(f.off||f.hide==
   return '<button class="nutrow fest" id="festgo"><i>'+GIFTSVG+'</i><span><b>Nach em Fescht</b><small>'+esc(t.t)+'</small></span><span class="arr" aria-hidden="true">›</span></button>';}
 function festDialog(openId){var cur=openId,draw=function(){var f=fest(),box=$('dlgbox'),st=!$('dlg').hidden&&box.querySelector('.festl')?box.scrollTop:0,n=FEST.filter(function(t){return f.done[t.id];}).length;
     var h='<div class="center" style="width:64px;margin:0 auto">'+GIFTSVG+'</div><h3 class="center">Nach em Fescht 後の祭り</h3><p class="soft small center">In Japan sagt man „ato no matsuri“, nach dem Fest, wenn etwas zu spät kommt. Hier kommt nix zu spät: Such dir raus, was bei dir rumliegt. '+(n?n+' von '+FEST.length+' erledigt.':'')+'</p><div class="festl">';
-    FEST_CATS.forEach(function(c){h+='<p class="sub">'+c[1]+'</p><div class="accs">'+FEST.filter(function(t){return t.c===c[0];}).map(function(t){var ok=f.done[t.id];
-      return '<details class="acc" data-ft="'+t.id+'"'+(cur===t.id?' open':'')+'><summary>'+(ok?'<span class="fok" aria-label="erledigt">✓</span>':'')+esc(t.t)+'</summary><div class="accb"><p>'+esc(t.x)+'</p><div class="festb"><button class="btn'+(ok?' line':'')+'" data-fk="'+t.id+'">'+(ok?'Doch noch offen':'Erledigt')+'</button>'+(t.g&&!ok?'<button class="btn line" data-fg="'+t.id+'">Auf die Abgabe-Liste</button>':'')+'</div></div></details>';}).join('')+'</div>';});
-    h+='</div><p class="soft small" style="margin-top:14px">Die Tonnen sind je nach Stadt etwas anders. Im Zweifel gilt der Abfallkalender bei dir vor Ort.</p><button class="btn" data-close>Fertig</button>'+(tab==='woche'&&!f.off?'<button class="btn text" id="festoff">In „Heute“ nicht mehr zeigen</button>':'');
-    dialog(h,function(){var b2=$('dlgbox');
+    FEST_CATS.forEach(function(c){var it=FEST.filter(function(t){return t.c===c[0];}),dn=it.filter(function(t){return f.done[t.id];}).length;h+=foldHTML('fest-'+c[0],c[1],dn?dn+' von '+it.length+' erledigt':it.length+' Tipps','<div class="accs">'+it.map(function(t){var ok=f.done[t.id];
+      return '<details class="acc" data-ft="'+t.id+'"'+(cur===t.id?' open':'')+'><summary>'+(ok?'<span class="fok" aria-label="erledigt">✓</span>':'')+esc(t.t)+'</summary><div class="accb"><p>'+esc(t.x)+'</p><div class="festb"><button class="btn'+(ok?' line':'')+'" data-fk="'+t.id+'">'+(ok?'Doch noch offen':'Erledigt')+'</button>'+(t.g&&!ok?'<button class="btn line" data-fg="'+t.id+'">Auf die Abgabe-Liste</button>':'')+'</div></div></details>';}).join('')+'</div>',it.some(function(t){return t.id===cur;}));});
+    h+='</div><p class="soft small" style="margin-top:14px">Die Tonnen sind je nach Stadt etwas anders. Im Zweifel gilt der Abfallkalender bei dir vor Ort.</p>'+(tab==='woche'&&!f.off?'<button class="btn text" id="festoff">In „Heute“ nicht mehr zeigen</button>':'')+listEnd();
+    dialog(h,function(){var b2=$('dlgbox');bindFold(draw);
       b2.querySelectorAll('[data-ft]').forEach(function(x){x.ontoggle=function(){if(x.open)cur=x.dataset.ft;else if(cur===x.dataset.ft)cur=null;};});
-      b2.querySelectorAll('[data-fk]').forEach(function(b){b.onclick=function(){var id=b.dataset.fk;if(f.done[id])delete f.done[id];else{f.done[id]=1;cur=null;if(!f.leaf[id]){f.leaf[id]=1;bzLeaf(1);}FX.small();toast('Furt demit!');}save();draw();};});
-      b2.querySelectorAll('[data-fg]').forEach(function(b){b.onclick=function(){dialog('<h3>Auf die Abgabe-Liste</h3>'+giveForm()+'<button class="btn text" id="fgb">Zurück zu den Tipps</button>',function(){bindGiveForm(function(){festDialog(cur);});$('fgb').onclick=function(){festDialog(cur);};$('gt').focus();},proBack);};});
+      b2.querySelectorAll('[data-fk]').forEach(function(b){b.onclick=function(){var id=b.dataset.fk;if(f.done[id])delete f.done[id];else{f.done[id]=1;cur=null;FOLD['fest-'+FEST.filter(function(t){return t.id===id;})[0].c]=true;if(!f.leaf[id]){f.leaf[id]=1;bzLeaf(1);}FX.small();toast('Furt demit!');}save();draw();};});
+      b2.querySelectorAll('[data-fg]').forEach(function(b){b.onclick=function(){dialog('<h3>Auf die Abgabe-Liste</h3>'+giveForm()+'<button class="btn text" id="fgb">Zurück zu den Tipps</button>',function(){bindGiveForm(function(){festDialog(cur);});$('fgb').onclick=function(){festDialog(cur);};$('gt').focus();},function(){festDialog(cur);});};});
       if($('festoff'))$('festoff').onclick=function(){f.off=true;save();closeDlg();toast('Du findest die Tipps weiter unter Abgabe.');};
       if(st)b2.scrollTop=st;else if(cur){var c=b2.querySelector('[data-ft="'+cur+'"]');if(c)setTimeout(function(){b2.scrollTop+=c.getBoundingClientRect().top-b2.getBoundingClientRect().top-60;},30);}
     },proBack);};draw();}
@@ -1359,13 +1364,13 @@ function nutHTML(){var ns=S.nuts||[];if(!ns.length)return '';var r=ns.filter(nut
   var sub=r?(jan?'Lust, eine zu knacken? Ganz ohne Frist.':(d.getDay()===6||d.getDay()===0)?'Wochenende! Lust, eine zu knacken?':'Antippen, wenn du Zeit und Lust hast.'):'Sie kommen '+nutWhenText(ns.slice().sort(function(a,b){return nutFrom(a)-nutFrom(b);})[0])+' wieder raus.';
   return '<button class="nutrow'+(r?'':' quiet')+'" id="nutgo"><i>'+NUTSVG+'</i><span><b>'+t+'</b><small>'+sub+'</small></span><span class="arr" aria-hidden="true">›</span></button>';}
 function nutBack(){var y=window.scrollY;render();window.scrollTo(0,y);}
-function nutsDialog(){var draw=function(){var ns=S.nuts||[],h='<div class="center" style="width:72px;margin:0 auto">'+NUTSVG+'</div><h3 class="center">Nussvorrat</h3><p class="soft small center">Hier liegt, was gerade zu groß war. Nichts davon ist verpasst.</p>';
+function nutsDialog(){var draw=function(){var ns=S.nuts||[],h='<div data-list="nut" class="center" style="width:72px;margin:0 auto">'+NUTSVG+'</div><h3 class="center">Nussvorrat</h3><p class="soft small center">Hier liegt, was gerade zu groß war. Nichts davon ist verpasst.</p>';
     var rd=[],hd=[];ns.forEach(function(n,i){(nutReady(n)?rd:hd).push(i);});
-    if(rd.length)h+='<p class="sub">Bereit zum Knacken</p><div class="rsl">'+rd.map(function(i){var n=ns[i];return '<div class="nutl"><button class="rsr ho" data-nc="'+i+'"><b>'+esc(n.t)+'</b><span>'+(n.adv?'Türchen '+n.adv:n.room?esc(n.room):'Eigene Nuss')+'</span></button><button class="del" data-nx="'+i+'" aria-label="Nuss wegwerfen">✕</button></div>';}).join('')+'</div>';
-    if(hd.length)h+='<p class="sub">Noch vergraben</p><div class="rsl">'+hd.map(function(i){var n=ns[i];return '<div class="nutl"><button class="rsr ho later" data-nc="'+i+'"><b>'+esc(n.t)+'</b><span>Kommt '+nutWhenText(n)+' raus</span></button><button class="del" data-nx="'+i+'" aria-label="Nuss wegwerfen">✕</button></div>';}).join('')+'</div>';
+    if(rd.length)h+=foldHTML('nut-rd','Bereit zum Knacken',String(rd.length),'<div class="rsl">'+moreHTML('nut-rd',rd,function(i){var n=ns[i];return '<div class="nutl"><button class="rsr ho" data-nc="'+i+'"><b>'+esc(n.t)+'</b><span>'+(n.adv?'Türchen '+n.adv:n.room?esc(n.room):'Eigene Nuss')+'</span></button><button class="del" data-nx="'+i+'" aria-label="Nuss wegwerfen">✕</button></div>';})+'</div>',true);
+    if(hd.length)h+=foldHTML('nut-hd','Noch vergraben',String(hd.length),'<div class="rsl">'+moreHTML('nut-hd',hd,function(i){var n=ns[i];return '<div class="nutl"><button class="rsr ho later" data-nc="'+i+'"><b>'+esc(n.t)+'</b><span>Kommt '+nutWhenText(n)+' raus</span></button><button class="del" data-nx="'+i+'" aria-label="Nuss wegwerfen">✕</button></div>';})+'</div>',!rd.length||hd.length<5);
     if(!ns.length)h+='<p class="soft center">Noch leer.</p>';
-    h+='<p class="sub">Selbst etwas vergraben</p><div class="sadd"><input type="text" id="nutn" maxlength="140" placeholder="z. B. Keller-Regal, wenn es wärmer ist" aria-label="Was willst du dir merken?"></div><select id="nutw" class="eksel" aria-label="Wann">'+NUT_WHEN.map(function(w){return '<option value="'+w[0]+'">'+w[1]+'</option>';}).join('')+'</select><button class="btn line" id="nutadd" style="margin-top:8px">Vergraben</button><button class="btn text" data-close>Fertig</button>';
-    dialog(h,function(){
+    h+=foldHTML('nut-add','Selbst etwas vergraben','+','<div class="sadd"><input type="text" id="nutn" maxlength="140" placeholder="z. B. Keller-Regal, wenn es wärmer ist" aria-label="Was willst du dir merken?"></div><select id="nutw" class="eksel" aria-label="Wann">'+NUT_WHEN.map(function(w){return '<option value="'+w[0]+'">'+w[1]+'</option>';}).join('')+'</select><button class="btn line" id="nutadd" style="margin-top:8px">Vergraben</button>',!ns.length)+listEnd();
+    dialog(h,function(){bindFold(draw);
       $('dlgbox').querySelectorAll('[data-nc]').forEach(function(b){b.onclick=function(){nutCrack(+b.dataset.nc,draw);};});
       $('dlgbox').querySelectorAll('[data-nx]').forEach(function(b){b.onclick=function(){var n=S.nuts[+b.dataset.nx];S.nuts.splice(+b.dataset.nx,1);if(n&&n.adv&&S.adv&&S.adv.y===n.y&&S.adv.later)delete S.adv.later[n.adv];save();draw();};});
       $('nutadd').onclick=function(){var v=$('nutn').value.trim();if(!v){$('nutn').focus();return;}addNut(S,v,$('nutw').value);save();draw();toast('Vergraben');};
@@ -1373,13 +1378,13 @@ function nutsDialog(){var draw=function(){var ns=S.nuts||[],h='<div class="cente
     },nutBack);};draw();}
 function nutCrack(i,back){var n=S.nuts[i];if(!n)return;
   dialog('<div class="center" style="width:72px;margin:0 auto">'+NUTSVG+'</div><p class="soft small center">'+(n.adv?'Türchen '+n.adv:n.room?esc(n.room):'Aus dem Nussvorrat')+'</p><p class="mtask">'+esc(n.t)+'</p><button class="btn" id="ncok">Geknackt!</button><button class="btn text" id="ncback">Zurück in den Vorrat</button>',function(){
-    $('ncback').onclick=back;
+    $('ncback').onclick=closeDlg;
     $('ncok').onclick=function(){
       dialog('<div class="center" style="width:96px;margin:0 auto">'+happs(tines(),'proud')+'</div><h3 class="center">Nuss geknackt!</h3><p class="soft center">Wie viele Dinge sind dabei rausgeflogen?</p><div class="qty"><button data-q="0">Keins</button><button data-q="1">+1</button><button data-q="3">+3</button><button data-q="5">+5</button></div>',function(){hop2();
         $('dlgbox').querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){var q=+b.dataset.q,k=S.nuts.indexOf(n);if(k>=0)S.nuts.splice(k,1);
           if(n.adv&&S.adv&&S.adv.y===n.y){S.adv.done[n.adv]=q;if(S.adv.later)delete S.adv.later[n.adv];}
           bzLeaf(1);if(q)addOut(S,q);FX.small();save();onClose=null;closeDlg();nutBack();toast(q?'Nuss geknackt! +'+q:'Nuss geknackt!');};});},nutBack);};
-  },nutBack);}
+  },back);}
 function undoToast(msg,snap){document.querySelectorAll('.toast.undo').forEach(function(x){x.remove();});var d=document.createElement('div');d.className='toast undo';d.setAttribute('role','status');
   d.innerHTML='<span>'+esc(msg)+'</span><button type="button">Rückgängig</button>';document.body.appendChild(d);var tm=setTimeout(function(){d.remove();},6000);
   d.querySelector('button').onclick=function(){clearTimeout(tm);d.remove();S=migrate(JSON.parse(snap));save();var y=window.scrollY;render();window.scrollTo(0,y);toast('Rückgängig gemacht');};}
@@ -2031,14 +2036,13 @@ function advAfterHTML(){if(!festTime()||!advListOn())return '';var l=advLeft(),n
 function advMake(){S.advL=osoY();delete S.advHide;adv();if((S.news||[]).indexOf('advl')<0)S.news=(S.news||[]).concat(['advl']);save();advListDialog.y=0;advListDialog();}
 function advPanelHTML(){if(!advListOn())return festTime()?'<section class="panel"><h3>Adventskalender</h3><p class="soft small">Der Advent ist vorbei. Willst du die 24 Aufgaben als Liste zum Abhaken behalten?</p><button class="btn line" id="advmake">In eine Liste überführen</button></section>':'';var l=advLeft();return '<section class="panel"><h3>Adventsliste</h3><p class="soft small">'+(l?(24-l)+' von 24 Aufgaben aus dem Adventskalender sind geschafft. Der Rest wartet hier, bis zum nächsten Advent.':'Alle 24 Aufgaben aus dem Adventskalender sind geschafft.')+'</p><button class="btn line" id="advlopen">Adventsliste öffnen</button></section>';}
 function advListDialog(){var draw=function(){var a=adv(),o=[],v=[],f=[];for(var i=1;i<=24;i++)(a.done[i]!=null?f:(a.later||{})[i]?v:o).push(i);
-    var box=$('dlgbox'),st=box&&!$('dlg').hidden&&box.querySelector('[data-al]')?box.scrollTop:advListDialog.y||0;
-    var sec=function(t,l,c,sub){return l.length?'<p class="sub">'+t+' ('+l.length+')</p><div class="rsl">'+l.map(function(d){return '<button class="rsr ho '+c+'" data-al="'+d+'"><b>'+(c==='done'?'✓ ':'')+esc(ADV[d-1])+'</b><span>Türchen '+d+sub(d)+'</span></button>';}).join('')+'</div>':'';};
-    var h='<h3>Adventsliste</h3><p class="soft small">'+(f.length===24?'Alle 24 geschafft. Des isch stark!':'Alle 24 Türchen als Liste. Such dir raus, was passt. Nichts davon ist verpasst.')+'</p>'+
-      sec('Noch offen',o,'',function(){return '';})+(o.length>1?'<button class="btn line" id="advmv" style="margin-top:10px">Alle '+o.length+' offenen in den Nussvorrat</button>':'')+
+    var sec=function(t,l,c,sub){return l.length?foldHTML('adv-'+(c||'open'),t,String(l.length),'<div class="rsl">'+moreHTML('adv-'+(c||'open'),l,function(d){return '<button class="rsr ho '+c+'" data-al="'+d+'"><b>'+(c==='done'?'✓ ':'')+esc(ADV[d-1])+'</b><span>Türchen '+d+sub(d)+'</span></button>';})+'</div>',!c||!o.length&&c==='later'):'';};
+    var h='<h3 data-list="adv">Adventsliste</h3><p class="soft small">'+(f.length===24?'Alle 24 geschafft. Des isch stark!':'Alle 24 Türchen als Liste. Such dir raus, was passt. Nichts davon ist verpasst.')+'</p>'+
+      sec('Noch offen',o,'',function(){return '';})+
       sec('Im Nussvorrat',v,'later',function(){return ', liegt im Nussvorrat';})+sec('Geschafft',f,'done',function(d){return a.done[d]?', '+a.done[d]+(a.done[d]===1?' Ding':' Dinge')+' furt':'';});
-    h+='<button class="btn" data-close style="margin-top:14px">Fertig</button>'+(festTime()&&f.length<24&&S.advHide!==osoY()?'<button class="btn text" id="advhide">Bei Heute nicht mehr zeigen</button>':'');
-    dialog(h,function(){$('dlgbox').scrollTop=st;
-      $('dlgbox').querySelectorAll('[data-al]').forEach(function(b){b.onclick=function(){advListDialog.y=$('dlgbox').scrollTop;doorDialog(+b.dataset.al,draw);};});
+    h+=(o.length>1?'<button class="btn line" id="advmv">Alle '+o.length+' offenen in den Nussvorrat</button>':'')+(festTime()&&f.length<24&&S.advHide!==osoY()?'<button class="btn text" id="advhide">Bei Heute nicht mehr zeigen</button>':'')+listEnd();
+    dialog(h,function(){bindFold(draw);
+      $('dlgbox').querySelectorAll('[data-al]').forEach(function(b){b.onclick=function(){doorDialog(+b.dataset.al,draw);};});
       if($('advmv'))$('advmv').onclick=function(){advMoveDialog(draw);};
       if($('advhide'))$('advhide').onclick=function(){S.advHide=osoY();save();closeDlg();toast('Die Liste findest du weiter unter Abgabe.');};
     },advBack);};advListDialog.y=0;draw();}
@@ -2667,7 +2671,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v45';
+var APP_VERSION='kk-v46';
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
@@ -2759,12 +2763,19 @@ function renderMore(){
 var onClose=null;
 var dlgOpener=null;
 function dlgInert(on){Array.prototype.forEach.call(document.body.children,function(el){if(el.id==='dlg'||el.id==='srlive'||el.classList.contains('toast')||el.tagName==='SCRIPT')return;if(on)el.setAttribute('inert','');else el.removeAttribute('inert');});}
-function dialog(html,after,close){var box=$('dlgbox'),fresh=$('dlg').hidden;if(fresh){var a=document.activeElement;dlgOpener=a&&a!==document.body?{el:a,id:a.id}:null;}
-  box.innerHTML=html;$('dlg').hidden=false;dlgInert(true);onClose=close||null;box.querySelectorAll('[data-close]').forEach(function(b){b.onclick=closeDlg;});
+/* Lange Listen: Gruppen einklappbar, ab 8 Einträgen erst auf Wunsch alle, „Fertig“ bleibt unten stehen, Scrollstelle wird gemerkt */
+var FOLD={},MORE={},LISTY={};
+function foldHTML(k,t,info,inner,open){var o=FOLD[k]!==undefined?FOLD[k]:open;return '<details class="lf" data-lf="'+k+'"'+(o?' open':'')+'><summary><b>'+t+'</b><span>'+info+'</span></summary>'+inner+'</details>';}
+function moreHTML(k,l,f,n){n=n||8;var all=MORE[k]||l.length<=n+2;return (all?l:l.slice(0,n)).map(f).join('')+(all?'':'<button class="btn text lmore" data-more="'+k+'">Weitere '+(l.length-n)+' zeigen</button>');}
+function listEnd(){return '<div class="lend"><button class="btn" data-close>Fertig</button></div>';}
+function bindFold(draw){var b=$('dlgbox');b.querySelectorAll('[data-lf]').forEach(function(d){d.querySelector('summary').addEventListener('click',function(){FOLD[d.dataset.lf]=!d.open;});});b.querySelectorAll('[data-more]').forEach(function(x){x.onclick=function(){MORE[x.dataset.more]=1;var y=b.scrollTop;draw();b.scrollTop=y;};});}
+function listName(){var l=$('dlgbox').querySelector('[data-list]');return l&&l.dataset.list;}
+function dialog(html,after,close){var box=$('dlgbox'),fresh=$('dlg').hidden,ol=listName();if(ol&&!fresh)LISTY[ol]=box.scrollTop;if(fresh){var a=document.activeElement;dlgOpener=a&&a!==document.body?{el:a,id:a.id}:null;}
+  box.innerHTML='<button type="button" class="dlgx" id="dlgx" aria-label="Schließen, ohne etwas zu ändern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>'+html;$('dlgx').onclick=closeDlg;$('dlg').hidden=false;dlgInert(true);onClose=close||null;box.querySelectorAll('[data-close]').forEach(function(b){b.onclick=closeDlg;});
   var hd=box.querySelector('h2,h3');if(hd){hd.id='dlgt';hd.setAttribute('tabindex','-1');box.setAttribute('aria-labelledby','dlgt');box.removeAttribute('aria-label');}else{box.removeAttribute('aria-labelledby');box.setAttribute('aria-label','Kurumi');}
-  if(after)after();
+  if(after)after();var nl=listName();if(nl)box.scrollTop=LISTY[nl]||0;else if(!html||ol)box.scrollTop=0;
   if(!$('dlg').hidden&&!box.contains(document.activeElement)){var f=hd||box.querySelector('button,input,select,textarea,[tabindex]');if(f)try{f.focus({preventScroll:true});}catch(e){f.focus();}}}
-function closeDlg(){$('dlg').hidden=true;dlgInert(false);var f=onClose;onClose=null;if(f)f();if(newsOn)setTimeout(newsCheck,350);
+function closeDlg(){var ln=!$('dlg').hidden&&listName();if(ln)LISTY[ln]=0;$('dlg').hidden=true;dlgInert(false);var f=onClose;onClose=null;if(f)f();if(newsOn)setTimeout(newsCheck,350);
   if($('dlg').hidden){var o=dlgOpener,t=o&&(document.body.contains(o.el)?o.el:(o.id&&document.getElementById(o.id)));dlgOpener=null;
     if(t&&t.offsetParent!==null){try{t.focus({preventScroll:true});}catch(e){t.focus();}}else{var h=document.querySelector('#app h1,#app h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(e){}}}}}
 document.addEventListener('keydown',function(e){var d=$('dlg');if(!d||d.hidden)return;
@@ -2772,7 +2783,7 @@ document.addEventListener('keydown',function(e){var d=$('dlg');if(!d||d.hidden)r
   if(e.key==='Tab'){var f=Array.prototype.filter.call($('dlgbox').querySelectorAll('button,input,select,textarea,a[href],summary,[tabindex]:not([tabindex="-1"])'),function(x){return !x.disabled&&x.offsetParent!==null;});if(!f.length)return;
     var a=f[0],z=f[f.length-1];if(e.shiftKey&&(document.activeElement===a||!$('dlgbox').contains(document.activeElement))){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
 function announce(t){var r=$('srlive');if(!r){r=document.createElement('div');r.id='srlive';r.className='sr';r.setAttribute('aria-live','assertive');r.setAttribute('role','alert');document.body.appendChild(r);}r.textContent='';setTimeout(function(){r.textContent=t;},60);}
-$('dlg').onclick=function(e){if(e.target===$('dlg')&&!onClose)closeDlg();};
+$('dlg').onclick=function(e){if(e.target===$('dlg')&&!Array.prototype.some.call($('dlgbox').querySelectorAll('input[type=text],textarea'),function(x){return !x.readOnly&&x.value.trim();}))closeDlg();};
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;orderMode=false;window.scrollTo(0,0);render();};});
 function render(){
   applyTheme();xmasDeco();
