@@ -1336,8 +1336,10 @@ var FUDE='<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="10" widt
 function kakiOn(){var d=dNow();return d.getMonth()===0&&d.getDate()===2;}
 function kakiRow(){return S&&kakiOn()?'<button class="nutrow adl" id="kakigo"><i class="advn" lang="ja">書</i><span><b>Heute ist Kakizome</b><small>Der erste Pinselstrich des Jahres. Was wünschst du dir?</small></span><span class="arr" aria-hidden="true">›</span></button>':'';}
 function kakiDialog(){dialog('<p class="soft small center">Heute, am 2. Januar</p><div style="width:120px;margin:0 auto">'+FUDE+'</div><h3 class="center">Kakizome 書き初め</h3><p class="center">In Japan schreibt man heute zum ersten Mal im Jahr mit Pinsel und Tusche, oft einen Wunsch oder ein gutes Wort.</p><p class="center">Bei Kruschtel-Gaman malt Kurumi dir deine eigene Schriftrolle: Zeichen aussuchen, kurzer Spruch, fertig. Ganz ohne Muss.</p><a class="btn" href="https://jazzwalk.github.io/kruschtel-gaman/" target="_blank" rel="noopener">Zur Schriftrolle bei Gaman</a><button class="btn text" data-close>Schließen</button>',null,nutBack);}
-function newsKaki(){S.news=(S.news||[]).concat(['kaki'+ojY()]);save();kakiDialog();}
-function newsOj(){S.news=(S.news||[]).concat(['oj'+ojY()]);if(kakiOn())S.news.push('kaki'+ojY());save();ojDialog(true);}
+function newsKaki(){ojSess=true;S.news=(S.news||[]).concat(['kaki'+ojY()]);save();kakiDialog();}
+var ojSess=false;
+function ojN(){return S.ojC&&S.ojC.y===ojY()?S.ojC.n:0;}
+function newsOj(){if(kakiOn())S.news=(S.news||[]).concat(['kaki'+ojY()]);ojSess=true;S.ojC={y:ojY(),n:ojN()+1};save();ojDialog(true);}
 /* Gegen Silvesterstress, 30. und 31.12.: was heute sein muss und was nur der Kopf ans Jahresende knüpft. Kein eigener Speicher, Vertagtes liegt als Januar-Nuss im Nussvorrat */
 var CALM=['Keller aufräumen','Steuerunterlagen sortieren','Schränke ausmisten','Fotos sortieren'];
 function calmOn(){var d=kNow();return d.getMonth()===11&&d.getDate()>=30;}
@@ -1358,14 +1360,17 @@ function newsCalm(){S.news=(S.news||[]).concat([calmId()]);save();calmDialog();}
 function newsPending(){var seen=S.news||[],d=kNow(),r=[];if(seen.indexOf('pro')<0)r.push('pro');
   if(seen.indexOf('advnut')<0&&advToday()&&advOpenDoors().length>1)r.push('advnut');
   if(seen.indexOf('advl')<0&&advAsk())r.push('advl');if(seen.indexOf('own')<0)r.push('own');
-  if(seen.indexOf('plan')<0)r.push('plan');if(seen.indexOf('fest')<0&&festTime())r.unshift('fest');var st=decoStage();if(seen.indexOf('ny')<0&&st&&st!=='x')r.push('ny');if(seen.indexOf('tausch')<0)r.push('tausch');if(seen.indexOf('bell')<0&&bellOn())r.unshift('bell');if(calmOn()&&S.calmHide!==d.getFullYear()&&seen.indexOf(calmId())<0&&new Date(S.started||0)<d0(kNow()))r.unshift(calmId());if(kakiOn()&&seen.indexOf('kaki'+ojY())<0)r.unshift('kaki'+ojY());if(ojOn()&&seen.indexOf('oj'+ojY())<0)r.unshift('oj'+ojY());return r;}
+  if(seen.indexOf('plan')<0)r.push('plan');if(seen.indexOf('fest')<0&&festTime())r.unshift('fest');var st=decoStage();if(seen.indexOf('ny')<0&&st&&st!=='x')r.push('ny');if(seen.indexOf('tausch')<0)r.push('tausch');if(seen.indexOf('bell')<0&&bellOn())r.unshift('bell');if(calmOn()&&S.calmHide!==d.getFullYear()&&seen.indexOf(calmId())<0&&new Date(S.started||0)<d0(kNow()))r.unshift(calmId());var kk=kakiOn()&&seen.indexOf('kaki'+ojY())<0,oj=ojOn()&&!ojSess&&ojN()<3&&seen.indexOf('ojneu'+ojY())<0;if(kk&&oj&&ojN()>0){oj=false;}if(kk&&!oj)r.unshift('kaki'+ojY());if(oj)r.unshift('ojneu'+ojY());return r;}
+function newsDone(){if(S&&S.newsOpen){delete S.newsOpen;save();}}
+function newsBackAfterReload(){if(S&&S.newsOpen){var o=S.newsOpen;S.news=(S.news||[]).filter(function(x){return x!==o;});if(/^ojneu/.test(o)&&S.ojC)S.ojC.n=Math.max(0,S.ojC.n-1);delete S.newsOpen;save();}}
 function newsCheck(){if(!S||S.finished||!S.coach||!$('dlg').hidden||document.querySelector('.coachb'))return;
   var pend=newsPending();if(!pend.length){newsOn=false;return;}
   if(document.querySelector('.toast.undo')){setTimeout(newsCheck,1500);return;}
   if(!newsOn){newsOn=true;newsN=0;newsTot=pend.length;}
-  newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,advl:newsAdvL,own:newsOwn,bell:newsBell,plan:newsPlan,fest:newsFest,ny:newsNy,tausch:newsTausch,calm:newsCalm,oj:newsOj,kaki:newsKaki})[pend[0].replace(/\d+$/,'')]();
+  var nid=pend[0];newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,advl:newsAdvL,own:newsOwn,bell:newsBell,plan:newsPlan,fest:newsFest,ny:newsNy,tausch:newsTausch,calm:newsCalm,ojneu:newsOj,kaki:newsKaki})[pend[0].replace(/\d+$/,'')]();
   var box=$('dlgbox'),eb=box.querySelector('p'),cl=box.querySelector('[data-close]'),more=pend.length>1;
   if(newsTot>1)eb.textContent='Neu bei Kurumi, '+newsN+' von '+newsTot;
+  S.newsOpen=nid;save();
   var keep=cl.hasAttribute('data-keep');if(!keep)cl.textContent=more?'Weiter':'Fertig';
   if(more){cl.className='btn line';var sk=document.createElement('button');sk.className='btn text';sk.textContent='Alle überspringen';box.insertBefore(sk,box.querySelector('.lend'));
     sk.onclick=function(){S.news=(S.news||[]).concat(newsPending());newsOn=false;save();closeDlg();};}}
@@ -2739,7 +2744,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v51';
+var APP_VERSION='kk-v52';window.KK_VERSION=APP_VERSION;
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
@@ -2838,12 +2843,12 @@ function moreHTML(k,l,f,n){n=n||8;var all=MORE[k]||l.length<=n+2;return (all?l:l
 function listEnd(){return '<div class="lend"><button class="btn" data-close>Fertig</button></div>';}
 function bindFold(draw){var b=$('dlgbox');b.querySelectorAll('[data-lf]').forEach(function(d){d.querySelector('summary').addEventListener('click',function(){FOLD[d.dataset.lf]=!d.open;});});b.querySelectorAll('[data-more]').forEach(function(x){x.onclick=function(){MORE[x.dataset.more]=1;var y=b.scrollTop;draw();b.scrollTop=y;};});}
 function listName(){var l=$('dlgbox').querySelector('[data-list]');return l&&l.dataset.list;}
-function dialog(html,after,close){var box=$('dlgbox'),fresh=$('dlg').hidden,ol=listName();if(ol&&!fresh)LISTY[ol]=box.scrollTop;if(fresh){var a=document.activeElement;dlgOpener=a&&a!==document.body?{el:a,id:a.id}:null;}
+function dialog(html,after,close){newsDone();var box=$('dlgbox'),fresh=$('dlg').hidden,ol=listName();if(ol&&!fresh)LISTY[ol]=box.scrollTop;if(fresh){var a=document.activeElement;dlgOpener=a&&a!==document.body?{el:a,id:a.id}:null;}
   box.innerHTML='<button type="button" class="dlgx" id="dlgx" aria-label="Schließen, ohne etwas zu ändern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>'+html;$('dlgx').onclick=closeDlg;$('dlg').hidden=false;dlgInert(true);onClose=close||null;box.querySelectorAll('[data-close]').forEach(function(b){b.onclick=closeDlg;});
   var hd=box.querySelector('h2,h3');if(hd){hd.id='dlgt';hd.setAttribute('tabindex','-1');box.setAttribute('aria-labelledby','dlgt');box.removeAttribute('aria-label');}else{box.removeAttribute('aria-labelledby');box.setAttribute('aria-label','Kurumi');}
   if(after)after();var nl=listName();if(nl)box.scrollTop=LISTY[nl]||0;else if(!html||ol)box.scrollTop=0;
   if(!$('dlg').hidden&&!box.contains(document.activeElement)){var f=hd||box.querySelector('button,input,select,textarea,[tabindex]');if(f)try{f.focus({preventScroll:true});}catch(e){f.focus();}}}
-function closeDlg(){var ln=!$('dlg').hidden&&listName();if(ln)LISTY[ln]=0;$('dlg').hidden=true;dlgInert(false);var f=onClose;onClose=null;if(f)f();if(newsOn)setTimeout(newsCheck,350);
+function closeDlg(){newsDone();var ln=!$('dlg').hidden&&listName();if(ln)LISTY[ln]=0;$('dlg').hidden=true;dlgInert(false);var f=onClose;onClose=null;if(f)f();if(newsOn)setTimeout(newsCheck,350);
   if($('dlg').hidden){var o=dlgOpener,t=o&&(document.body.contains(o.el)?o.el:(o.id&&document.getElementById(o.id)));dlgOpener=null;
     if(t&&t.offsetParent!==null){try{t.focus({preventScroll:true});}catch(e){t.focus();}}else{var h=document.querySelector('#app h1,#app h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(e){}}}}}
 document.addEventListener('keydown',function(e){var d=$('dlg');if(!d||d.hidden)return;
@@ -2862,11 +2867,11 @@ function render(){
   if(tab==='plan')renderPlan();else if(tab==='kalender')renderCal();else if(tab==='abgabe')renderGive();else if(tab==='mehr')renderMore();else if(tab==='feedback')renderFeedback();else renderWeek();
 }
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-bz]');if(t&&S)bonsaiDialog();});
-S=load();render();txCheck();tauschCheck();setTimeout(checkReturn,700);document.addEventListener('visibilitychange',function(){if(!document.hidden){setTimeout(checkReturn,300);tauschIn();}});window.addEventListener('hashchange',function(){txCheck();tauschCheck();});window.addEventListener('storage',function(e){if(e.key===TKEY)tauschIn();});
+S=load();newsBackAfterReload();render();txCheck();tauschCheck();setTimeout(checkReturn,700);document.addEventListener('visibilitychange',function(){if(!document.hidden){setTimeout(checkReturn,300);tauschIn();}});window.addEventListener('hashchange',function(){txCheck();tauschCheck();});window.addEventListener('storage',function(e){if(e.key===TKEY)tauschIn();});
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){var hadSW=!!navigator.serviceWorker.controller,shown=false;
 window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){reg.update();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')reg.update();});}).catch(function(){});});
-navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadSW||shown)return;shown=true;var b=document.createElement('div');b.className='upd';b.innerHTML='<span>Neue Version von Kurumi ist da.</span><button type="button">Neu laden</button>';b.querySelector('button').onclick=function(){location.reload();};document.body.appendChild(b);});}</script>
+navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadSW||shown)return;caches.keys().then(function(k){var v=function(x){return +(/^kk-v(\d+)$/.exec(x)||[0,0])[1];};if(shown||!k.some(function(x){return v(x)>v(window.KK_VERSION);}))return;shown=true;var b=document.createElement('div');b.className='upd';b.innerHTML='<span>Neue Version von Kurumi ist da.</span><button type="button">Neu laden</button>';b.querySelector('button').onclick=function(){location.reload();};document.body.appendChild(b);});});}</script>
 </body>
 </html>
