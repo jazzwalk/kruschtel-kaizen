@@ -1335,7 +1335,7 @@ function ojDialog(neu){var slip=function(l,an){return '<div class="ojs'+(an?' in
 var FUDE='<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="10" width="70" height="100" rx="2" fill="#fffaf0" stroke="#c9b28c" stroke-width="1.500"/><rect x="16" y="5" width="82" height="8" rx="4" fill="#8a5a3c"/><rect x="16" y="107" width="82" height="8" rx="4" fill="#8a5a3c"/><text x="57" y="52" text-anchor="middle" font-size="36" font-weight="700" fill="#2b1f1c">初</text><path d="M40 74q14-7 34-2" stroke="#2b1f1c" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="76" y="92" width="10" height="10" rx="1.500" fill="#c8362b"/><path d="M112 22L86 62" stroke="#b07a45" stroke-width="6" stroke-linecap="round"/><path d="M88 57l6 5q-6 12-18 13 2-11 12-18z" fill="#2b1f1c"/></svg>';
 function kakiOn(){var d=dNow();return d.getMonth()===0&&d.getDate()===2;}
 function kakiRow(){return S&&kakiOn()?'<button class="nutrow adl" id="kakigo"><i class="advn" lang="ja">書</i><span><b>Heute ist Kakizome</b><small>Der erste Pinselstrich des Jahres. Was wünschst du dir?</small></span><span class="arr" aria-hidden="true">›</span></button>':'';}
-function kakiDialog(){dialog('<p class="soft small center">Heute, am 2. Januar</p><div style="width:120px;margin:0 auto">'+FUDE+'</div><h3 class="center">Kakizome 書き初め</h3><p class="center">In Japan schreibt man heute zum ersten Mal im Jahr mit Pinsel und Tusche, oft einen Wunsch oder ein gutes Wort.</p><p class="center">Magst du auch? Ein Zettel und ein Stift reichen. Ganz ohne Muss.</p><button class="btn" data-close>Weiter mit Kaizen</button><p class="soft small center">Lieber digital? In Kurumis zweiter App Gaman, einer Bremse für Spontankäufe, gibt es unter „Mehr“ eine Schriftrolle. Für Kaizen brauchst du sie nicht. <a href="https://jazzwalk.github.io/kruschtel-gaman/" target="_blank" rel="noopener" style="color:inherit;text-underline-offset:3px">Gaman ansehen</a></p>',null,nutBack);}
+function kakiDialog(){dialog('<p class="soft small center">Heute, am 2. Januar</p><div style="width:120px;margin:0 auto">'+FUDE+'</div><h3 class="center">Kakizome 書き初め</h3><p class="center">In Japan schreibt man heute zum ersten Mal im Jahr mit Pinsel und Tusche, oft einen Wunsch oder ein gutes Wort.</p><p class="center">Magst du auch? Ein Zettel und ein Stift reichen. Ganz ohne Muss.</p><button class="btn" data-close>Weiter mit Kaizen</button><p class="soft small center">Lieber digital? In Kurumis zweiter App Gaman malst du eine Schriftrolle. Danach geht es zurück zu Kaizen.'+(instAlone()?' Es öffnet sich ein eigenes Fenster.':'')+' <a href="https://jazzwalk.github.io/kruschtel-gaman/#von-kaizen'+(instAlone()?'-app':'')+'"'+(instAlone()||APP_VERSION==='dev'?' target="_blank" rel="noopener"':'')+' style="color:inherit;text-underline-offset:3px">Schriftrolle malen</a></p>',null,nutBack);}
 function newsKaki(){ojSess=true;S.news=(S.news||[]).concat(['kaki'+ojY()]);save();kakiDialog();}
 var ojSess=false;
 function ojN(){return S.ojC&&S.ojC.y===ojY()?S.ojC.n:0;}
@@ -1363,7 +1363,9 @@ function newsPending(){var seen=S.news||[],d=kNow(),r=[];if(seen.indexOf('pro')<
   if(seen.indexOf('plan')<0)r.push('plan');if(seen.indexOf('fest')<0&&festTime())r.unshift('fest');var st=decoStage();if(seen.indexOf('ny')<0&&st&&st!=='x')r.push('ny');if(seen.indexOf('tausch')<0)r.push('tausch');if(seen.indexOf('bell')<0&&bellOn())r.unshift('bell');if(calmOn()&&S.calmHide!==d.getFullYear()&&seen.indexOf(calmId())<0&&new Date(S.started||0)<d0(kNow()))r.unshift(calmId());var kk=kakiOn()&&seen.indexOf('kaki'+ojY())<0,oj=ojOn()&&!ojSess&&ojN()<3&&seen.indexOf('ojneu'+ojY())<0;if(kk&&oj&&ojN()>0){oj=false;}if(kk&&!oj)r.unshift('kaki'+ojY());if(oj)r.unshift('ojneu'+ojY());return r;}
 function newsDone(){if(S&&S.newsOpen){delete S.newsOpen;save();}}
 function newsBackAfterReload(){if(S&&S.newsOpen){var o=S.newsOpen;S.news=(S.news||[]).filter(function(x){return x!==o;});if(/^ojneu/.test(o)&&S.ojC)S.ojC.n=Math.max(0,S.ojC.n-1);delete S.newsOpen;save();}}
-function newsCheck(){if(!S||S.finished||!S.coach||!$('dlg').hidden||document.querySelector('.coachb'))return;
+/* Zurück von Gaman (#zurueck): keine Startfenster, man macht da weiter, wo man war */
+var vonGaman=false;function backCheck(){if(location.hash!=='#zurueck')return;vonGaman=true;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}if(S)setTimeout(function(){toast('Okaeri! Weiter geht’s mit Kaizen.');},400);}
+function newsCheck(){if(vonGaman||!S||S.finished||!S.coach||!$('dlg').hidden||document.querySelector('.coachb'))return;
   var pend=newsPending();if(!pend.length){newsOn=false;return;}
   if(document.querySelector('.toast.undo')){setTimeout(newsCheck,1500);return;}
   if(!newsOn){newsOn=true;newsN=0;newsTot=pend.length;}
@@ -1422,6 +1424,20 @@ function nutHTML(){var ns=S.nuts||[];if(!ns.length)return '';var r=ns.filter(nut
   var t=r?(jan?'Du hast '+r+(r===1?' Nuss':' Nüsse')+' für Januar vergraben':(r===1?'1 Nuss':r+' Nüsse')+' im Vorrat'):(hd===1?'1 Nuss vergraben':hd+' Nüsse vergraben');
   var sub=r?(jan?'Lust, eine zu knacken? Ganz ohne Frist.':(d.getDay()===6||d.getDay()===0)?'Wochenende! Lust, eine zu knacken?':'Antippen, wenn du Zeit und Lust hast.'):'Sie kommen '+nutWhenText(ns.slice().sort(function(a,b){return nutFrom(a)-nutFrom(b);})[0])+' wieder raus.';
   return '<button class="nutrow'+(r?'':' quiet')+'" id="nutgo"><i>'+NUTSVG+'</i><span><b>'+t+'</b><small>'+sub+'</small></span><span class="arr" aria-hidden="true">›</span></button>';}
+/* Als Icon aufs Handy: Anleitung unter Mehr und ab dem zweiten Tag eine Zeile bei Heute (nur Handy-Browser) */
+function instAlone(){return !!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));}
+function instIos(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function instPhone(){return /Android/.test(navigator.userAgent)||instIos();}
+var INSTSVG='<svg viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="16" height="28" rx="4"/><path d="M17 10v10M12.500 16l4.500 4.500 4.500-4.500"/></svg>';
+function instRow(){if(!S||S.instHide||S.paused||instAlone()||!instPhone()||(kNow()-new Date(S.started))/DAY<1)return '';return '<button class="nutrow" id="instgo"><i>'+INSTSVG+'</i><span><b>Kurumi als Icon aufs Handy</b><small>Dann startet sie wie eine App. Dauert eine Minute.</small></span><span class="arr" aria-hidden="true">›</span></button>';}
+function instDialog(row){
+  var ios=instIos(),A='<ol><li>Diese Seite in Safari öffnen.</li><li>Auf „Teilen“ tippen, das Quadrat mit dem Pfeil nach oben. Nicht zu sehen? Dann erst auf die drei Punkte.</li><li>„Zum Home-Bildschirm“ wählen, dann „Hinzufügen“.</li></ol>',
+    B='<ol><li>Diese Seite in Chrome öffnen.</li><li>Oben rechts auf die drei Punkte tippen.</li><li>„App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.</li></ol>',
+    N='<p class="soft small"><b>Schon angefangen?</b> Auf dem iPhone fängt das Icon leer an. Nimm deinen Stand mit: erst hier den Link kopieren, dann Kurumi über das Icon öffnen und ihn unter Mehr bei „Einfügen“ einfügen.</p><button class="btn line" id="insttx">Stand mitnehmen</button>';
+  dialog('<h3>Als Icon aufs Handy</h3><div class="howto" style="margin-top:0"><p class="hh">'+(ios?'iPhone und iPad':'Android')+'</p>'+(ios?A+N:B)+'</div><details class="howto"><summary>'+(ios?'Android':'iPhone und iPad')+'</summary>'+(ios?B:A+'<p class="soft small">Auf dem iPhone fängt das Icon leer an. Deinen Stand nimmst du über Mehr → „Aufs andere Gerät“ mit.</p>')+'</details><button class="btn" data-close>Fertig</button>'+(row?'<button class="btn text" id="instno">Hinweis nicht mehr zeigen</button>':''),function(){
+    if($('insttx'))$('insttx').onclick=txDialog;
+    if($('instno'))$('instno').onclick=function(){S.instHide=true;save();closeDlg();nutBack();toast('Die Anleitung bleibt unter Mehr.');};});
+}
 function nutBack(){var y=window.scrollY;render();window.scrollTo(0,y);}
 function nutsDialog(){var draw=function(){var ns=S.nuts||[],h='<div data-list="nut" class="center" style="width:72px;margin:0 auto">'+NUTSVG+'</div><h3 class="center">Nussvorrat</h3><p class="soft small center">Hier liegt, was gerade zu groß war. Nichts davon ist verpasst.</p>';
     var rd=[],hd=[];ns.forEach(function(n,i){(nutReady(n)?rd:hd).push(i);});
@@ -1768,7 +1784,7 @@ function todayBox(){
   if(furtToday(S)&&openG.length)h='<section class="furt"><h4>Heute ist Furt-Tag!</h4><p>'+openG.length+(openG.length===1?' Ding wartet':' Dinge warten')+' auf die Abgabe: '+openG.slice(0,3).map(function(g){return esc(g.t);}).join(', ')+(openG.length>3?' …':'')+'</p><button class="btn" id="gofurt">Zur Abgabe-Liste</button></section>'+h;
   var mg=weekDone(w)?null:magDue(S,kNow());
   if(mg){var mr=eckRooms(S).filter(function(r){return r.k===mg.k;})[0];h='<section class="furt magn"><h4><i class="mgi">'+MAGSVG+'</i>Kruschtelmagnet: '+esc(mg.t)+'</h4><p>'+(mr&&mr.k!=='_'?esc(mr.room)+'. ':'')+'Hier sammelt sich gern wieder was an. Zwei Minuten freiräumen?</p><div class="row"><button class="btn" id="maggo">Los</button><button class="btn line" id="magno">Heute nicht</button></div></section>'+h;}
-  h=calmHTML()+kakiRow()+ojHTML()+bellHTML()+(ownDue().length?proHTML():'')+adventHTML()+advAfterHTML()+osoHTML()+festHTML()+nutHTML()+(ownDue().length?'':proHTML())+h;
+  h=calmHTML()+kakiRow()+ojHTML()+bellHTML()+(ownDue().length?proHTML():'')+adventHTML()+advAfterHTML()+osoHTML()+festHTML()+nutHTML()+(ownDue().length?'':proHTML())+instRow()+h;
   if(bkDue())h='<section class="furt bk"><h4>Zeit für eine Sicherung</h4><p>Dein Fortschritt liegt nur auf diesem Handy. Letzte Sicherung: '+bkDate()+'. Kopier sie in eine Notiz, dann geht bei einem Handywechsel nichts verloren.</p><div class="row"><button class="btn" id="bkgo">Jetzt sichern</button><button class="btn line" id="bklater">Später</button></div></section>'+h;
   if(mbDue())h='<section class="furt mbx"><h4>Die Vielleicht-Kiste ist '+mbAge()+' Tage zu</h4><p>'+mb().items.length+(mb().items.length===1?' Ding wartet':' Dinge warten')+' auf deine Entscheidung. Hast du etwas davon vermisst?</p><button class="btn" id="gomb">Kiste aufmachen</button></section>'+h;
   box.innerHTML=h;
@@ -2105,7 +2121,7 @@ function advListDialog(){var draw=function(){var a=adv(),o=[],v=[],f=[];for(var 
       if($('advmv'))$('advmv').onclick=function(){advMoveDialog(draw);};
       if($('advhide'))$('advhide').onclick=function(){S.advHide=osoY();save();closeDlg();toast('Die Liste findest du weiter unter Abgabe.');};
     },advBack);};advListDialog.y=0;draw();}
-function bindAdvent(){bindOso();if($('festgo'))$('festgo').onclick=function(){var t=festToday();festDialog(t&&t.id);};if($('advlgo'))$('advlgo').onclick=advListDialog;if($('bellgo'))$('bellgo').onclick=bellDialog;if($('calmgo'))$('calmgo').onclick=calmDialog;if($('kakigo'))$('kakigo').onclick=kakiDialog;if($('ojgo'))$('ojgo').onclick=function(){ojDialog();};if($('nutgo'))$('nutgo').onclick=nutsDialog;if($('progo'))$('progo').onclick=proGo;if($('ownadd'))$('ownadd').onclick=function(){ownEdit();};if($('ownall'))$('ownall').onclick=function(){proDialog();};if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
+function bindAdvent(){bindOso();if($('festgo'))$('festgo').onclick=function(){var t=festToday();festDialog(t&&t.id);};if($('advlgo'))$('advlgo').onclick=advListDialog;if($('bellgo'))$('bellgo').onclick=bellDialog;if($('calmgo'))$('calmgo').onclick=calmDialog;if($('instgo'))$('instgo').onclick=function(){instDialog(true);};if($('kakigo'))$('kakigo').onclick=kakiDialog;if($('ojgo'))$('ojgo').onclick=function(){ojDialog();};if($('nutgo'))$('nutgo').onclick=nutsDialog;if($('progo'))$('progo').onclick=proGo;if($('ownadd'))$('ownadd').onclick=function(){ownEdit();};if($('ownall'))$('ownall').onclick=function(){proDialog();};if($('advgo'))$('advgo').onclick=function(){FX.plus();doorDialog(advToday(),advBack);};if($('advall'))$('advall').onclick=doorsDialog;if(S&&advStamp())setTimeout(function(){toast('Neuer Stempel: 冬 heißt Winter');},400);}
 function doorDialog(d,back){var a=adv(),ok=a.done[d]!=null,lat=!ok&&(a.later||{})[d];
   dialog('<div class="doorbig">'+d+'</div><p class="soft small center" style="margin-top:10px">Türchen '+d+(d===advToday()?', heute':'')+'</p><p class="mtask">'+esc(ADV[d-1])+'</p>'+(ok?'<p class="center soft">Geschafft'+(a.done[d]?', '+a.done[d]+(a.done[d]===1?' Ding':' Dinge')+' furt':'')+'.</p><button class="btn" data-close>Fertig</button>':
     lat?'<p class="center soft">'+(advToday()?'Für Januar im Nussvorrat vergraben. Für den Winter-Stempel zählt es schon.':'Liegt im Nussvorrat.')+'</p><button class="btn" data-close>Fertig</button><button class="btn line" id="dnow">Doch jetzt machen</button>':
@@ -2744,7 +2760,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v53';window.KK_VERSION=APP_VERSION;
+var APP_VERSION='kk-v54';window.KK_VERSION=APP_VERSION;
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
@@ -2786,6 +2802,7 @@ function copyFb(){
 function renderMore(){
   var days=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
   var h='<h2>Mehr</h2><div class="stack" style="margin-top:22px">';
+  if(!instAlone())h+='<button class="nutrow" id="inst" style="margin-bottom:0"><i>'+INSTSVG+'</i><span><b>Als Icon aufs Handy</b><small>So startet Kurumi wie eine App</small></span><span class="arr" aria-hidden="true">›</span></button>';
   var cb=S.cb&&CB[S.cb],mq=S.mq||[],hasKl=S.rooms.some(function(r){return r.id==='kl';});
   var alone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches),live=/github\.io$/.test(location.hostname);
   h+='<section class="panel"><h3>Dein Plan</h3><p class="sub">Tempo</p><div class="seg" role="group" aria-label="Tempo">'+PACE_ORDER.map(function(k){var pc=PACES[k];return '<button data-pc="'+k+'" aria-pressed="'+(S.pace===k)+'">'+(pc.days===1?'1 Tag':pc.days===7?'1 Woche':pc.days+' Tage')+'</button>';}).join('')+'</div><p class="soft small">'+U().name+': '+U().desc+'. Gilt sofort, deine Haken bleiben.</p>'+
@@ -2799,7 +2816,7 @@ function renderMore(){
     '<p class="hh">Vom Browser aufs Handy</p><ol><li>Im Browser: „Aufs andere Gerät“.</li><li>Mit der Handykamera den Code scannen und den Link öffnen.</li><li>„Übernehmen“ tippen.</li></ol>'+
     '<p class="soft small">Kurumi liegt auf dem iPhone-Home-Bildschirm? Dann den Link kopieren und hier unten bei „Einfügen“ einfügen. Mach danach nur auf einem Gerät weiter, sonst laufen die Stände auseinander.</p></details>'+
     '<p class="sub">Sicherung</p><div class="row"><button class="btn line" id="exp">Kopieren</button><button class="btn line" id="imp">Einfügen</button></div><p class="soft small">Letzte Sicherung: '+bkDate()+'. Erinnerung:</p><div class="seg" role="group" aria-label="Erinnerung">'+[7,14].map(function(n){return '<button data-bkd="'+n+'" aria-pressed="'+(bkDays()===n)+'">Alle '+n+' Tage</button>';}).join('')+'</div></section>';
-  h+='<section class="panel"><h3>Über Kruschtel-Kaizen</h3><div class="stackb"><button class="btn line" id="tofb">Feedback geben</button>'+(live?'<button class="btn line" id="shareapp">App weiterempfehlen</button>':'')+(alone?'':'<button class="btn line" id="inst">Als App aufs Handy</button>')+'<button class="btn line" id="newsre">Was ist neu?</button><button class="btn line" id="coachre">Erste Schritte nochmal zeigen</button></div></section>';
+  h+='<section class="panel"><h3>Über Kruschtel-Kaizen</h3><div class="stackb"><button class="btn line" id="tofb">Feedback geben</button>'+(live?'<button class="btn line" id="shareapp">App weiterempfehlen</button>':'')+'<button class="btn line" id="newsre">Was ist neu?</button><button class="btn line" id="coachre">Erste Schritte nochmal zeigen</button></div></section>';
   h+='</div><button class="linkdanger" id="reset">Alles löschen und neu starten</button>';
   $('app').innerHTML=h;
   $('app').querySelectorAll('[data-fx]').forEach(function(b){b.onclick=function(){S[b.dataset.fx]=b.dataset.v==='1';save();var y=window.scrollY;renderMore();window.scrollTo(0,y);if(S[b.dataset.fx]){if(b.dataset.fx==='sound')FX.tick();if(b.dataset.fx==='buzz')buzz(30);if(b.dataset.fx==='confetti')confetti(12);}};});
@@ -2816,11 +2833,11 @@ function renderMore(){
   $('reset').onclick=function(){dialog('<div class="center" style="width:96px;margin:0 auto">'+happs(tines(),'sleepy')+'</div><h3>Wirklich neu starten?</h3><p class="soft">Plan, Zähler ('+num(totalOut(S))+' Dinge), Abgabe-Liste und Fotos werden gelöscht. Das lässt sich nicht rückgängig machen. Kopiere vorher die Sicherung, wenn du sie behalten willst.</p><div class="row"><button class="btn line" data-close>Abbrechen</button><button class="btn" id="resetok">Neu starten</button></div>',function(){
     $('resetok').onclick=function(){try{localStorage.removeItem(KEY);}catch(e){}pclear();S=null;draft=null;tab='woche';closeDlg();render();window.scrollTo(0,0);toast('Alles auf Anfang');};});};
   $('edit').onclick=function(){startSetup(S);};
-  if($('inst'))$('inst').onclick=function(){dialog('<h3>Als App aufs Handy</h3><p class="soft"><b>iPhone:</b> In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.</p><p class="soft"><b>Android:</b> In Chrome das Menü öffnen, dann „App installieren“.</p><p class="soft small">Danach startet Kurumi wie eine App, ohne Browserleiste.</p><button class="btn" data-close>Fertig</button>');};
+  if($('inst'))$('inst').onclick=function(){instDialog(false);};
   if($('eckm'))$('eckm').onclick=eckManage;
   if($('prom'))$('prom').onclick=proDialog;
   document.querySelectorAll('[data-mf]').forEach(function(b){b.onclick=function(){if(toggleFree(+b.dataset.mf)){var y=window.scrollY;renderMore();window.scrollTo(0,y);}};});
-  if($('newsre'))$('newsre').onclick=function(){S.news=[];newsOn=false;save();newsCheck();};
+  if($('newsre'))$('newsre').onclick=function(){S.news=[];newsOn=false;vonGaman=false;save();newsCheck();};
   if($('coachre'))$('coachre').onclick=function(){S.coach=false;save();tab='woche';render();window.scrollTo(0,0);};
   if($('moso'))$('moso').onchange=function(){oso().on=this.checked;oso().hide=null;save();toast(this.checked?'Ōsōji ist an. Ohne Druck.':'Ōsōji ist aus.');};
   if($('mlager'))$('mlager').onchange=function(){S.lager=this.checked;save();toast(S.lager?'Keller ist jetzt Zwischenlager':'Keller-Lager ausgeschaltet');};
@@ -2867,7 +2884,7 @@ function render(){
   if(tab==='plan')renderPlan();else if(tab==='kalender')renderCal();else if(tab==='abgabe')renderGive();else if(tab==='mehr')renderMore();else if(tab==='feedback')renderFeedback();else renderWeek();
 }
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-bz]');if(t&&S)bonsaiDialog();});
-S=load();newsBackAfterReload();render();txCheck();tauschCheck();setTimeout(checkReturn,700);document.addEventListener('visibilitychange',function(){if(!document.hidden){setTimeout(checkReturn,300);tauschIn();}});window.addEventListener('hashchange',function(){txCheck();tauschCheck();});window.addEventListener('storage',function(e){if(e.key===TKEY)tauschIn();});
+S=load();newsBackAfterReload();backCheck();render();txCheck();tauschCheck();setTimeout(checkReturn,700);document.addEventListener('visibilitychange',function(){if(!document.hidden){setTimeout(checkReturn,300);tauschIn();}});window.addEventListener('hashchange',function(){txCheck();tauschCheck();});window.addEventListener('storage',function(e){if(e.key===TKEY)tauschIn();});
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){var hadSW=!!navigator.serviceWorker.controller,shown=false;
