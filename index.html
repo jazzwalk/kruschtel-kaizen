@@ -83,7 +83,7 @@ a{color:inherit}
 .scene svg,.cell svg{display:block;width:100%;height:auto;color:var(--ink)}
 .room{font-size:clamp(40px,12vw,56px);line-height:1;margin-top:20px}
 .meth{display:inline-block;margin-top:10px;font-size:15px;font-weight:600;padding:5px 14px;border-radius:999px;color:#faf3ea}
-.m-km{background:var(--rose)}.m-vk{background:var(--saffron);color:#3a2a26}.m-mg{background:var(--olive)}.m-tt{background:var(--teal)}.m-ds{background:var(--plum)}.m-fl{background:#a2577e}.m-zz{background:#9a6a4e}.m-sy{background:#3d6e8f}
+.m-km{background:var(--rose)}.m-vk{background:var(--saffron);color:#3a2a26}.m-mg{background:var(--olive)}.m-tt{background:var(--teal)}.m-ds{background:var(--plum)}.m-fl{background:#a2577e}.m-zz{background:#9a6a4e}.m-sy{background:#3d6e8f}.m-fr{background:#566573}.mopt.way em{display:inline-block;font:600 12px var(--sans);background:var(--saffron);color:#3a2a26;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:3px}.mopt.way+.mopt.way{margin-top:0}
 .count{font-family:var(--serif);font-size:15px;color:var(--soft);white-space:nowrap}
 details.how{background:var(--sheet);border-radius:22px;padding:4px 18px}
 details.how summary{cursor:pointer;list-style:none;padding:14px 0;font-family:var(--serif);font-size:19px;display:flex;justify-content:space-between;align-items:center}
@@ -755,6 +755,8 @@ var METHODS={
   sy:{name:'Sort Your Life Out',short:'Alles raus, auslegen, sortieren, nur Nötiges zurück',text:'Nach der BBC-Sendung mit Stacey Solomon und ihrem Team: Erst kommt alles aus dem Raum raus und wird ausgelegt, damit du siehst, wie viel es wirklich ist. Dann sortierst du in Behalten, Spenden, Verkaufen und Recyceln. Zum Schluss bekommt alles, was bleibt, einen festen Platz mit System.',rule:'Erst wenn du alles auf einmal siehst, weißt du, wie viel zu viel ist.'},
   zz:{name:'20/20-Regel',short:'Unter 20 € und in 20 Minuten ersetzbar? Darf gehen',text:'Für alles, was du „vielleicht mal“ brauchst: Lässt es sich für unter 20 € und in unter 20 Minuten wieder besorgen, darf es gehen. Das Risiko ist klein, der Platz ist sofort frei.',rule:'„Vielleicht mal“ ist kein Grund zum Behalten.'}
 };
+METHODS.fr={name:'Frei Schnauze',short:'Ohne Methode, ein kleiner Vorschlag am Tag',text:'Kein System, keine Regeln. Kurumi schlägt dir jeden Tag etwas Kleines vor. Passt es nicht, blätterst du weiter oder machst etwas ganz anderes, das zählt genauso. Wenn du später doch eine Methode ausprobieren willst, tippst du beim Raum auf den Stift.',rule:'Hauptsache, es geht was furt.'};
+var FREI=[['Fünf Dinge finden, die furt dürfen',5],['Drei Dinge zum Spenden oder Verschenken aussuchen',3],['Eine Schublade deiner Wahl durchgehen',0],['Die Fläche freiräumen, die dich am meisten stört',0],['Ein Regalbrett leeren und nur zurückstellen, was du magst oder brauchst',0],['Alles einsammeln, was gar nicht in diesen Raum gehört',0],['Eine kleine Tüte Müll füllen',0],['Doppeltes suchen und nur das Bessere behalten',0],['Unter oder hinter ein Möbel schauen und rausholen, was da liegt',0],['Etwas Kaputtes reparieren oder entsorgen',1],['Zehn Minuten Kruschtel wegräumen, wo du gerade stehst',0],['Etwas suchen, das du seit einem Jahr nicht gebraucht hast',1],['Eine Kiste, Tasche oder einen Korb ausräumen',0],['Such dir selbst eine Stelle aus, eine kleine reicht',0]];
 var METHOD_ORDER=['km','vk','mg','tt','ds','zz','fl'];
 var PACES={woche:{days:7,name:'Gemütlich',desc:'Ein Raum pro Woche',one:'Woche',many:'Wochen',dies:'Diese Woche',inthis:'diese Woche',ofthis:'dieser Woche'},zuegig:{days:4,name:'Zügig',desc:'Ein Raum alle 4 Tage',one:'Etappe',many:'Etappen',dies:'Diese Etappe',inthis:'in dieser Etappe',ofthis:'dieser Etappe'},sprint:{days:2,name:'Sprint',desc:'Ein Raum alle 2 Tage, z. B. vor einem Umzug',one:'Etappe',many:'Etappen',dies:'Diese Etappe',inthis:'in dieser Etappe',ofthis:'dieser Etappe'},tag:{days:1,name:'Täglich',desc:'Jeden Tag ein anderer Raum, alle Aufgaben an einem Tag',one:'Tag',many:'Tage',dies:'Heute',inthis:'heute',ofthis:'für heute'}};
 var PACE_ORDER=['tag','sprint','zuegig','woche'];
@@ -762,6 +764,7 @@ function paceOf(s){return PACES[(s&&s.pace)||'woche']||PACES.woche;}
 /* Aufgaben: [Text, Anzahl Dinge, die dabei das Haus verlassen] */
 function methodTasks(m,extra,pace){var step=(pace&&pace!=='woche')?'Schritt':'Tag';
   var T=function(t,n){return {t:t,n:n||0,done:false};};
+  if(m==='fr'){var fp=FREI.slice(),fa=[];while(fa.length<4){var fx=fp.splice(Math.floor(Math.random()*fp.length),1)[0];fa.push(T(fx[0],fx[1]));}fa.splice(2,0,T(extra));fa.push(T('Was furt soll, aus dem Raum bringen'));return fa;}
   if(m==='vk')return [T('Vier Kisten beschriften: Behalten, Spenden, Müll, Woanders hin'),T('Den ersten Bereich komplett leeren und alles in die Kisten sortieren'),T(extra),T('Den Rest des Raums genauso durchgehen'),T('Die Woanders-Kiste leeren: alles an seinen Platz'),T('Müll entsorgen und die Spenden-Kiste ins Auto stellen')];
   if(m==='km')return [T('Eine Kategorie wählen (Bücher, Kabel, Deko …) und alles davon an einem Ort sammeln'),T('Jedes Teil einzeln in die Hand nehmen: Macht es Freude?'),T(extra),T('Aussortiertes mit Danke verabschieden: Spende oder Müll'),T('Behaltenes einräumen: Jedes Ding bekommt einen festen Platz')];
   if(m==='mg'){var a=[];for(var d=1;d<=7;d++)a.push(T(step+' '+d+': '+(d===1?'ein Teil':d+' Teile')+' aussortieren'+(d===4?' (Idee: '+extra+')':''),d));return a;}
@@ -1359,7 +1362,7 @@ function calmDialog(){var hd=S.finished||tab!=='woche',old=(S.nuts||[]).slice();
 function newsCalm(){S.news=(S.news||[]).concat([calmId()]);save();calmDialog();}
 function newsPending(){var seen=S.news||[],d=kNow(),r=[];if(seen.indexOf('pro')<0)r.push('pro');
   if(seen.indexOf('advnut')<0&&advToday()&&advOpenDoors().length>1)r.push('advnut');
-  if(seen.indexOf('advl')<0&&advAsk())r.push('advl');if(seen.indexOf('own')<0)r.push('own');
+  if(seen.indexOf('advl')<0&&advAsk())r.push('advl');if(seen.indexOf('own')<0)r.push('own');if(seen.indexOf('frei')<0)r.push('frei');
   if(seen.indexOf('plan')<0)r.push('plan');if(seen.indexOf('fest')<0&&festTime())r.unshift('fest');var st=decoStage();if(seen.indexOf('ny')<0&&st&&st!=='x')r.push('ny');if(seen.indexOf('tausch')<0)r.push('tausch');if(seen.indexOf('bell')<0&&bellOn())r.unshift('bell');if(calmOn()&&S.calmHide!==d.getFullYear()&&seen.indexOf(calmId())<0&&new Date(S.started||0)<d0(kNow()))r.unshift(calmId());var kk=kakiOn()&&seen.indexOf('kaki'+ojY())<0,oj=ojOn()&&!ojSess&&ojN()<3&&seen.indexOf('ojneu'+ojY())<0;if(kk&&oj&&ojN()>0){oj=false;}if(kk&&!oj)r.unshift('kaki'+ojY());if(oj)r.unshift('ojneu'+ojY());return r;}
 function newsDone(){if(S&&S.newsOpen){delete S.newsOpen;save();}}
 function newsBackAfterReload(){if(S&&S.newsOpen){var o=S.newsOpen;S.news=(S.news||[]).filter(function(x){return x!==o;});if(/^ojneu/.test(o)&&S.ojC)S.ojC.n=Math.max(0,S.ojC.n-1);delete S.newsOpen;save();}}
@@ -1369,7 +1372,7 @@ function newsCheck(){if(vonGaman||!S||S.finished||!S.coach||!$('dlg').hidden||do
   var pend=newsPending();if(!pend.length){newsOn=false;return;}
   if(document.querySelector('.toast.undo')){setTimeout(newsCheck,1500);return;}
   if(!newsOn){newsOn=true;newsN=0;newsTot=pend.length;}
-  var nid=pend[0];newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,advl:newsAdvL,own:newsOwn,bell:newsBell,plan:newsPlan,fest:newsFest,ny:newsNy,tausch:newsTausch,calm:newsCalm,ojneu:newsOj,kaki:newsKaki})[pend[0].replace(/\d+$/,'')]();
+  var nid=pend[0];newsN++;newsTot=newsN+pend.length-1;({pro:newsPro,advnut:newsAdv,advl:newsAdvL,own:newsOwn,frei:newsFrei,bell:newsBell,plan:newsPlan,fest:newsFest,ny:newsNy,tausch:newsTausch,calm:newsCalm,ojneu:newsOj,kaki:newsKaki})[pend[0].replace(/\d+$/,'')]();
   var box=$('dlgbox'),eb=box.querySelector('p'),cl=box.querySelector('[data-close]'),more=pend.length>1;
   if(newsTot>1)eb.textContent='Neu bei Kurumi, '+newsN+' von '+newsTot;
   S.newsOpen=nid;save();
@@ -1382,6 +1385,8 @@ function newsAdvL(){S.news=(S.news||[]).concat(['advl']);save();var l=advLeft();
   dialog('<p class="soft small center">Eine Frage von Kurumi</p><div class="center" style="width:110px;margin:0 auto">'+happs(tines(),'happy')+'</div><h3 class="center">Türchen in eine Liste?</h3><p class="center">Der Adventskalender ist vorbei, '+(l===24?'alle 24 Türchen sind':l===1?'ein Türchen ist':l+' Türchen sind')+' noch nicht erledigt. Soll ich dir aus dem ganzen Kalender eine Liste zum Abhaken machen?</p><p class="soft small center">Ganz ohne Frist. Du findest sie dann bei Heute und unter Abgabe. Dort kannst du es dir auch später noch überlegen.</p><button class="btn" id="newsgo">Ja, Liste anlegen</button><button class="btn text" data-close data-keep>Nein danke</button>',function(){$('newsgo').onclick=advMake;});}
 function newsOwn(){S.news=(S.news||[]).concat(['own']);save();
   dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto;position:relative">'+happs(tines(),'happy')+'<i class="newsfrog">'+FROGSVG+'</i></div><h3 class="center">Eigene Aufgaben</h3><p class="center">Leiste ankleben, Hose flicken, Glühbirne tauschen: Trag selbst ein, was nicht untergehen soll, und wähl, wann Kurumi dich erinnert, zum Beispiel jeden Dienstag.</p><p class="soft small center">Der Knopf dafür ist bei Heute ganz oben, gleich unter dem Raumbild. Gesammelt wird alles im Aufschieberle.</p><button class="btn" id="newsgo">Gleich eintragen</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){ownEdit();};});}
+function newsFrei(){S.news=(S.news||[]).concat(['frei']);save();
+  dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto">'+happs(tines(),'happy')+'</div><h3 class="center">Frei Schnauze</h3><p class="center">Keine Lust auf eine Methode? Dann mach einen Raum frei Schnauze: jeden Tag ein kleiner Vorschlag, und wenn du was anderes machst, zählt das genauso.</p><p class="soft small center">Dein Plan bleibt, wie er ist. Für einzelne Räume stellst du es im Plan-Tab um, einfach den Raum antippen.</p><button class="btn" id="newsgo">Zum Plan</button><button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){newsOn=false;closeDlg();tab='plan';window.scrollTo(0,0);render();};});}
 function newsAdv(){S.news=(S.news||[]).concat(['advnut']);save();var n=advOpenDoors().length,after=kNow().getMonth()===0||kNow().getDate()>=25;
   dialog('<p class="soft small center">Neu bei Kurumi</p><div class="center" style="width:110px;margin:0 auto;position:relative">'+happs(tines(),'happy')+'<i class="newsfrog">'+NUTSVG+'</i></div><h3 class="center">Türchen auf einmal sammeln</h3><p class="center">'+n+' Türchen aus dem Adventskalender sind noch offen. Du kannst sie jetzt alle auf einmal in den Nussvorrat legen, statt jedes einzeln.</p><p class="soft small center">'+(after?'Dann holst du sie raus, wann es passt, zum Beispiel ab Januar.':'Nach Weihnachten fragt Kurumi dich auch noch einmal danach. Bis Heiligabend kannst du natürlich weiter Türchen öffnen.')+'</p>'+
     (after?'<button class="btn" id="newsgo">Alle in den Nussvorrat</button>':'<button class="btn" id="newsgo">Zum Adventskalender</button>')+'<button class="btn text" data-close>Später</button>',function(){$('newsgo').onclick=function(){if(after)advMoveDialog(advBack);else doorsDialog();};});}
@@ -1557,7 +1562,7 @@ if(mq&&mq.addEventListener)mq.addEventListener('change',applyTheme);
 function startSetup(prev){
   var rooms=PRESETS.map(function(p){return {id:p.id,name:p.name,big:p.big,on:prev?prev.rooms.some(function(r){return r.id===p.id;}):p.on};});
   if(prev)prev.rooms.forEach(function(r){if(r.custom)rooms.push({id:r.id,name:r.name,big:r.big,on:true,custom:true});});
-  draft={step:1,rooms:rooms,methods:prev?prev.methods.slice():['km','vk','mg'],seed:newSeed(),rolls:0,pace:prev&&prev.pace||'woche',kellerPos:prev&&prev.kellerPos||'first',lager:prev?!!prev.lager:true};
+  draft={step:1,rooms:rooms,way:prev&&prev.methods.join()!=='fr'?'selbst':'frei',methods:prev?prev.methods.slice():['fr'],seed:newSeed(),rolls:0,pace:prev&&prev.pace||'woche',kellerPos:prev&&prev.kellerPos||'first',lager:prev?!!prev.lager:true};
   render();
 }
 var DICE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.6" fill="currentColor"/></svg>';
@@ -1572,9 +1577,15 @@ function renderSetup(){
     h+='</div>'+(d.rooms.some(function(r){return r.id==='kl'&&r.on;})?'<section class="panel klq"><h3>Wann kommt der Keller dran?</h3><p class="soft small" style="margin:0">Kurumi rät: zuerst. Dann hast du Platz für alles, was aus den anderen Räumen erst mal zwischengelagert werden muss.</p><div class="seg" role="group" aria-label="Keller im Plan">'+[['first','Zuerst'],['rand','Ausgewürfelt'],['last','Zum Schluss']].map(function(o){return '<button data-kp="'+o[0]+'" aria-pressed="'+(d.kellerPos===o[0])+'">'+o[1]+'</button>';}).join('')+'</div><label class="fbinfo"><input type="checkbox" id="klager"'+(d.lager?' checked':'')+'> Keller als Zwischenlager für Spenden und Vielleicht-Kiste nutzen und Selteneres dort auslagern</label></section>':'')+'<div class="add"><input type="text" id="nr" placeholder="Eigener Raum" maxlength="28" aria-label="Eigener Raum"><label><input type="checkbox" id="nb"> groß</label><button class="btn" id="ad">Hinzufügen</button></div>';
     h+='<button class="btn" id="next"'+(n?'':' disabled')+'>Weiter mit '+n+' '+(n===1?'Raum':'Räumen')+'</button>'+(S?'<button class="btn text" id="cancel">Abbrechen</button>':'')+'</div>';
   }else if(d.step===2){
-    h+=steps(2)+'<div class="stack" style="margin-top:26px"><h2>Nach welchen Methoden?</h2><p class="soft small">Die Methoden werden auf die Räume verteilt. Eine reicht auch.</p><button class="btn line" id="mtest">'+((d.mq||(S&&S.mq))?'Methoden-Test wiederholen':'Welche Methode passt zu mir?')+'</button><div class="mlist">';
-    var rec=d.mq||(S&&S.mq)||[];
+    var rec=d.mq||(S&&S.mq)||[],way=function(k,t,x,em){return '<button class="mopt way" data-way="'+k+'" aria-pressed="'+(d.way===k)+'"><div><b>'+t+(em?'<em>'+em+'</em>':'')+'</b><span>'+x+'</span></div><span class="ck">'+TICK+'</span></button>';};
+    h+=steps(2)+buddyHTML('Wie magst du loslegen? Wenn du unsicher bist, frag ich dich fünf Sachen und sag dir, was zu dir passt.','happy')+'<div class="stack" style="margin-top:22px"><h2>Wie möchtest du ausmisten?</h2><div class="mlist">'+
+      way('test','Kurumi führt mich',d.way==='test'?'Passt zu dir: '+d.methods.slice().sort(function(a,b){return rec.indexOf(a)-rec.indexOf(b);}).map(function(k){return METHODS[k].name;}).join(', ')+'. Antippen, um den Test zu wiederholen.':'Fünf kurze Fragen, dann weißt du, welche Methode zu dir passt.',d.way==='test'?'':'1 Minute')+
+      way('frei','Frei Schnauze','Ohne Methode. Jeden Tag ein kleiner Vorschlag, und was anderes zählt genauso.')+
+      way('selbst','Selbst aussuchen','Sieben Methoden, von KonMari bis FlyLady.')+'</div>';
+    if(d.way==='selbst'){h+='<h3 id="mlh" style="margin-top:20px">Welche Methoden?</h3><p class="soft small">Sie werden auf die Räume verteilt. Eine reicht auch.</p><div class="mlist">';
     METHOD_ORDER.forEach(function(k){var m=METHODS[k],on=d.methods.indexOf(k)>=0,ri=rec.indexOf(k);h+='<button class="mopt" data-m="'+k+'" aria-pressed="'+on+'"><div><b>'+m.name+(ri>=0?'<em class="fit">'+(ri===0?'passt am besten':'passt zu dir')+'</em>':'')+'</b><span>'+m.short+'</span></div><span class="ck">'+TICK+'</span></button>';});
+    h+='</div>';}
+    h+='<div>';
     h+='</div><h2 style="margin-top:34px">Wie schnell?</h2><p class="soft small">Egal welches Tempo: Jeden Tag steht eine kleine Aufgabe für heute bereit.</p><div class="mlist">';
     PACE_ORDER.slice().reverse().forEach(function(k){var pc=PACES[k];h+='<button class="mopt" data-pace="'+k+'" aria-pressed="'+(d.pace===k)+'"><div><b>'+pc.name+'</b><span>'+pc.desc+', 12 Räume in '+(pc.days*12<14?pc.days*12+' Tagen':'etwa '+Math.round(pc.days*12/7)+' Wochen')+'</span></div><span class="ck">'+TICK+'</span></button>';});
     h+='</div><button class="btn" id="next"'+(d.methods.length?'':' disabled')+'>Plan ansehen</button><button class="btn text" id="back">Zurück</button></div>';
@@ -1582,9 +1593,9 @@ function renderSetup(){
     var rooms=d.rooms.filter(function(r){return r.on;}),plan=kellerOrder(planWeeks(rooms,d.methods,12,d.seed,d.pace),d.kellerPos,d.lager);
     var cnt={};plan.forEach(function(w){cnt[w.method]=(cnt[w.method]||0)+1;});
     h+=steps(3)+'<div class="stack" style="margin-top:26px"><h2>Dein Plan</h2>';
-    h+=buddyHTML(d.methods.length>1?(d.rolls?pick(['Neuer Wurf! Diesmal fängst du mit '+METHODS[plan[0].method].name+' an.','Gewürfelt! '+PACES[d.pace].one+' 1 wird '+METHODS[plan[0].method].name+'.','Die Würfel sind gefallen. Passt es dir so?']):'Ich hab ausgewürfelt, welche Methode wann dran ist. '+PACES[d.pace].one+' 1 wird '+METHODS[plan[0].method].name+'.'):'Mit einer Methode gibt es nichts zu würfeln. Dafür weißt du immer, was kommt.','happy');
+    h+=buddyHTML(d.methods.length>1?(d.rolls?pick(['Neuer Wurf! Diesmal fängst du mit '+METHODS[plan[0].method].name+' an.','Gewürfelt! '+PACES[d.pace].one+' 1 wird '+METHODS[plan[0].method].name+'.','Die Würfel sind gefallen. Passt es dir so?']):'Ich hab ausgewürfelt, welche Methode wann dran ist. '+PACES[d.pace].one+' 1 wird '+METHODS[plan[0].method].name+'.'):d.methods[0]==='fr'?'Einfach loslegen. Jeden Tag kommt ein kleiner Vorschlag, den Rest bestimmst du.':'Mit einer Methode gibt es nichts zu würfeln. Dafür weißt du immer, was kommt.','happy');
     if(d.methods.length>1)h+='<button class="btn line" id="roll"><span class="dice" id="dice">'+DICE+'</span>Neu würfeln</button>';
-    h+='<p class="soft small">'+Object.keys(cnt).map(function(k){return METHODS[k].name+' '+cnt[k]+'×';}).join(', ')+'. Räume und Methoden sind ausgewürfelt, die Reihenfolge kannst du später im Plan ändern.</p><div class="grid">';
+    h+='<p class="soft small">'+Object.keys(cnt).map(function(k){return METHODS[k].name+' '+cnt[k]+'×';}).join(', ')+'. '+(d.methods[0]==='fr'?'Die Räume sind':'Räume und Methoden sind')+' ausgewürfelt, die Reihenfolge kannst du später im Plan ändern.</p><div class="grid">';
     plan.forEach(function(w,i){h+='<div class="cell">'+stillLife('1|'+w.room+'|'+w.method,0,{label:w.room,room:w.ids[0],uid:'p'+i}).svg+'<b>'+esc(w.room)+'</b><span>'+PACES[d.pace].one+' '+(i+1)+', '+METHODS[w.method].name+'</span></div>';});
     h+='</div><button class="btn" id="go">Mit '+PACES[d.pace].one+' 1 beginnen</button><button class="btn text" id="back">Zurück</button></div>';
   }
@@ -1594,10 +1605,12 @@ function renderSetup(){
   if($('klager'))$('klager').onchange=function(){d.lager=this.checked;};
   q('[data-r]').forEach(function(b){b.onclick=function(e){if(e.target.dataset.del){d.rooms.splice(+e.target.dataset.del,1);}else{var r=d.rooms[+b.dataset.r];r.on=!r.on;}renderSetup();};});
   q('[data-pace]').forEach(function(b){b.onclick=function(){d.pace=b.dataset.pace;renderSetup();window.scrollTo(0,document.body.scrollHeight);};});
-  q('[data-m]').forEach(function(b){b.onclick=function(){var k=b.dataset.m,i=d.methods.indexOf(k);if(i>=0)d.methods.splice(i,1);else d.methods.push(k);d.methods.sort(function(a,c){return METHOD_ORDER.indexOf(a)-METHOD_ORDER.indexOf(c);});renderSetup();};});
+  q('[data-m]').forEach(function(b){b.onclick=function(){var k=b.dataset.m,i=d.methods.indexOf(k);if(i>=0)d.methods.splice(i,1);else d.methods.push(k);d.methods.sort(function(a,c){return METHOD_ORDER.indexOf(a)-METHOD_ORDER.indexOf(c);});var y=window.scrollY;renderSetup();window.scrollTo(0,y);};});
   if($('ad')){var add=function(){var v=$('nr').value.trim();if(!v)return;d.rooms.push({id:'c'+Date.now(),name:v,big:$('nb').checked,on:true,custom:true});renderSetup();};$('ad').onclick=add;$('nr').onkeydown=function(e){if(e.key==='Enter')add();};}
   if($('next'))$('next').onclick=function(){d.step++;renderSetup();};
-  if($('mtest'))$('mtest').onclick=function(){methodQuiz('setup');};
+  q('[data-way]').forEach(function(b){b.onclick=function(){var k=b.dataset.way;if(k==='test'){methodQuiz('setup');return;}
+    if(d.way!==k){if(k==='frei')d.methods=['fr'];else if(d.methods.join()==='fr')d.methods=(d.mq||(S&&S.mq)||['km','vk','mg']).slice();d.way=k;}
+    var y=window.scrollY;renderSetup();window.scrollTo(0,y);if(k==='selbst'&&$('mlh'))$('mlh').scrollIntoView({block:'start',behavior:'smooth'});};});
   if($('deerbtn'))$('deerbtn').onclick=function(){hop();};
   if($('roll'))$('roll').onclick=function(){var dc=$('dice');dc.classList.add('roll');setTimeout(function(){d.seed=newSeed();d.rolls++;var y=window.scrollY;renderSetup();window.scrollTo(0,y);hop();},450);};
   if($('back'))$('back').onclick=function(){d.step--;renderSetup();};
@@ -1605,7 +1618,7 @@ function renderSetup(){
   if($('go'))$('go').onclick=function(){
     var rooms=d.rooms.filter(function(r){return r.on;}).map(function(r){return {id:r.id,name:r.name,big:r.big,custom:!!r.custom};});
     var old=S;S=newState(rooms,d.methods.slice(),d.seed,d.pace);var hasKl=rooms.some(function(r){return r.id==='kl';});S.kellerPos=d.kellerPos;S.lager=hasKl&&d.lager;S.plan=kellerOrder(S.plan,S.kellerPos,S.lager);if(old&&old.klist)S.klist=old.klist;
-    S.news=['pro','advnut','advl','own','bell','plan','fest','ny','tausch'];if(old){S.free=old.free;S.news=old.news||['pro','advnut','plan'];S.pro=old.pro;S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;
+    S.news=['pro','advnut','advl','own','frei','bell','plan','fest','ny','tausch'];if(old){S.free=old.free;S.news=old.news||['pro','advnut','plan'];S.pro=old.pro;S.coach=old.coach;S.cal=old.cal;S.theme=old.theme;S.give=old.give;S.round=old.round;S.outPrev=totalOut(old);if(old.bz)S.bz=old.bz;
       var own=['v','seed','rooms','methods','plan','week','pace','started','finished','kellerPos','lager','paused','pauseUntil','outPrev','news','mq'];Object.keys(old).forEach(function(k){if(own.indexOf(k)<0&&old[k]!==undefined)S[k]=old[k];});}
     if(d.mq)S.mq=d.mq;else if(old&&old.mq)S.mq=old.mq;draft=null;save();tab='woche';render();
   };
@@ -1685,7 +1698,7 @@ function spotBox(){
 function spotsDialog(i){
   var w=S.plan[i],key=w.ids.join();
   var draw=function(){var sp=(S.spots||{})[key]||[];
-    var can=canSetMethod(S,i),mh='<p class="soft small" style="margin:2px 0 6px">Methode für diesen Raum</p>'+(can?'<div class="seg" role="group" aria-label="Methode">'+METHOD_ORDER.map(function(k){return '<button data-wm="'+k+'" aria-pressed="'+(w.method===k)+'">'+METHODS[k].name+'</button>';}).join('')+'</div><p class="soft small" style="margin-top:6px">'+METHODS[w.method].short+'</p>':'<p class="small"><span class="meth m-'+w.method+'" style="margin:0">'+METHODS[w.method].name+'</span></p><p class="soft small">'+(i<S.week||S.finished?'Dieser Raum ist schon fertig.':'Hier ist schon etwas abgehakt, darum bleibt die Methode.')+'</p>');
+    var can=canSetMethod(S,i),mh='<p class="soft small" style="margin:2px 0 6px">Methode für diesen Raum</p>'+(can?'<div class="seg" role="group" aria-label="Methode">'+['fr'].concat(METHOD_ORDER).map(function(k){return '<button data-wm="'+k+'" aria-pressed="'+(w.method===k)+'">'+METHODS[k].name+'</button>';}).join('')+'</div><p class="soft small" style="margin-top:6px">'+METHODS[w.method].short+'</p>':'<p class="small"><span class="meth m-'+w.method+'" style="margin:0">'+METHODS[w.method].name+'</span></p><p class="soft small">'+(i<S.week||S.finished?'Dieser Raum ist schon fertig.':'Hier ist schon etwas abgehakt, darum bleibt die Methode.')+'</p>');
     dialog('<h3>'+esc(w.room)+'</h3>'+mh+'<h4 style="margin:14px 0 0;font-family:var(--serif);font-weight:400;font-size:18px">Eckle</h4><p class="soft small">Welche Stellen in diesem Raum quellen über? Sie werden zu Aufgaben, sobald '+esc(w.room)+' dran ist. Einzeln gehen sie jederzeit über „Heute nur ein Eckle“.</p>'+
       chipsHTML(key,sp,'d')+sugHTML(key,rid(w),'d')+
       '<div class="sadd"><input type="text" id="dsn" maxlength="60" placeholder="z. B. Kiste mit Kabeln" aria-label="Neues Eckle"><button class="btn" id="dsadd">Dazu</button></div><button class="btn" data-close>Fertig</button>',function(){
@@ -1749,16 +1762,20 @@ function methodQuiz(ctx){
     h+='<p><b>Passt auch gut zu dir</b></p><div class="mlist">'+top.slice(1).map(function(k){var m=METHODS[k];return '<div class="mopt" style="cursor:default;grid-template-columns:1fr auto"><div><b>'+m.name+'</b><span>'+MQ_WHY[k]+'</span></div><span class="soft small" style="margin-top:4px">'+Math.round(sc[k]/max*100)+' %</span></div>';}).join('')+'</div>';
     h+='<p class="soft small">Mehrere Methoden halten es abwechslungsreich. Kurumi würfelt sie auf deine Räume.</p>';
     var mid=ctx!=='setup'&&S&&!S.finished,curDone=mid&&S.plan[S.week].tasks.some(function(t){return t.done;});
-    if(ctx==='setup')h+='<button class="btn" id="mqok">Diese drei übernehmen</button><button class="btn text" data-close>Selbst auswählen</button>';
+    if(ctx==='setup')h+='<button class="btn" id="mqok">Diese drei übernehmen</button><button class="btn line" id="mqone">Nur '+m0.name+'</button><button class="btn text" id="mqself">Selbst aussuchen</button><button class="btn text" id="mqfrei">Doch lieber Frei Schnauze</button>';
     else if(mid)h+='<button class="btn" id="mqnow">Ab '+(curDone?'dem nächsten Raum':'jetzt')+' im Plan verwenden</button><p class="soft small center" style="margin-top:-6px">'+(curDone?'Erledigte Räume und '+esc(S.plan[S.week].room)+' bleiben, wie sie sind.':'Erledigte Räume bleiben, wie sie sind.')+' Reihenfolge, Zähler und eigene Aufgaben auch.</p><button class="btn line" id="mqok">Ganzen Plan neu würfeln</button><button class="btn text" data-close>Nur merken</button>';
     else h+='<button class="btn" id="mqnext">Für die nächste Runde übernehmen</button><button class="btn text" data-close>Nur merken</button>';
     var ms=top.slice().sort(function(a,b){return METHOD_ORDER.indexOf(a)-METHOD_ORDER.indexOf(b);});
     dialog(h,function(){hop2();FX.small();
+      var su=function(w,m){onClose=null;closeDlg();draft.way=w;draft.methods=m;renderSetup();if(w==='selbst'&&$('mlh'))$('mlh').scrollIntoView({block:'start'});};
+      if($('mqone'))$('mqone').onclick=function(){su('test',[top[0]]);toast(m0.name+' übernommen');};
+      if($('mqself'))$('mqself').onclick=function(){su('selbst',ms);};
+      if($('mqfrei'))$('mqfrei').onclick=function(){su('frei',['fr']);};
       if($('mqnow'))$('mqnow').onclick=function(){var r=remethod(S,ms);save();onClose=null;closeDlg();render();toast(r.changed?'Plan angepasst: '+r.changed+(r.changed===1?' Raum':' Räume')+' mit neuer Methode':'Passt schon, der Plan bleibt so');};
       if($('mqnext'))$('mqnext').onclick=function(){S.methods=ms;save();onClose=null;closeDlg();render();toast('Gilt ab der nächsten Runde');};
       if($('mqok'))$('mqok').onclick=function(){onClose=null;closeDlg();
-        if(ctx==='setup'){draft.methods=ms;renderSetup();toast('Methoden übernommen');}
-        else{startSetup(S);draft.methods=ms;draft.mq=top;draft.step=2;renderSetup();toast('Methoden übernommen');}};
+        if(ctx==='setup'){draft.way='test';draft.methods=ms;renderSetup();toast('Methoden übernommen');}
+        else{startSetup(S);draft.way='test';draft.methods=ms;draft.mq=top;draft.step=2;renderSetup();toast('Methoden übernommen');}};
     },function(){if(ctx==='setup'){if(draft)renderSetup();}else if(tab==='mehr')renderMore();else if(tab==='woche')tipBox(0);});
   };
   ask();
@@ -1776,7 +1793,7 @@ function todayBox(){
   if(weekDone(w)){
     h='<section class="today light">'+bud+'<p class="tt2">'+esc(w.room)+' ist geschafft.</p><button class="btn" id="fin">'+esc(w.room)+' abschließen</button></section>';
   }else if(t.task!=null){
-    h='<section class="today">'+bud+'<div class="tl"><span>'+(picked?'Lieber diese?':t.planned?'Für heute eingeplant':'Heute dran')+'</span>'+dots(t)+'</div><p class="tt2'+(S.navUsed||!nav?'':' peek')+'">'+esc(w.tasks[cur].t)+'</p>'+nav+''+(picked?'<p class="tsub">Die Reihenfolge ist egal, mach, worauf du Lust hast.</p>':t.late?'<p class="tsub">Etwas hinterher. Kein Problem, einfach weiter.</p>':t.dueLeft>1?'<p class="tsub">Danach noch '+(t.dueLeft-1)+' für heute.</p>':'')+'<button class="btn" id="tdone">Erledigt</button><button class="btn line" id="rskip">Raum abschließen oder wechseln</button><div class="tlinks"><button class="mini" id="hand">Heute anders?</button><button class="mini" id="wplan">Woche einteilen</button></div>'+bar+'</section>';
+    h='<section class="today">'+bud+'<div class="tl"><span>'+(picked?'Lieber diese?':t.planned?'Für heute eingeplant':'Heute dran')+'</span>'+dots(t)+'</div><p class="tt2'+(S.navUsed||!nav?'':' peek')+'">'+esc(w.tasks[cur].t)+'</p>'+nav+''+(picked?'<p class="tsub">Die Reihenfolge ist egal, mach, worauf du Lust hast.</p>':t.late?'<p class="tsub">Etwas hinterher. Kein Problem, einfach weiter.</p>':t.dueLeft>1?'<p class="tsub">Danach noch '+(t.dueLeft-1)+' für heute.</p>':'')+'<button class="btn" id="tdone">Erledigt</button><button class="btn line" id="rskip">Raum abschließen oder wechseln</button><div class="tlinks"><button class="mini" id="hand">Heute anders?</button><button class="mini" id="wplan">Woche einteilen</button>'+(w.method==='fr'?'<button class="mini" id="didoth">Was anderes gemacht</button>':'')+'</div>'+bar+'</section>';
   }else{
     h='<section class="today light">'+bud+'<div class="tl"><span>'+(t.free?'Heute ist frei':'Für heute geschafft')+'</span>'+dots(t)+'</div><p class="tt2 sm">'+(picked?'':'Morgen: ')+esc(w.tasks[cur].t)+'</p>'+nav+'<button class="btn line" id="tmore">Schon jetzt erledigen</button><button class="btn line" id="rskip">Raum abschließen oder wechseln</button><div class="tlinks"><button class="mini" id="hand" data-more="1">'+(t.free?'Trotzdem was machen?':'Noch Lust auf mehr?')+'</button><button class="mini" id="wplan">Woche einteilen</button></div>'+bar+'</section>';
   }
@@ -1802,13 +1819,19 @@ function todayBox(){
   if($('fin'))$('fin').onclick=function(){finishWeek(false,JSON.stringify(S));};
   if($('rskip'))$('rskip').onclick=roomDialog;
   if($('wplan'))$('wplan').onclick=weekPlanDialog;
+  var didOther=function(){dialog('<h3>Was anderes gemacht?</h3><p class="soft small">Zählt genauso für heute. Der Vorschlag verschwindet dafür.</p><div class="form"><input type="text" id="dot" maxlength="120" placeholder="z. B. Handtaschen ausgeräumt (optional)" aria-label="Was hast du gemacht?"></div><button class="btn" id="dook">Zählt!</button><button class="btn text" data-close>Nur geschaut, zurück</button>',function(){
+    var ok=function(){var tk=w.tasks[cur],v=$('dot').value.trim();if(!tk||tk.done)return;onClose=null;closeDlg();var snap=JSON.stringify(S);tk.t=v||'Etwas Eigenes gemacht';tk.n=0;tPick=null;WK.toggle(cur);var y=window.scrollY;renderWeek();window.scrollTo(0,y);setTimeout(function(){undoToast('Zählt genauso',snap);},60);};
+    $('dook').onclick=ok;$('dot').onkeydown=function(e){if(e.key==='Enter')ok();};});};
+  if($('didoth'))$('didoth').onclick=didOther;
   if($('hand'))$('hand').onclick=function(){var more=!!this.dataset.more;
     dialog('<h3>'+(more?'Noch Lust auf mehr?':'Heute anders?')+'</h3><p class="soft small">'+(more?'Die Aufgabe für heute ist geschafft. Alles hier ist Zugabe.':'Kein Problem. Was passt heute?')+'</p><div class="rsl">'+
       '<button class="rsr ho" id="ha5"><b>Nur 5 Minuten</b><span>Eine Mini-Aufgabe mit Timer</span></button>'+
       '<button class="rsr ho" id="hae"><b>Nur ein Eckle</b><span>Eine Stelle statt des ganzen Raums</span></button>'+
       '<button class="rsr ho" id="hap"><b>Ein paar Tage Pause</b><span>Der Plan wartet, nichts gilt als verpasst</span></button>'+
+      (!more&&t.task!=null?'<button class="rsr ho" id="hao"><b>Ich hab was anderes gemacht</b><span>Zählt genauso für heute</span></button>':'')+
       (!more&&t.task!=null?'<button class="rsr ho" id="hal"><b>Für später merken</b><span>Zu groß für heute? Die Aufgabe kommt in den Nussvorrat, der Tag zählt trotzdem</span></button>':'')+'</div><button class="btn text" data-close>Doch nicht</button>',function(){
       $('ha5').onclick=function(){fiveMin();};$('hae').onclick=function(){eckDialog();};$('hap').onclick=function(){pauseDialog();};
+      if($('hao'))$('hao').onclick=didOther;
       if($('hal'))$('hal').onclick=function(){var w=S.plan[S.week],tk=w.tasks[cur];nutWhenDialog(tk.t,function(when){var snap=JSON.stringify(S);tk.done=true;tk.later=true;addNut(S,tk.t,when,{room:w.room});save();onClose=null;closeDlg();var y=window.scrollY;renderWeek();window.scrollTo(0,y);undoToast('In den Nussvorrat',snap);});};});};
   if($('mini5'))$('mini5').onclick=function(){fiveMin();};
   if($('pz'))$('pz').onclick=pauseDialog;
@@ -2448,8 +2471,8 @@ function checkFriends(){
   if(!f)return;S.friends.push(f.id);save();setTimeout(function(){friendDialog(f,true);},350);
 }
 /* ===== Hanko-Stempelheft ===== */
-var HANKO={km:['喜','Freude','Bei KonMari bleibt nur, was Freude macht.'],vk:['四','Vier','Vier Kisten: behalten, spenden, Müll, woanders hin.'],mg:['減','Weniger','Jeden Tag ein Teil mehr: Es wird weniger.'],tt:['十二','Zwölf','Zwölf zum Wegwerfen, zwölf zum Spenden, zwölf zurück an ihren Platz.'],ds:['終','Abschluss','Döstädning heißt auf Japanisch Shūkatsu: in Ruhe abschließen.'],zz:['二十','Zwanzig','In 20 Minuten für unter 20 Euro ersetzbar? Dann darf es gehen.'],fl:['舞','Tanz','FlyLadys 27-Fling-Boogie: Ausmisten als kleiner Tanz.'],sy:['整','Ordnung','Sort Your Life Out: alles raus, sortieren, ein System für das, was bleibt.'],kaizen:['改善','Kaizen','Stetige kleine Verbesserung. Eine ganze Runde geschafft.'],oso:['新','Neu','Ōsōji: aufgeräumt und leicht ins neue Jahr.'],bell:['鐘','Glocke','Joya no Kane: 108 Schläge in der Silvesternacht, und alles Alte darf gehen.'],kaeru:['蛙','Frosch','Fünf Aufschieberle erledigt: den Frosch gegessen.'],advent:['冬','Winter','Zwölf Adventstürchen geschafft. Im Winter wird es still, und Stille braucht Platz.']};
-var HSQ={vk:1,tt:1,zz:1,kaizen:1};
+var HANKO={fr:['自由','Freiheit','Jiyū: auf deine eigene Art ausgemistet.'],km:['喜','Freude','Bei KonMari bleibt nur, was Freude macht.'],vk:['四','Vier','Vier Kisten: behalten, spenden, Müll, woanders hin.'],mg:['減','Weniger','Jeden Tag ein Teil mehr: Es wird weniger.'],tt:['十二','Zwölf','Zwölf zum Wegwerfen, zwölf zum Spenden, zwölf zurück an ihren Platz.'],ds:['終','Abschluss','Döstädning heißt auf Japanisch Shūkatsu: in Ruhe abschließen.'],zz:['二十','Zwanzig','In 20 Minuten für unter 20 Euro ersetzbar? Dann darf es gehen.'],fl:['舞','Tanz','FlyLadys 27-Fling-Boogie: Ausmisten als kleiner Tanz.'],sy:['整','Ordnung','Sort Your Life Out: alles raus, sortieren, ein System für das, was bleibt.'],kaizen:['改善','Kaizen','Stetige kleine Verbesserung. Eine ganze Runde geschafft.'],oso:['新','Neu','Ōsōji: aufgeräumt und leicht ins neue Jahr.'],bell:['鐘','Glocke','Joya no Kane: 108 Schläge in der Silvesternacht, und alles Alte darf gehen.'],kaeru:['蛙','Frosch','Fünf Aufschieberle erledigt: den Frosch gegessen.'],advent:['冬','Winter','Zwölf Adventstürchen geschafft. Im Winter wird es still, und Stille braucht Platz.']};
+var HSQ={fr:1,vk:1,tt:1,zz:1,kaizen:1};
 function hankoSVG(st,uid){
   var k=st.kaizen?'kaizen':st.method,g=HANKO[k]||HANKO.vk,ch=g[0],n=hash(String(st.room||'')+st.at)%997,rot=(n%15)-7,sq=HSQ[k];
   var f='hk'+uid,ink='var(--hanko)';
@@ -2760,7 +2783,7 @@ function renderCal(){
 }
 
 /* ===== Feedback ===== */
-var APP_VERSION='kk-v54';window.KK_VERSION=APP_VERSION;
+var APP_VERSION='kk-v55';window.KK_VERSION=APP_VERSION;
 var FB_TO=['steffen','kiefer'].join('.')+String.fromCharCode(64)+['gmail','com'].join('.');
 var fb={kind:'idee',stars:0,text:'',info:true};
 function fbBody(){
